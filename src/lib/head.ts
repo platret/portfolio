@@ -1,4 +1,6 @@
 import { home, SITE_ORIGIN } from '../content/nav'
+import { ogAppPath, ogSitePath } from '../content/og'
+import { appBySlug } from './apps'
 
 export type Head = { title: string; description?: string; noindex?: boolean }
 
@@ -30,6 +32,13 @@ export function setHead(head: Head, pathname: string) {
   named('property', 'og:title', head.title)
   named('property', 'og:description', description)
   named('property', 'og:url', url)
+
+  // The share card: an app page has its own, every other page the site's. The built HTML already
+  // carries the right one for crawlers (scripts/seo.ts); this keeps it right after navigating.
+  const slug = /^\/apps\/([^/]+)$/.exec(pathname)?.[1]
+  const image = `${SITE_ORIGIN}/${slug && appBySlug(slug) ? ogAppPath(slug) : ogSitePath}`
+  named('property', 'og:image', image)
+  named('name', 'twitter:image', image)
 
   meta('link[rel="canonical"]', () => {
     const el = document.createElement('link')

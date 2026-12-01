@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppPager } from '../components/apps/AppPager'
 import { LinkLedger } from '../components/apps/LinkLedger'
@@ -58,9 +58,9 @@ export default function AppDetail({ params }: { params: Params }) {
       <div className="px-5 pb-16 md:px-12 md:pb-[10vh]">
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 pt-8 md:grid-cols-12 md:pt-12">
           <div className="md:col-span-7">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
+            <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-[4.5rem] md:w-24" eager />
-            </motion.div>
+            </m.div>
             <MaskedLines
               as="h1"
               id="app-name"
@@ -68,23 +68,23 @@ export default function AppDetail({ params }: { params: Params }) {
               lines={[app.name]}
               className="mt-8 text-balance font-display text-[clamp(2.7rem,5.7vw,6.8rem)] leading-[0.98] tracking-[-0.03em] outline-none md:mt-10"
             />
-            <motion.p
+            <m.p
               className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2vw,1.875rem)] leading-[1.15] text-paper/85"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
             >
               {app.tagline}
-            </motion.p>
+            </m.p>
           </div>
-          <motion.div
+          <m.div
             className="md:col-span-5 md:col-start-8"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
           >
             <LinkLedger app={app} />
-          </motion.div>
+          </m.div>
         </div>
 
         {gallery.length > 0 && (

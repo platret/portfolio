@@ -2,7 +2,6 @@ import type { ComponentType } from 'react'
 import { apps } from '../content/apps'
 import { home, nav, pageTitle, type NavId, type NavItem } from '../content/nav'
 import { appBySlug, shelfById, shelfTitle } from '../lib/apps'
-import Home from '../pages/Home'
 import NotFound from '../pages/NotFound'
 
 export type Params = Record<string, string>
@@ -45,9 +44,10 @@ const appHead = (params: Params): RouteHead => {
   return app ? { title: pageTitle(app.name), description: app.tagline } : { title: pageTitle('Apps') }
 }
 
-/** Home and Not found ship in the entry chunk; every other page is its own chunk. */
+/** Not found ships in the entry chunk; every other page, Home included, is its own chunk.
+ *  initRouter() loads the first page's chunk before React renders, so no page draws a loading state. */
 export const routes: RouteDef[] = [
-  { id: 'home', pattern: '/', load: () => Home, head: () => home },
+  { id: 'home', pattern: '/', load: () => import('../pages/Home').then((m) => m.default), head: () => home },
   { id: 'apps', pattern: '/apps', nav: 'apps', load: () => import('../pages/Apps').then((m) => m.default), head: appsHead },
   {
     id: 'app',

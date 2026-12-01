@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { apps, KIND_LABEL } from '../content/apps'
 import { nav } from '../content/nav'
 import { site } from '../content/site'
@@ -184,7 +184,7 @@ export function CommandPalette() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[85] flex items-start justify-center bg-ink/70 px-4 pt-[14vh] backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -194,7 +194,7 @@ export function CommandPalette() {
             if (e.target === e.currentTarget) hide()
           }}
         >
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label="Command menu"
@@ -271,8 +271,8 @@ export function CommandPalette() {
                 <span>{isMac ? '⌘' : 'Ctrl'} K anywhere</span>
               </div>
             )}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

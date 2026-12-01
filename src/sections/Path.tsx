@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { history } from '../content/history'
 import { gsap, requestRefresh } from '../lib/gsap'
 import { EASE_OUT, DUR } from '../lib/motion'
@@ -54,7 +54,7 @@ export function Path() {
             // The big year is printed once per year; later entries of that year leave the cell empty.
             const first = item.year !== history[i - 1]?.year
             return (
-              <motion.li
+              <m.li
                 key={`${item.year}-${item.title}`}
                 className={`relative grid grid-cols-1 gap-x-10 pl-8 md:grid-cols-[minmax(0,10vw)_1fr] md:pl-12 ${first ? 'py-10 md:py-14' : 'py-7 md:py-10'}`}
                 initial={{ opacity: 0, x: 24 }}
@@ -88,7 +88,7 @@ export function Path() {
                   </span>
                   <span className="mt-2 block max-w-[46ch] text-[0.7rem] leading-[1.7] text-paper/55 md:text-xs">{item.detail}</span>
                 </span>
-              </motion.li>
+              </m.li>
             )
           })}
         </ol>

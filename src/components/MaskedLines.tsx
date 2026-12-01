@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { EASE_OUT, DUR, LINE_STAGGER } from '../lib/motion'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
@@ -16,7 +16,7 @@ type Props = {
 
 export function MaskedLines({ lines, as = 'div', className, lineClassName, delay = 0, once = true, inView = false, id, tabIndex }: Props) {
   const reduced = useReducedMotion()
-  const Tag = motion[as]
+  const Tag = m[as]
 
   const hidden = reduced ? { opacity: 0 } : { y: '110%' }
   const shown = reduced ? { opacity: 1 } : { y: '0%' }
@@ -34,13 +34,13 @@ export function MaskedLines({ lines, as = 'div', className, lineClassName, delay
     >
       {lines.map((line, i) => (
         <span key={i} className="-my-[0.12em] block overflow-hidden py-[0.12em]">
-          <motion.span
+          <m.span
             className={`block ${lineClassName ?? ''}`}
             variants={{ hidden, shown }}
             transition={{ duration: DUR.slow, ease: EASE_OUT, delay: delay + i * LINE_STAGGER }}
           >
             {line}
-          </motion.span>
+          </m.span>
         </span>
       ))}
     </Tag>

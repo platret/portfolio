@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { EASE_OUT } from '../lib/motion'
 import { TOAST_EVENT } from '../lib/ui'
 
@@ -24,7 +24,7 @@ export function Toaster() {
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-[96] flex justify-center px-5">
       <AnimatePresence>
         {message && (
-          <motion.p
+          <m.p
             key={message.id}
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -34,7 +34,7 @@ export function Toaster() {
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
             {message.text}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
     </div>

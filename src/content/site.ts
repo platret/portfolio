@@ -18,6 +18,8 @@ export const LINKEDIN_URL = 'https://ch.linkedin.com/in/alex-platret-087b2b351'
 
 export const site = {
   name: 'Alex',
+  /** Full name for search engines (JSON-LD on the home page). The site itself says Alex. */
+  fullName: 'Alex Platret',
   nameLines: ['Alex'],
   role: 'Full-stack developer',
   employer: 'Apprentice at UBS',

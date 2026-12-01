@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { hackathon as hack } from '../content/competitions'
 import { ScrollTrigger, requestRefresh } from '../lib/gsap'
 import { asset } from '../lib/paths'
@@ -119,7 +119,7 @@ export function Hackathon() {
             inView
             className="font-display text-[clamp(2.6rem,5.6vw,6.8rem)] leading-[0.95] tracking-[-0.03em]"
           />
-          <motion.p
+          <m.p
             className="mt-8 max-w-[52ch] text-xs leading-[1.9] text-paper/70 md:text-sm"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -127,9 +127,9 @@ export function Hackathon() {
             transition={{ duration: DUR.slow, ease: EASE_OUT, delay: 0.2 }}
           >
             {hack.text}
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             className="relative mt-12 pb-16 md:mt-16 md:pb-24"
             initial={reduced ? false : { opacity: 0, y: 48 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -153,7 +153,7 @@ export function Hackathon() {
                 />
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
           <div className="hairline mt-10 flex flex-col gap-6 border-t pt-6 sm:flex-row sm:items-start sm:justify-between">
             <ul className="flex flex-wrap gap-2" aria-label="Stack">
