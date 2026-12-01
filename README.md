@@ -23,7 +23,7 @@ npm run dev
 | `/history` | The timeline | `src/pages/History.tsx` |
 | `/competitions` | Results, ICT Skills Battle, ZentralHack, the national final, Youngpreneurs | `src/pages/Competitions.tsx` |
 | `/about` | About and Now | `src/pages/About.tsx` |
-| anything else | Not found, rendered in place | `src/pages/NotFound.tsx` |
+| anything else | Not found, rendered in place, with a dot to catch (`src/components/DotChase.tsx`) | `src/pages/NotFound.tsx` |
 
 Contact is not a page. It is the footer, which closes every page (`#contact`).
 
@@ -47,26 +47,35 @@ Image paths are written relative to `public/` (`images/portrait.png`) and resolv
 2. Put `icon.png` in it, 256 px wide or smaller (`sips -Z 256 icon.png`). Leave it out if the app has no icon: the page then shows a plate with the first letter of the name.
 3. Put the screenshots in the same folder. JPEG or PNG, any number, also none.
 4. Add one object to the `apps` array in `src/content/apps.ts`. The comments on the `App` type explain every field. Where you put it inside its group is where it appears on the index.
-5. Run `npm run check`. It names the app and the field when a file is missing, a tagline is longer than 80 characters or a screenshot is not the size its frame expects, and it prints the `width` and `height` to add.
+5. Draw its share card: `npm run og -- <slug>` (see Share cards below).
+6. Run `npm run check`. It names the app and the field when a file is missing, a tagline is longer than 80 characters, a screenshot is not the size its frame expects or the share card is missing, and it prints the `width` and `height` to add.
 
 Rules the check cannot see:
 
 - `installUrl` is for something a visitor can install: a download with a build in it or a store page. A release that only holds the source is a `repoUrl`.
 - Set `liveUrl` only when the address answers today.
 - A screenshot's `frame` is `phone`, `browser`, `desktop` (a window with the app's name) or `none`. Phone and wide screenshots end up in two separate strips.
+- A `browser` screenshot can carry a `video`: a short muted MP4 loop that plays in place of the still while it is in view, with a pause button. The still stays the poster and is what people with reduced motion see.
 - `featured: 1` to `featured: 8` puts the icon in the Apps row on the home page, in that order.
 - Do not point a path at a file named like `icon 2.png`. Those are iCloud copies.
+
+## Share cards and search
+
+LinkedIn, Slack, iMessage and search engines read a page's tags from the HTML and never run the app. So the build (`scripts/seo.ts`) writes, next to `index.html`, one HTML file per page (`apps/sponsuno.html`, `history.html`, ...) with that page's title, description, canonical URL and share card, plus `sitemap.xml`, `robots.txt` and JSON-LD for the home page (a `Person` with GitHub and LinkedIn as `sameAs`). Both hosts serve `/apps/sponsuno` from `apps/sponsuno.html` without a redirect.
+
+The share cards (1200 x 630) are images in `public/og/`, drawn from the content files by `npm run og` with Playwright and committed: `og/site.jpg` for the home and section pages, `og/apps/<slug>.jpg` for each app. Run `npm run og -- <slug>` after changing an app's name, tagline, icon or first screenshot (`npx playwright install chromium` once). To see a card the way LinkedIn does, paste the URL into the LinkedIn Post Inspector after deploying.
 
 ## Structure
 
 - `src/App.tsx`: the shell around every page (skip link, header, `<main>`, footer, palette, toasts, grain, cursor)
 - `src/router`: the route table (`routes.ts`) and a small in-house router (`router.tsx`). It loads a page's chunk first, then swaps the page, restores scroll through Lenis, refreshes ScrollTrigger, moves focus to the new `h1` and sets the title, description and canonical URL
-- `src/pages`: one component per route. Every page except Home and Not found is its own chunk
+- `src/pages`: one component per route. Every page except Not found is its own chunk; React, Motion and GSAP get chunks of their own too (`vite.config.ts`), so a content change does not invalidate them. Motion components are `m.*` inside `LazyMotion` with `domAnimation`: use `m.div`, not `motion.div`
 - `src/sections`: the larger blocks the pages are made of
 - `src/components`: header, page head, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
 - `src/components/apps`: icon tile, index row, kind filter, link ledger, screenshot strip, phone frame, previous and next
 - `src/hooks`: Lenis, media queries, count-up, in-view, fit-text, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
+- `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
 
 Internal links use `Link` from `src/router/router.tsx` or `href()` from `src/lib/paths.ts`, never a hand-written `/path`, so the site works at `/` and at `/portfolio/`.

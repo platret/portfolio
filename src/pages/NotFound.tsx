@@ -1,3 +1,4 @@
+import { DotChase } from '../components/DotChase'
 import { PageHead } from '../components/PageHead'
 import { Link, useRoute } from '../router/router'
 
@@ -24,6 +25,7 @@ export default function NotFound() {
             </Link>
           </li>
         </ul>
+        <DotChase />
       </div>
     </>
   )
