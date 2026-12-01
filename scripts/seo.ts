@@ -1,27 +1,116 @@
-// Vite plugin: writes robots.txt and sitemap.xml into the build from the content files,
-// so a new app page is listed the moment it is added to apps.ts.
+// Vite plugin: everything a crawler reads without running JavaScript.
+//
+// - robots.txt and sitemap.xml, from the content files, so a new app page is listed the moment
+//   it is added to apps.ts.
+// - One HTML file per page (apps/sponsuno.html, history.html, ...): a copy of index.html with that
+//   page's title, description, canonical and share card. LinkedIn, Slack and iMessage read these
+//   tags from the HTML and never run the app, so setting them in the browser alone is not enough.
+//   Cloudflare serves /apps/sponsuno from apps/sponsuno.html (no redirect), GitHub Pages too.
+// - JSON-LD for the home page: who Alex is and where else to find him (GitHub, LinkedIn).
+//
 // Both hosts get the same files. URLs always point at the canonical domain, the one in index.html.
 
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { apps } from '../src/content/apps.ts'
-import { nav } from '../src/content/nav.ts'
+import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
+import { OG_SIZE, ogAppPath, ogSitePath } from '../src/content/og.ts'
+import { GITHUB_URL, LINKEDIN_URL, site } from '../src/content/site.ts'
 
-const ORIGIN = 'https://alexplatret.com'
-
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export function sitemapPaths(): string[] {
   const paths = ['/', ...nav.map((item) => item.to), ...apps.map((app) => `/apps/${app.slug}`)]
   return [...new Set(paths)]
 }
 
+type PageHead = { path: string; title: string; description: string; image: string; imageAlt: string }
+
+/** The head of every page that has a URL of its own. Mirrors the route heads in src/router/routes.ts. */
+export function pageHeads(): PageHead[] {
+  const siteCard = { image: ogSitePath, imageAlt: `${site.name}: ${site.role}, ${site.location}` }
+  return [
+    { path: '/', title: home.title, description: home.description, ...siteCard },
+    ...nav.map((item) => ({
+      path: item.to,
+      title: item.title,
+      description: item.description.replace('{n}', String(apps.length)),
+      ...siteCard,
+    })),
+    ...apps.map((app) => ({
+      path: `/apps/${app.slug}`,
+      title: pageTitle(app.name),
+      description: app.tagline,
+      image: ogAppPath(app.slug),
+      imageAlt: `${app.name}: ${app.tagline}`,
+    })),
+  ]
+}
+
+/** Sets <meta {attr}="{key}" content> in the head, adding it before </head> when it is missing. */
+function setMeta(html: string, attr: 'name' | 'property', key: string, value: string) {
+  const tag = `<meta ${attr}="${key}" content="${escape(value)}" />`
+  const existing = new RegExp(`<meta ${attr}="${key.replace(/[.:]/g, '\\$&')}" content="[^"]*"\\s*/?>`)
+  return existing.test(html) ? html.replace(existing, tag) : html.replace('</head>', `    ${tag}\n  </head>`)
+}
+
+function withHead(html: string, head: PageHead) {
+  const url = SITE_ORIGIN + head.path
+  const image = `${SITE_ORIGIN}/${head.image}`
+  let out = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${escape(head.title)}</title>`)
+    .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)
+  const tags: [attr: 'name' | 'property', key: string, value: string][] = [
+    ['name', 'description', head.description],
+    ['property', 'og:title', head.title],
+    ['property', 'og:description', head.description],
+    ['property', 'og:url', url],
+    ['property', 'og:image', image],
+    ['property', 'og:image:width', String(OG_SIZE.width)],
+    ['property', 'og:image:height', String(OG_SIZE.height)],
+    ['property', 'og:image:alt', head.imageAlt],
+    ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:title', head.title],
+    ['name', 'twitter:description', head.description],
+    ['name', 'twitter:image', image],
+  ]
+  for (const [attr, key, value] of tags) out = setMeta(out, attr, key, value)
+  return out
+}
+
+/** schema.org Person and WebSite for the home page. */
+function jsonLd() {
+  const person = {
+    '@type': 'Person',
+    '@id': `${SITE_ORIGIN}/#person`,
+    name: site.fullName,
+    alternateName: site.name,
+    url: `${SITE_ORIGIN}/`,
+    image: `${SITE_ORIGIN}/${site.portrait.src}`,
+    jobTitle: site.role,
+    description: site.intro,
+    address: { '@type': 'PostalAddress', addressLocality: 'Zurich', addressCountry: 'CH' },
+    knowsAbout: site.facts.flatMap((fact) => fact.list),
+    sameAs: [GITHUB_URL, LINKEDIN_URL],
+  }
+  const website = { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: home.title, author: { '@id': person['@id'] } }
+  // '<' escaped so no string in the content can close the script tag.
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, website] }).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json">${json}</script>`
+}
+
 export function seo(): Plugin {
+  let outDir = 'dist'
   return {
     name: 'portfolio-seo',
     apply: 'build',
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir)
+    },
     generateBundle() {
       const urls = sitemapPaths()
-        .map((path) => `  <url><loc>${escape(ORIGIN + path)}</loc></url>`)
+        .map((path) => `  <url><loc>${escape(SITE_ORIGIN + path)}</loc></url>`)
         .join('\n')
 
       this.emitFile({
@@ -33,8 +122,24 @@ export function seo(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
+        source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
       })
+    },
+    // index.html is final only once the bundle is written, with the hashed asset URLs in it.
+    writeBundle() {
+      const indexFile = join(outDir, 'index.html')
+      const shell = readFileSync(indexFile, 'utf8')
+      for (const head of pageHeads()) {
+        let html = withHead(shell, head)
+        if (head.path === '/') {
+          html = html.replace('</head>', `    ${jsonLd()}\n  </head>`)
+          writeFileSync(indexFile, html)
+          continue
+        }
+        const file = join(outDir, `${head.path.slice(1)}.html`)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, html)
+      }
     },
   }
 }

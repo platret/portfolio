@@ -9,6 +9,7 @@ import { apps, NOTABLE, SHOT_DEFAULT_SIZE } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
 import { history } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
+import { ogAppPath, ogSitePath } from '../src/content/og.ts'
 import { site } from '../src/content/site.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -107,10 +108,17 @@ for (const app of apps) {
     if (size && size.width > MAX_ICON_WIDTH) warnings.push(`${who}: icon is ${size.width} px wide. Resize it: sips -Z 256 "public/${app.icon}"`)
   }
 
+  if (!existsSync(pub(ogAppPath(app.slug)))) errors.push(`${who}: no share card. Draw it: npm run og -- ${app.slug}`)
+
   app.screenshots.forEach((shot, i) => {
     const where = `${who}, screenshot ${i + 1}`
     if (!shot.alt.trim()) errors.push(`${where}: alt is empty. Say in one sentence what is on the screen.`)
     if ((shot.width === undefined) !== (shot.height === undefined)) errors.push(`${where}: set both width and height, or neither.`)
+    if (shot.video !== undefined) {
+      if (shot.frame !== 'browser') errors.push(`${where}: video works in a 'browser' frame only.`)
+      if (!shot.video.endsWith('.mp4')) errors.push(`${where}: video must be an MP4 (H.264), so Safari plays it.`)
+      checkFile(where, 'video', shot.video)
+    }
     if (!checkFile(where, 'file', shot.file)) return
 
     const real = imageSize(pub(shot.file))
@@ -126,6 +134,8 @@ for (const app of apps) {
     }
   })
 }
+
+if (!existsSync(pub(ogSitePath))) errors.push('The site share card is missing. Draw it: npm run og')
 
 for (const slug of NOTABLE) {
   if (!slugs.has(slug)) errors.push(`apps.ts: NOTABLE lists "${slug}", which is not the slug of an app.`)
