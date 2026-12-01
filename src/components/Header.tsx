@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { nav } from '../content/nav'
 import { site } from '../content/site'
 import { useIsTouch } from '../hooks/useIsTouch'
@@ -58,9 +58,9 @@ function Progress() {
 function Rise({ index, children }: { index: number; children: ReactNode }) {
   return (
     <span className="-my-[0.12em] block overflow-hidden py-[0.12em]">
-      <motion.span className="block" initial={{ y: '110%' }} animate={{ y: '0%' }} transition={{ duration: 0.6, ease: EASE_OUT, delay: index * 0.05 }}>
+      <m.span className="block" initial={{ y: '110%' }} animate={{ y: '0%' }} transition={{ duration: 0.6, ease: EASE_OUT, delay: index * 0.05 }}>
         {children}
-      </motion.span>
+      </m.span>
     </span>
   )
 }
@@ -144,7 +144,7 @@ export function Header() {
   }
 
   return (
-    <motion.header
+    <m.header
       className="site-header"
       data-scrolled={scrolled && !open}
       initial={intro && !reduced ? { opacity: 0 } : false}
@@ -205,7 +205,7 @@ export function Header() {
       {!reduced && <Progress />}
 
       {open && (
-        <motion.div
+        <m.div
           ref={panel}
           id="site-menu"
           data-lenis-prevent
@@ -260,8 +260,8 @@ export function Header() {
               </li>
             ))}
           </ul>
-        </motion.div>
+        </m.div>
       )}
-    </motion.header>
+    </m.header>
   )
 }

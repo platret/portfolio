@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion'
 import { CommandPalette } from './components/CommandPalette'
 import { Cursor } from './components/Cursor'
 import { Grain } from './components/Grain'
@@ -29,22 +29,24 @@ export default function App() {
   useEasterEggs()
 
   return (
-    <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main" onClick={skipToContent}>
-        Skip to content
-      </a>
-      <div id="top-sentinel" aria-hidden="true" />
-      {!touch && <Cursor />}
-      <Header />
-      <main id="main" tabIndex={-1} className="outline-none">
-        <PageBoundary key={route.commit}>
-          <RouterView />
-        </PageBoundary>
-      </main>
-      <Footer compact={route.route.id !== 'home'} />
-      <CommandPalette />
-      <Toaster />
-      <Grain />
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <a className="skip-link" href="#main" onClick={skipToContent}>
+          Skip to content
+        </a>
+        <div id="top-sentinel" aria-hidden="true" />
+        {!touch && <Cursor />}
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
+          <PageBoundary key={route.commit}>
+            <RouterView />
+          </PageBoundary>
+        </main>
+        <Footer compact={route.route.id !== 'home'} />
+        <CommandPalette />
+        <Toaster />
+        <Grain />
+      </MotionConfig>
+    </LazyMotion>
   )
 }

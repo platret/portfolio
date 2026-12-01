@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { MaskedLines } from '../components/MaskedLines'
 import { site } from '../content/site'
 import { EASE_OUT, DUR } from '../lib/motion'
@@ -30,7 +30,7 @@ export function Hero() {
         />
       </div>
 
-      <motion.div
+      <m.div
         aria-hidden="true"
         className="absolute left-0 right-0 top-[34%] md:top-[56%] h-px origin-left bg-paper/30"
         initial={reduced ? { opacity: 0 } : { scaleX: 0 }}
@@ -38,7 +38,7 @@ export function Hero() {
         transition={{ duration: DUR.slow, ease: EASE_OUT, delay: 0.5 * pace }}
       />
 
-      <motion.div
+      <m.div
         className="absolute left-5 right-5 top-[34%] mt-4 flex flex-col items-start gap-3 md:left-12 md:right-auto md:top-[56%]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -57,7 +57,7 @@ export function Hero() {
           <span className="text-paper/50">{site.status.label}</span>
           {site.status.value}
         </Link>
-      </motion.div>
+      </m.div>
 
       <MaskedLines
         as="h1"

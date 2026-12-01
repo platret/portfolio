@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { AppIcon } from '../components/apps/AppIcon'
 import { apps } from '../content/apps'
 import { competitions } from '../content/competitions'
@@ -45,7 +45,7 @@ export function HomeDoors() {
 
           return (
             <li key={item.id} onPointerEnter={interactive ? () => setHovered(i) : undefined} onPointerLeave={interactive ? () => setHovered(null) : undefined}>
-              <motion.div
+              <m.div
                 initial={reduced ? false : { opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '0px 0px -10% 0px' }}
@@ -75,7 +75,7 @@ export function HomeDoors() {
                     <span className="block">{item.blurb}</span>
                   </span>
                 </Link>
-              </motion.div>
+              </m.div>
             </li>
           )
         })}

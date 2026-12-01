@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useCountUp } from '../hooks/useCountUp'
 import { useInView } from '../hooks/useInView'
@@ -43,7 +43,7 @@ export function FactRows({ rows, className }: { rows: FactRow[]; className?: str
       {rows.map((row, i) => {
         const value = <FactValue row={row} active={inView} instant={reduced} />
         return (
-          <motion.li
+          <m.li
             key={row.label}
             className="hairline border-t"
             initial={{ opacity: 0, y: 20 }}
@@ -62,7 +62,7 @@ export function FactRows({ rows, className }: { rows: FactRow[]; className?: str
                 {value}
               </div>
             )}
-          </motion.li>
+          </m.li>
         )
       })}
       <li aria-hidden="true" className="hairline border-t" />

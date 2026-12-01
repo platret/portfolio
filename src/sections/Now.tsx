@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { site, type NowItem } from '../content/site'
 import { EASE_OUT, EASE_OUT_CSS, DUR } from '../lib/motion'
 import { useClock } from '../hooks/useClock'
@@ -23,7 +23,7 @@ function Clock({ zone }: { zone: string }) {
 
 function NowRow({ item, index }: { item: NowItem; index: number }) {
   return (
-    <motion.li
+    <m.li
       className="hairline grid grid-cols-[1fr_auto] items-baseline gap-6 border-t py-4 text-[0.75rem] md:py-5 md:text-sm"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -41,7 +41,7 @@ function NowRow({ item, index }: { item: NowItem; index: number }) {
         )}
         {item.clock && <Clock zone={item.clock} />}
       </span>
-    </motion.li>
+    </m.li>
   )
 }
 
@@ -74,7 +74,7 @@ export function Now() {
     <section id="now" className="relative grid grid-cols-1 gap-x-8 px-5 py-16 md:grid-cols-12 md:px-12 md:py-[22vh]">
       <p className="mb-8 text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:col-span-12 md:mb-16 md:text-xs">Now</p>
 
-      <motion.div
+      <m.div
         className="md:col-span-5 md:-ml-12"
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -94,7 +94,7 @@ export function Now() {
           {webgl && Canvas && <Canvas frameRef={frameRef} src={portrait} onReady={onReady} />}
         </div>
         <p className="mt-4 text-[0.7rem] text-paper/50 md:pl-12 md:text-xs">Away from the screen: DJ sets, the gym and a good game.</p>
-      </motion.div>
+      </m.div>
 
       <div className="mt-16 md:col-span-6 md:col-start-7 md:mt-[18vh]">
         <MaskedLines
