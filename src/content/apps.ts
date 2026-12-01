@@ -22,6 +22,10 @@ export type AppShot = {
   height?: number
   /** Browser frame only: the address shown in the frame. Defaults to the address of liveUrl. */
   domain?: string
+  /** Browser frame only: a short muted MP4 loop under public/ that plays in place of the screenshot.
+   *  `file` stays the poster and what people with reduced motion see. Same size as `file`, a few
+   *  hundred kB: ffmpeg -i in.mov -vf fps=30 -c:v libx264 -crf 24 -movflags +faststart -an out.mp4 */
+  video?: string
 }
 
 export type App = {
@@ -270,17 +274,17 @@ export const apps: App[] = [
     name: 'Sponsuno',
     tagline: 'Matching athletes and clubs with sponsors from their own region.',
     description:
-      'Sponsuno is the startup I am building with a team of four in the Youngpreneurs Zurich programme. The planned platform pairs athletes, sport clubs and culture clubs with sponsors from their region, starting in German-speaking Switzerland.\n\nThe product itself is not live yet. What is public so far is the website: the idea, how it works, the pricing model, questions and the team, with a waitlist.',
+      'Sponsuno is the startup I am building with a team of four in the Youngpreneurs Zurich programme. The planned platform pairs athletes, sport clubs and culture clubs with sponsors from their region, starting in German-speaking Switzerland.\n\nThe product itself is not live yet. What is public so far is the website: one page with the problem, how it works, who it is for, the team and the questions people ask, ending in a waitlist.',
     year: '2026',
     kind: 'web',
     platforms: ['Web'],
-    stack: ['React 19', 'TypeScript', 'Vite 8', 'CSS scroll-driven animations', 'Cloudflare Workers', 'Durable Objects', 'Playwright'],
+    stack: ['React 19', 'TypeScript', 'Vite 8', 'WebGL', 'Motion', 'Cloudflare Workers', 'Durable Objects', 'Playwright'],
     status: 'Pre-launch, live site',
     highlights: [
-      'Hero that shows the product idea: incoming requests run into one node and come out as ranked matches, CSS only',
-      'Scroll story built from the team’s interviews, prerendered and readable without JavaScript',
-      'Own design system: Graphit, Messing and Kalk, Schibsted Grotesk and a loop wordmark',
-      'Waitlist with double opt-in on a Cloudflare Worker, deployed on every push to main',
+      'Hero with a WebGL dot field like a scoreboard: a slow wave, dots that swell around the pointer, and a pause button',
+      'Own design system «Entwurf D1»: Tintenblau, Hafer and Bernstein, Unbounded and DM Sans, square corners and pitch lines',
+      'One illustration system of eight SVG drawings that draw themselves in on scroll, about 86 KB of JavaScript on first load',
+      'Waitlist with double opt-in on a Cloudflare Worker, rate-limited by a Durable Object, deployed on every push to main',
     ],
     repoUrl: 'https://github.com/platret/sponsuno',
     liveUrl: 'https://sponsuno.ch',
@@ -288,39 +292,46 @@ export const apps: App[] = [
     icon: 'images/apps/sponsuno/icon.png',
     featured: 2,
     story: {
-      built: 'The whole public side: sponsuno.ch with its design system and logo, the scroll story, the topic pages, the waitlist backend and the deploy pipeline on Cloudflare.',
-      choice: 'Honest by design. The platform is not live yet, so every illustration with people or companies is labelled as example data.',
+      built: 'The whole public side: sponsuno.ch with its design system, logo and drawings, the waitlist backend and the deploy pipeline on Cloudflare.',
+      choice: 'Calm over clever. After several louder rounds the site kept one ambient motion, the dot field. Everything else only moves when it explains something.',
     },
     screenshots: [
       {
         file: 'images/apps/sponsuno/01-home.jpg',
-        alt: 'Sponsuno homepage: “Sponsoring, das zusammenpasst” with requests running into one node and a list of matched partners',
+        video: 'images/apps/sponsuno/01-home.mp4',
+        alt: 'Sponsuno hero: “Sponsoring, das zusammenpasst.” in large type on ink blue; the dots of the grid behind it swell where the pointer moves',
         frame: 'browser',
-        caption: 'Two audiences, one match: clubs looking for support and local companies that want to give it.',
+        caption: 'The hero: one big line, and a WebGL dot field that leans towards your pointer.',
       },
       {
-        file: 'images/apps/sponsuno/02-story.jpg',
-        alt: 'Sponsuno scroll story: loose requests and open questions on the left, ordered pairs of athlete and company on the right',
+        file: 'images/apps/sponsuno/02-heute.jpg',
+        alt: 'Sponsuno “Heute” section: the title on the left, three numbered findings from interviews on the right',
         frame: 'browser',
-        caption: 'The scroll story turns what athletes told us in interviews into one picture, step by step.',
+        caption: 'What athletes and a tennis coach told us in interviews, boiled down to three points.',
       },
       {
-        file: 'images/apps/sponsuno/03-how.jpg',
-        alt: 'How Sponsuno works: two cards with four numbered steps, one for athletes and clubs, one for companies',
+        file: 'images/apps/sponsuno/03-mit-sponsuno.jpg',
+        alt: '“Vom Profil zum passenden Partner”: a horizontal row of cards with simple drawings and arrow buttons',
         frame: 'browser',
-        caption: 'One flow for both sides, from the first profile to the review after the season.',
+        caption: 'How it works as a row of cards to flip through, each with its own drawing.',
       },
       {
-        file: 'images/apps/sponsuno/04-kosten.jpg',
-        alt: 'Sponsuno pricing page with the cost model on a graphit page header',
+        file: 'images/apps/sponsuno/04-fuer-wen.jpg',
+        alt: '“Für wen Sponsuno gemacht ist”: four cards for athletes, sport clubs, culture clubs and companies, each with a drawing',
         frame: 'browser',
-        caption: 'No subscription and no base fee. Open points stay open until they are decided.',
+        caption: 'Four audiences, four drawings: a jersey, a pitch, a staff of notes and a shop front.',
       },
       {
-        file: 'images/apps/sponsuno/05-team.jpg',
-        alt: 'Sponsuno about page: four team cards and the project status as a short timeline',
+        file: 'images/apps/sponsuno/05-warteliste.jpg',
+        alt: 'Sponsuno waitlist on ink blue: large title, a segmented role picker and an email field with an orange button',
         frame: 'browser',
-        caption: 'The team behind it and where the project stands.',
+        caption: 'The waitlist: pick a role, leave an address, confirm by email.',
+      },
+      {
+        file: 'images/apps/sponsuno/06-404.jpg',
+        alt: 'Sponsuno 404 page: “4 centre circle 4”, a ball rolled out of play, a linesman’s flag and the title “Abseits.”',
+        frame: 'browser',
+        caption: 'The 404 page is offside: the ball rolled out and the flag is up.',
       },
     ],
   },

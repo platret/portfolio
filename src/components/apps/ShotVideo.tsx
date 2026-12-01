@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { AppShot } from '../../content/apps'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { asset } from '../../lib/paths'
+
+type Props = {
+  shot: AppShot & { video: string }
+  width: number
+  height: number
+  /** The still image, shown instead of the loop to people who asked for reduced motion. */
+  still: ReactNode
+}
+
+const BUTTON =
+  'absolute bottom-3 right-3 inline-flex h-9 items-center gap-2 rounded-full border border-paper/20 bg-ink/70 px-3 text-[0.65rem] uppercase tracking-[0.08em] text-paper/80 backdrop-blur-sm transition-colors duration-300 hover:border-paper/50 hover:text-paper md:bottom-4 md:right-4'
+
+/** A short muted loop in place of a screenshot. It loads nothing until it is near the screen,
+ *  plays only while at least half of it is in view, and has a pause button (anything that moves
+ *  for more than five seconds needs one). Reduced motion gets the still screenshot. */
+export function ShotVideo({ shot, width, height, still }: Props) {
+  const reduced = useReducedMotion()
+  const ref = useRef<HTMLVideoElement>(null)
+  const [paused, setPaused] = useState(false)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] })
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [reduced])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    if (visible && !paused) void video.play().catch(() => setPaused(true))
+    else video.pause()
+  }, [visible, paused])
+
+  if (reduced) return still
+
+  return (
+    <div className="relative">
+      <video
+        ref={ref}
+        src={asset(shot.video)}
+        poster={asset(shot.file)}
+        width={width}
+        height={height}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={shot.alt}
+        className="block h-auto w-full"
+        style={{ aspectRatio: `${width} / ${height}` }}
+      />
+      <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} data-cursor="hover" className={BUTTON}>
+        <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
+        {paused ? 'Play' : 'Pause'}
+      </button>
+    </div>
+  )
+}

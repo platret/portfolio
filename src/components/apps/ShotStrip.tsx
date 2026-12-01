@@ -6,6 +6,7 @@ import { linkLabel, shotSize } from '../../lib/apps'
 import { asset } from '../../lib/paths'
 import { BrowserFrame } from '../BrowserFrame'
 import { PhoneFrame } from './PhoneFrame'
+import { ShotVideo } from './ShotVideo'
 
 type Props = {
   app: App
@@ -185,6 +186,13 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
               {shot.frame === 'phone' ? (
                 <div className="shot--phone">
                   <PhoneFrame>{image}</PhoneFrame>
+                </div>
+              ) : shot.video ? (
+                // A loop is not a link: the pause button lives inside it, and a link may not hold a button.
+                <div className={`shot--wide relative block ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
+                  <BrowserFrame domain={shot.domain ?? (app.liveUrl ? linkLabel(app.liveUrl) : undefined)}>
+                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} />
+                  </BrowserFrame>
                 </div>
               ) : (
                 <a
