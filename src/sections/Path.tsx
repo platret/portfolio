@@ -4,7 +4,6 @@ import { history } from '../content/history'
 import { gsap, requestRefresh } from '../lib/gsap'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { MaskedLines } from '../components/MaskedLines'
 import { Link } from '../router/router'
 
 export function Path() {
@@ -36,17 +35,7 @@ export function Path() {
   }, [reduced])
 
   return (
-    <div className="relative overflow-x-clip px-5 py-16 md:px-12 md:pb-[16vh] md:pt-[14vh]">
-      <div className="mb-12 md:mb-24 md:ml-[38vw]">
-        <p className="label text-paper/60">The whole list</p>
-        <MaskedLines
-          as="h2"
-          id="path-title"
-          lines={['Every step,', 'in order.']}
-          inView
-          className="mt-5 font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]"
-        />
-      </div>
+    <div className="relative overflow-x-clip px-5 pb-16 pt-12 md:px-12 md:pb-[16vh] md:pt-[10vh]">
 
       <div className="relative md:ml-[12vw]">
         <div className="absolute left-0 top-0 h-full w-px bg-paper/15" aria-hidden="true">

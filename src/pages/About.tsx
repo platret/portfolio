@@ -1,3 +1,4 @@
+import PouredChrome from '../components/design/PouredChrome'
 import { FactRows } from '../components/FactRows'
 import { PageHead, Sheet } from '../components/PageHead'
 import { site } from '../content/site'
@@ -27,7 +28,11 @@ export default function About() {
         </div>
       </Sheet>
 
-      <Sheet ground="ink" over="paper" id="now" aria-labelledby="now-title">
+      <Sheet ground="ink" over="paper" id="now" aria-labelledby="now-title" className="overflow-hidden">
+        {/* Poured chrome in the site's orange, the hero's metal come back as a pause. Press it and it dents. */}
+        <div className="relative h-[clamp(16rem,52svh,32rem)]">
+          <PouredChrome tint="#ff7a4f" speed={0.8} />
+        </div>
         <Now />
       </Sheet>
     </>

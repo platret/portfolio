@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import GlyphSmoke from '../components/design/GlyphSmoke'
 import PileUp from '../components/design/PileUp'
+import { MaskedLines } from '../components/MaskedLines'
 import { PageHead, Sheet } from '../components/PageHead'
 import { history, type HistoryItem } from '../content/history'
 import { Link } from '../router/router'
@@ -61,7 +63,22 @@ export default function History() {
         </div>
       </Sheet>
 
-      <Sheet ground="ink" over="paper" aria-labelledby="path-title">
+      <Sheet ground="ink" over="paper" aria-labelledby="path-title" className="overflow-hidden">
+        {/* Glyph smoke: the years before the list, set in type. The pointer is a match: what it touches catches orange. */}
+        <div className="relative h-[clamp(20rem,58svh,36rem)]">
+          <GlyphSmoke tone="#ff4a17" ink="#7a7771" ground="#0b0b0b" size={13}>
+            <div className="pointer-events-none flex h-full flex-col justify-end bg-gradient-to-t from-ink via-ink/40 to-transparent px-5 pb-10 md:px-12 md:pb-14">
+              <p className="label text-paper/60">The whole list</p>
+              <MaskedLines
+                as="h2"
+                id="path-title"
+                lines={['Every step,', 'in order.']}
+                inView
+                className="mt-5 font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]"
+              />
+            </div>
+          </GlyphSmoke>
+        </div>
         <Path />
       </Sheet>
     </>
