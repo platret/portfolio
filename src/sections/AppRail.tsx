@@ -5,6 +5,9 @@ import { featuredApps } from '../lib/apps'
 import { asset } from '../lib/paths'
 import { Link, navigate } from '../router/router'
 
+/** Small counts in words, as the heading says them. */
+const NUMBER: Record<number, string> = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight' }
+
 const KIND: Record<App['kind'], string> = {
   ios: 'iPhone',
   mac: 'Mac',
@@ -43,10 +46,10 @@ export function AppRail() {
           <h2 id="apps-title" className="mt-5 font-display text-[clamp(3.2rem,6.6vw,7.5rem)] leading-[0.86] tracking-[-0.05em]">
             {apps.length} apps.
             <br />
-            <span className="text-paper/45">Eight here.</span>
+            <span className="text-paper/45">{NUMBER[channels.length] ?? channels.length} here.</span>
           </h2>
           <p className="mt-8 max-w-[34ch] text-[0.8rem] leading-[1.75] text-paper/65 md:mt-12 md:text-sm">
-            iPhone apps, web apps, a Mac app, browser games and developer tools. Drag the rail, or press the card in the middle to open it.
+            iPhone apps, web apps and developer tools. Drag the rail, or press the card in the middle to open it.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-8">
             {live?.id && (

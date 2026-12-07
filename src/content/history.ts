@@ -40,7 +40,6 @@ export const history: HistoryItem[] = [
     year: '2026',
     title: 'SentieroAlpino',
     detail: 'Built a frontend for a course hiking API in plain JavaScript, with every business rule checked in the browser.',
-    to: '/apps/sentiero-alpino',
   },
   {
     year: '2026',
