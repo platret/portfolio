@@ -112,12 +112,12 @@ export default function Competitions() {
                 <span className="text-ink/45">final.</span>
               </h2>
               <p className="mt-8 max-w-[36ch] text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
-                {final.block.text} Scroll inside the word to open it: behind it is the road there.
+                {final.block.text} Scroll on and the word opens: behind it is the road there.
               </p>
             </div>
-            {/* data-lenis-prevent: the gate owns its scroll, so Lenis must not take the wheel from it. */}
-            <div className="h-[min(30rem,70svh)] min-h-[20rem] font-sans md:col-span-7" data-lenis-prevent>
-              <SplitGate word="FINAL" label="ICT Skills" kicker="Switzerland" behind="the road to the final" date={`${final.figure}, still to come`} acts={ACTS} cta="See the whole path" tone="#0b0b0b" onAction={() => navigate('/history')} sound={false} />
+            {/* follow: the word opens as the page scrolls past it, so the page never stops under it. */}
+            <div className="h-[min(30rem,70svh)] min-h-[20rem] font-sans md:col-span-7">
+              <SplitGate word="FINAL" label="ICT Skills" kicker="Switzerland" behind="the road to the final" date={`${final.figure}, still to come`} acts={ACTS} cta="See the whole path" tone="#0b0b0b" onAction={() => navigate('/history')} sound={false} follow />
             </div>
           </div>
         </Sheet>

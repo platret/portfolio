@@ -445,3 +445,9 @@ html.lenis, html.lenis body {
 
 /* The rail's glass chips carry the kind and the year: 11px at the least, never under. */
 .chr-glass, .chr-livetag { font-size: 11px !important; }
+
+/* On a touch screen a vertical swipe over the notebook scrolls the page;
+   its pieces still move with a sideways drag. */
+@media (pointer: coarse) {
+  .about-juno [class*='jno-'] { touch-action: pan-y; }
+}

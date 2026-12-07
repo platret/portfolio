@@ -24,9 +24,9 @@ export function Statement() {
             </Link>
           </div>
 
-          {/* data-lenis-prevent: the block owns its scroll, so Lenis must not take the wheel from it. */}
-          <div className="h-[min(30rem,72svh)] min-h-[20rem] font-sans md:col-span-6 md:col-start-7 md:self-end" data-lenis-prevent>
-            <ReadingLight text={TEXT} label="Alex" note="What I care about" accent="#ff4a17" sound={false} />
+          {/* follow: the highlighter is pulled along by the page scroll, so the page never stops under it. */}
+          <div className="h-[min(30rem,72svh)] min-h-[20rem] font-sans md:col-span-6 md:col-start-7 md:self-end">
+            <ReadingLight text={TEXT} label="Alex" note="What I care about" accent="#ff4a17" sound={false} follow />
           </div>
         </div>
       </section>

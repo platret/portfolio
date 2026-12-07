@@ -122,8 +122,8 @@ function useBlip(on: boolean) {
    of the way there), and the arrow keys walk from stop to stop.
    No window listeners: it only ever looks at its own two elements. */
 type Frame = { p: number; dt: number; user: boolean; reduced: boolean };
-type Drive = { auto: boolean; stops?: number; leg?: number; hold?: number; frame: (f: Frame) => void };
-function useScrollDrive({ auto, stops = 0, leg = 5200, hold = 900, frame }: Drive) {
+type Drive = { auto: boolean; follow?: boolean; stops?: number; leg?: number; hold?: number; frame: (f: Frame) => void };
+function useScrollDrive({ auto, follow = false, stops = 0, leg = 5200, hold = 900, frame }: Drive) {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const cb = useRef(frame);
@@ -134,6 +134,37 @@ function useScrollDrive({ auto, stops = 0, leg = 5200, hold = 900, frame }: Driv
     const el = root.current;
     const sc = scroller.current;
     if (!el || !sc) return;
+    if (follow) {
+      // Follow the page instead of owning a scroll: the block is read as it passes
+      // through the window, so the wheel and a finger always move the page.
+      sc.style.overflowY = "hidden";
+      sc.tabIndex = -1;
+      const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const track = el.parentElement?.closest<HTMLElement>("[data-follow-track]") ?? null;
+      let fr = 0;
+      let at = performance.now();
+      const step = (now: number) => {
+        fr = requestAnimationFrame(step);
+        const dt = Math.min(0.05, (now - at) / 1000);
+        at = now;
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        if (r.bottom < 0 || r.top > vh) return;
+        const start = vh * 0.85; //                         its top this low: nothing read yet
+        const end = Math.min(start - 1, (vh - r.height) / 2); // centred in the window: all of it
+        // Inside a [data-follow-track] the block is pinned (sticky) and is read across the track's length.
+        const t = track?.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, t ? (r.top - t.top) / Math.max(1, t.height - r.height) : (start - r.top) / (start - end)));
+        sc.scrollTop = p * Math.max(0, sc.scrollHeight - sc.clientHeight);
+        cb.current({ p, dt, user: true, reduced: rm.matches });
+      };
+      fr = requestAnimationFrame(step);
+      return () => {
+        cancelAnimationFrame(fr);
+        sc.style.overflowY = "";
+        sc.tabIndex = 0;
+      };
+    }
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const n = Math.max(2, stops); // the demo walks these; with no stops, just the two ends
     let visible = typeof IntersectionObserver === "undefined";
@@ -310,7 +341,7 @@ function useScrollDrive({ auto, stops = 0, leg = 5200, hold = 900, frame }: Driv
       el.removeEventListener("focusin", onFocusIn);
       el.removeEventListener("focusout", onFocusOut);
     };
-  }, [auto, stops, leg, hold]);
+  }, [auto, follow, stops, leg, hold]);
 
   return { root, scroller, go };
 }
@@ -338,6 +369,8 @@ type Props = {
   tone?: string;
   open?: number;
   autoplay?: boolean;
+  /** follow the page scroll instead of owning one, so the page never stops under it */
+  follow?: boolean;
   onAction?: () => void;
   sound?: boolean;
 };
@@ -359,6 +392,7 @@ export default function SplitGate({
   tone = "#17181a",
   open = 56,
   autoplay = true,
+  follow = false,
   onAction,
   sound = true,
 }: Props) {
@@ -368,6 +402,7 @@ export default function SplitGate({
 
   const { root, scroller } = useScrollDrive({
     auto: autoplay,
+    follow,
     stops: 2,
     leg: 1700,
     hold: 1700,

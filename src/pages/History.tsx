@@ -38,8 +38,8 @@ export default function History() {
       />
 
       <Sheet ground="paper" aria-labelledby="pile-title" className="px-5 py-16 md:px-12 md:py-[12vh]">
-        <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-4">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12">
+          <div className="md:sticky md:top-[max(6rem,calc(50svh-19rem))] md:col-span-4 md:self-start">
             <p className="label text-ink/60">Step by step</p>
             <h2 id="pile-title" className="mt-5 font-display text-[clamp(2.8rem,5.2vw,6rem)] leading-[0.86] tracking-[-0.05em]">
               {history.length} steps,
@@ -47,7 +47,7 @@ export default function History() {
               <span className="text-ink/45">one pile.</span>
             </h2>
             <p className="mt-8 max-w-[34ch] text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
-              Scroll inside the pile to deal the next one. Orange is a competition, black is something I built, white is a milestone.
+              Keep scrolling and the next one is dealt. Orange is a competition, black is something I built, white is a milestone.
             </p>
             {item?.to && (
               <Link to={item.to} className="label mt-8 inline-flex min-h-11 items-center gap-2 border-b border-ink/30 transition-[color,border-color] duration-500 hover:border-ink">
@@ -55,9 +55,12 @@ export default function History() {
               </Link>
             )}
           </div>
-          {/* data-lenis-prevent: the pile owns its scroll, so Lenis must not take the wheel from it. */}
-          <div className="h-[min(38rem,78svh)] min-h-[24rem] font-sans md:col-span-8" data-lenis-prevent>
-            <PileUp steps={steps} label="Alex" note={`${history[0].year} to ${history[history.length - 1].year}`} onStep={setTop} sound={false} />
+          {/* follow: the pile is pinned while the page scrolls along its track, one slab per stretch,
+              so the page never stops under it. */}
+          <div data-follow-track className="md:col-span-8" style={{ height: `calc(${steps.length * 28}svh + min(38rem, 78svh))` }}>
+            <div className="sticky top-[max(5rem,calc(50svh-19rem))] h-[min(38rem,78svh)] min-h-[24rem] font-sans">
+              <PileUp steps={steps} label="Alex" note={`${history[0].year} to ${history[history.length - 1].year}`} onStep={setTop} sound={false} follow />
+            </div>
           </div>
         </div>
       </Sheet>
