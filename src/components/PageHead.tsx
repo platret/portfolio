@@ -15,6 +15,8 @@ type Props = {
   lead?: ReactNode
   /** Anything else the opening scene carries (an app's icon and links). Replaces title and lead. */
   children?: ReactNode
+  /** A live ground behind everything (a shader that fills its parent). The text lets the pointer through to it. */
+  backdrop?: ReactNode
 }
 
 /** The giant capitals of every inner page, the hero's face at a smaller size. */
@@ -22,11 +24,13 @@ export const HEAD_TITLE = 'font-display text-[clamp(3.4rem,10.5vw,12.5rem)] uppe
 
 /** The opening scene of every inner page: the hero's orange, a label row, a hairline that draws
  *  from the left and the page name in giant ink capitals. The page below arrives on a Sheet. */
-export function PageHead({ left, right, title, lead, children }: Props) {
+export function PageHead({ left, right, title, lead, children, backdrop }: Props) {
   const reduced = useReducedMotion()
 
   return (
-    <div className="ground-orange px-5 pb-14 pt-[calc(var(--header-h)+2.5rem)] md:px-12 md:pb-[9vh] md:pt-[calc(var(--header-h)+9vh)]">
+    <div className={`ground-orange relative ${backdrop ? 'overflow-hidden' : ''}`}>
+      {backdrop && <div className="absolute inset-0">{backdrop}</div>}
+      <div className={`relative px-5 pb-14 pt-[calc(var(--header-h)+2.5rem)] md:px-12 md:pb-[9vh] md:pt-[calc(var(--header-h)+9vh)] ${backdrop ? 'pointer-events-none' : ''}`}>
       <div className="label flex items-end justify-between gap-6 text-ink/70">
         <div>{left}</div>
         {right !== undefined && <div className="text-right">{right}</div>}
@@ -54,6 +58,7 @@ export function PageHead({ left, right, title, lead, children }: Props) {
           )}
         </div>
       )}
+      </div>
     </div>
   )
 }

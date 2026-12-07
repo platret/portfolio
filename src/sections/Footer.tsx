@@ -69,9 +69,9 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         </span>
       </div>
 
-      {/* Bit dunes: the orange runs out into a one-bit desert. Bring the pointer in and it carries a torch. */}
+      {/* Bit dunes, tone on tone: the orange runs out into a one-bit desert. Bring the pointer in and it carries a torch. */}
       <div className="relative -mx-5 -mb-6 mt-8 h-[clamp(8rem,24vh,15rem)] md:-mx-12 md:-mb-10 md:mt-12">
-        <BitDunes ink="#0b0b0b" paper="#ff4a17" pixel={4} speed={0.8} />
+        <BitDunes ink="#d23b0d" paper="#ff4a17" pixel={4} speed={0.6} />
       </div>
     </footer>
   )
