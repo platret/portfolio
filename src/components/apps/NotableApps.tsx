@@ -38,7 +38,7 @@ export function NotableApps() {
           ))}
         </ul>
       </div>
-      <div className="notable-list font-sans md:col-span-7">
+      <div className="notable-list hidden font-sans md:col-span-7 md:block">
         <IndustryHoverList rows={rows} label="Notable" title={['Three apps,', 'start here']} tone="graphite" side="left" sound={false} onPick={(i) => navigate(`/apps/${apps[i].slug}`)} />
       </div>
     </section>

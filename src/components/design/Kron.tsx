@@ -322,7 +322,7 @@ export default function Kron({
     const U: Record<string, WebGLUniformLocation | null> = {};
     let dpr = 1;
     const size = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, (window.matchMedia?.("(pointer: coarse)").matches ? 1 : 1.5));
       const w = Math.max(2, Math.round(W * dpr)), h = Math.max(2, Math.round(H * dpr));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     };
