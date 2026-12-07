@@ -21,7 +21,7 @@ export type Competition = {
     /** Heading, one string per line. */
     title: string[]
     text: string
-    /** Slug of the app this produced. Renders a link to its page and its first screenshots. */
+    /** Slug of the app this produced, if it has a page. Renders a link to it and its first screenshots. */
     app?: string
   }
 }
@@ -38,7 +38,6 @@ export const competitions: Competition[] = [
       kicker: 'Winner, Application Development',
       title: ['First place,', 'under pressure.'],
       text: 'A Killer Sudoku desktop app in Electron, React and SQLite, built under competition time pressure.',
-      app: 'killer-sudoku',
     },
   },
   {

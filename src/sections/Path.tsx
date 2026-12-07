@@ -4,7 +4,6 @@ import { history } from '../content/history'
 import { gsap, requestRefresh } from '../lib/gsap'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { MaskedLines } from '../components/MaskedLines'
 import { Link } from '../router/router'
 
 export function Path() {
@@ -36,13 +35,7 @@ export function Path() {
   }, [reduced])
 
   return (
-    <section className="relative overflow-x-clip px-5 py-10 md:px-12 md:pb-[18vh] md:pt-[8vh]">
-      <MaskedLines
-        as="h1"
-        tabIndex={-1}
-        lines={['Where it', 'has gone.']}
-        className="mb-12 font-display text-[clamp(2.6rem,6vw,7.5rem)] leading-[0.92] tracking-[-0.03em] outline-none md:mb-28 md:ml-[38vw]"
-      />
+    <div className="relative overflow-x-clip px-5 pb-16 pt-12 md:px-12 md:pb-[16vh] md:pt-[10vh]">
 
       <div className="relative md:ml-[12vw]">
         <div className="absolute left-0 top-0 h-full w-px bg-paper/15" aria-hidden="true">
@@ -93,6 +86,6 @@ export function Path() {
           })}
         </ol>
       </div>
-    </section>
+    </div>
   )
 }

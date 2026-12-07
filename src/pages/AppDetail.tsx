@@ -5,7 +5,7 @@ import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { MaskedLines } from '../components/MaskedLines'
-import { PageHead } from '../components/PageHead'
+import { HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { appBySlug, shelfOf } from '../lib/apps'
@@ -13,7 +13,7 @@ import { DUR, EASE_OUT } from '../lib/motion'
 import { Link } from '../router/router'
 import type { Params } from '../router/routes'
 
-const LABEL = 'text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:text-xs'
+const LABEL = 'label text-paper/60'
 const FACT = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-4 text-[0.75rem] md:text-sm'
 
 type Strip = { label: string; shots: AppShot[] }
@@ -53,23 +53,15 @@ export default function AppDetail({ params }: { params: Params }) {
           />
         }
         right={app.year}
-      />
-
-      <div className="px-5 pb-16 md:px-12 md:pb-[10vh]">
-        <div className="grid grid-cols-1 gap-x-8 gap-y-10 pt-8 md:grid-cols-12 md:pt-12">
-          <div className="md:col-span-7">
-            <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
-              <AppIcon app={app} size={96} className="w-[4.5rem] md:w-24" eager />
+      >
+        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
+              <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager />
             </m.div>
-            <MaskedLines
-              as="h1"
-              id="app-name"
-              tabIndex={-1}
-              lines={[app.name]}
-              className="mt-8 text-balance font-display text-[clamp(2.7rem,5.7vw,6.8rem)] leading-[0.98] tracking-[-0.03em] outline-none md:mt-10"
-            />
+            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${HEAD_TITLE}`} />
             <m.p
-              className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2vw,1.875rem)] leading-[1.15] text-paper/85"
+              className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/75"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
@@ -77,40 +69,42 @@ export default function AppDetail({ params }: { params: Params }) {
               {app.tagline}
             </m.p>
           </div>
-          <m.div
-            className="md:col-span-5 md:col-start-8"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
-          >
+          <m.div className="md:col-span-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}>
             <LinkLedger app={app} />
           </m.div>
         </div>
+      </PageHead>
 
-        {gallery.length > 0 && (
-          <div className="mt-16 space-y-12 md:mt-[max(10vh,6rem)] md:space-y-16">
+      {gallery.length > 0 && (
+        <Sheet ground="ink" over="orange" aria-label="Screenshots" className="px-5 py-14 md:px-12 md:py-[12vh]">
+          <div className="space-y-12 md:space-y-16">
             {gallery.map((group, i) => (
               <ShotStrip key={group.label} app={app} shots={group.shots} label={gallery.length > 1 ? group.label : undefined} priority={i === 0} />
             ))}
           </div>
-        )}
+        </Sheet>
+      )}
 
-        <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-16 md:mt-[10vh] md:grid-cols-12">
+      <Sheet ground="paper" over={gallery.length > 0 ? 'ink' : 'orange'} aria-labelledby="about-app" className="px-5 pb-16 pt-14 md:px-12 md:pb-[12vh] md:pt-[12vh]">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
           <div className="md:col-span-6">
-            <div className="max-w-[62ch] space-y-5 text-xs leading-[1.9] text-paper/70 md:text-sm">
+            <h2 id="about-app" className="label text-ink/60">
+              About {app.name}
+            </h2>
+            <div className="mt-6 max-w-[58ch] space-y-5 text-[0.95rem] leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
               {paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
             {app.story && (
-              <dl className="mt-10 max-w-[62ch] space-y-6 text-xs leading-[1.9] md:text-sm">
+              <dl className="mt-12 grid max-w-[62ch] gap-8 sm:grid-cols-2">
                 <div>
-                  <dt className="mb-1 text-paper">What I built</dt>
-                  <dd className="text-paper/60">{app.story.built}</dd>
+                  <dt className="label text-ink">What I built</dt>
+                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">{app.story.built}</dd>
                 </div>
                 <div>
-                  <dt className="mb-1 text-paper">One deliberate choice</dt>
-                  <dd className="text-paper/60">{app.story.choice}</dd>
+                  <dt className="label text-ink">One deliberate choice</dt>
+                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">{app.story.choice}</dd>
                 </div>
               </dl>
             )}
@@ -118,18 +112,19 @@ export default function AppDetail({ params }: { params: Params }) {
 
           <div className="md:col-span-5 md:col-start-8">
             <h2 className={`mb-4 ${LABEL}`}>Highlights</h2>
-            <ul>
-              {app.highlights.map((line) => (
-                <li key={line} className="hairline border-t py-4 text-[0.75rem] leading-[1.6] md:text-sm">
+            <ol>
+              {app.highlights.map((line, i) => (
+                <li key={line} className="hairline grid grid-cols-[2rem_minmax(0,1fr)] border-t py-4 text-[0.8rem] leading-[1.6] md:text-sm">
+                  <span className="tabular-nums text-ink/45">{String(i + 1).padStart(2, '0')}</span>
                   {line}
                 </li>
               ))}
-            </ul>
+            </ol>
 
             <div className="hairline border-t pb-10 pt-6">
               <ul aria-label="Stack" className="flex flex-wrap gap-2">
                 {app.stack.map((item) => (
-                  <li key={item} className="rounded-full border border-paper/15 px-3 py-1 text-[0.7rem] text-paper/60">
+                  <li key={item} className="rounded-full bg-ink px-3 py-1.5 text-[0.75rem] text-[#f2f0eb]">
                     {item}
                   </li>
                 ))}
@@ -138,16 +133,16 @@ export default function AppDetail({ params }: { params: Params }) {
 
             <dl>
               <div className={FACT}>
-                <dt className="text-paper/55">Kind</dt>
+                <dt className="text-paper/60">Kind</dt>
                 <dd className="text-right">{KIND_LABEL[app.kind]}</dd>
               </div>
               <div className={FACT}>
-                <dt className="text-paper/55">{app.platforms.length === 1 ? 'Platform' : 'Platforms'}</dt>
+                <dt className="text-paper/60">{app.platforms.length === 1 ? 'Platform' : 'Platforms'}</dt>
                 <dd className="text-balance text-right">{app.platforms.join(' / ')}</dd>
               </div>
               {competition && (
                 <div className={FACT}>
-                  <dt className="text-paper/55">Built for</dt>
+                  <dt className="text-paper/60">Built for</dt>
                   <dd className="text-right">
                     <Link
                       to={`/competitions#${competition.id}`}
@@ -163,11 +158,11 @@ export default function AppDetail({ params }: { params: Params }) {
             <div aria-hidden="true" className="hairline border-t" />
           </div>
         </div>
+      </Sheet>
 
-        <div className="mt-16 md:mt-[10vh]">
-          <AppPager slug={app.slug} />
-        </div>
-      </div>
+      <Sheet ground="ink" over="paper" aria-label="More apps" className="px-5 pb-10 pt-12 md:px-12 md:pb-[6vh] md:pt-[8vh]">
+        <AppPager slug={app.slug} />
+      </Sheet>
     </article>
   )
 }
