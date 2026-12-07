@@ -399,22 +399,41 @@ html.lenis, html.lenis body {
 }
 
 /* The page has three grounds: ink (the default), paper and the orange. On paper and orange the
-   text is ink; the selection and the focus ring turn to ink where the accent would vanish. */
+   colour the site writes with turns ink: every text-paper, hairline and border-paper inside flips,
+   and the accent turns ink where the orange would vanish. */
 .ground-paper,
 .ground-orange {
-  color: var(--color-ink);
-  --color-accent: var(--color-ink);
+  --color-paper: #0b0b0b;
+  --color-accent: #0b0b0b;
+  color: #0b0b0b;
 }
-.ground-paper { background: var(--color-paper); }
+.ground-paper { background: #f2f0eb; }
 .ground-orange { background: #ff4a17; }
-.ground-paper ::selection { background: #ff4a17; color: var(--color-ink); }
-.ground-orange ::selection { background: var(--color-ink); color: #ff4a17; }
+.ground-ink {
+  --color-paper: #f2f0eb;
+  --color-accent: #ff4a17;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.ground-paper ::selection { background: #ff4a17; color: #0b0b0b; }
+.ground-orange ::selection { background: #0b0b0b; color: #ff4a17; }
 
 /* Kron's own nav stays in its layout (it measures it) but the site header takes its place. */
 .home-hero .krn-nav { visibility: hidden; }
 /* On a phone the name stands at the foot of a shorter screen, so the paper sheet peeks in below. */
 @media (max-width: 40rem) {
   .home-hero .krn-root { --design-h: 82svh; }
+}
+
+/* A section that arrives as a sheet: big rounded top corners laid over the ground before it. */
+.sheet { border-radius: 1.75rem 1.75rem 0 0; }
+@media (min-width: 48rem) { .sheet { border-radius: 3rem 3rem 0 0; } }
+
+/* Library components sized up for this site. */
+.notable-list .ihl-root { width: min(100%, 44rem); }
+.apps-tabs .tg { width: min(100%, 40rem); }
+@media (max-width: 30rem) {
+  .apps-tabs .tg-tab { font-size: 13px; padding: 0 8px; }
 }
 
 /* Over the orange hero the header is ink: the paper and the accent it is written in turn ink. */

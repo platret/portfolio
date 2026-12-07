@@ -147,7 +147,7 @@ export function Header() {
     <m.header
       className="site-header"
       data-scrolled={scrolled && !open}
-      data-tone={isHome && !scrolled && !open ? 'ink' : undefined}
+      data-tone={!scrolled && !open ? 'ink' : undefined}
       initial={intro && !reduced ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.9 }}

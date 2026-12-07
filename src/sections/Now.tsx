@@ -71,17 +71,17 @@ export function Now() {
   }, [webgl])
 
   return (
-    <section id="now" className="relative grid grid-cols-1 gap-x-8 px-5 py-16 md:grid-cols-12 md:px-12 md:py-[22vh]">
-      <p className="mb-8 text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:col-span-12 md:mb-16 md:text-xs">Now</p>
+    <div className="relative grid grid-cols-1 gap-x-8 px-5 py-16 md:grid-cols-12 md:px-12 md:py-[16vh]">
+      <p className="label mb-8 text-paper/60 md:col-span-12 md:mb-16">Now</p>
 
       <m.div
-        className="md:col-span-5 md:-ml-12"
+        className="md:col-span-5"
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '0px 0px -10% 0px' }}
         transition={{ duration: DUR.slow, ease: EASE_OUT }}
       >
-        <div ref={frameRef} className="relative aspect-[4/5] w-full overflow-hidden" data-cursor="hover">
+        <div ref={frameRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.25rem] md:rounded-[2rem]" data-cursor="hover">
           <img
             src={portrait}
             alt={site.portrait.alt}
@@ -93,15 +93,16 @@ export function Now() {
           />
           {webgl && Canvas && <Canvas frameRef={frameRef} src={portrait} onReady={onReady} />}
         </div>
-        <p className="mt-4 text-[0.7rem] text-paper/50 md:pl-12 md:text-xs">Away from the screen: DJ sets, the gym and a good game.</p>
+        <p className="mt-4 text-[0.75rem] text-paper/60 md:text-xs">Away from the screen: DJ sets, the gym and a good game.</p>
       </m.div>
 
       <div className="mt-16 md:col-span-6 md:col-start-7 md:mt-[18vh]">
         <MaskedLines
           as="h2"
+          id="now-title"
           lines={['Right now,', 'in Zurich.']}
           inView
-          className="mb-10 font-display text-[clamp(2.6rem,6vw,7.5rem)] leading-[0.92] tracking-[-0.03em] md:mb-16"
+          className="mb-10 font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em] md:mb-16"
         />
         <ul>
           {site.now.map((item, i) => (
@@ -110,6 +111,6 @@ export function Now() {
           <li className="hairline border-t" />
         </ul>
       </div>
-    </section>
+    </div>
   )
 }

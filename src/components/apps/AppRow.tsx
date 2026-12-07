@@ -14,9 +14,9 @@ export function AppRow({ app, eager, showKind = false }: { app: App; eager?: boo
       >
         <AppIcon app={app} size={56} className="w-12 md:w-14" eager={eager} />
         <div className="min-w-0">
-          <h3 className="font-display text-[1.75rem] leading-[1.05] tracking-[-0.02em] transition-transform duration-[600ms] ease-out-expo motion-safe:group-hover:translate-x-1.5 md:text-[2rem]">
+          <h4 className="font-display text-[1.75rem] leading-[1.05] tracking-[-0.04em] transition-transform duration-[600ms] ease-out-expo motion-safe:group-hover:translate-x-1.5 md:text-[2rem]">
             {app.name}
-          </h3>
+          </h4>
           {/* Never clamped: the content check keeps every tagline to 80 characters. */}
           <p className="mt-2 max-w-[44ch] text-pretty text-[0.7rem] leading-[1.6] text-paper/60 md:text-xs">{app.tagline}</p>
         </div>

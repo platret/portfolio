@@ -64,15 +64,15 @@ export function Hackathon() {
   }, [reduced])
 
   return (
-    <section ref={sectionRef} id="zentralhack" aria-label={`${hack.event}: ${hack.name}`} className="relative px-5 py-16 md:px-12 md:pb-[10vh] md:pt-[20vh]">
-      <div className="mb-10 flex items-end justify-between text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:mb-16 md:text-xs">
+    <section ref={sectionRef} id="zentralhack" aria-label={`${hack.event}: ${hack.name}`} className="relative scroll-mt-24 px-5 py-16 md:px-12 md:pb-[12vh] md:pt-[16vh]">
+      <div className="label mb-8 flex items-end justify-between text-paper/60 md:mb-12">
         <span>Hackathon</span>
         <span>{hack.month}</span>
       </div>
 
       <div className="grid grid-cols-1 gap-x-8 md:grid-cols-12">
         <div className="md:sticky md:top-[max(14vh,calc(var(--header-h)+1.5rem))] md:col-span-5 md:self-start">
-          <p className="mb-3 text-[0.7rem] uppercase tracking-[0.12em] text-accent md:text-xs">{hack.event}</p>
+          <p className="label mb-3 text-accent">{hack.event}</p>
           <p aria-hidden="true" className="font-mono text-[clamp(3rem,6.4vw,7.6rem)] leading-none tracking-[-0.04em] tabular-nums">
             <span ref={clockRef}>{reduced ? '24:00:00' : '00:00:00'}</span>
           </p>
@@ -117,7 +117,7 @@ export function Hackathon() {
             as="h2"
             lines={hack.title}
             inView
-            className="font-display text-[clamp(2.6rem,5.6vw,6.8rem)] leading-[0.95] tracking-[-0.03em]"
+            className="font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]"
           />
           <m.p
             className="mt-8 max-w-[52ch] text-xs leading-[1.9] text-paper/70 md:text-sm"

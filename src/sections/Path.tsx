@@ -36,13 +36,17 @@ export function Path() {
   }, [reduced])
 
   return (
-    <section className="relative overflow-x-clip px-5 py-10 md:px-12 md:pb-[18vh] md:pt-[8vh]">
-      <MaskedLines
-        as="h1"
-        tabIndex={-1}
-        lines={['Where it', 'has gone.']}
-        className="mb-12 font-display text-[clamp(2.6rem,6vw,7.5rem)] leading-[0.92] tracking-[-0.03em] outline-none md:mb-28 md:ml-[38vw]"
-      />
+    <div className="relative overflow-x-clip px-5 py-16 md:px-12 md:pb-[16vh] md:pt-[14vh]">
+      <div className="mb-12 md:mb-24 md:ml-[38vw]">
+        <p className="label text-paper/60">The whole list</p>
+        <MaskedLines
+          as="h2"
+          id="path-title"
+          lines={['Every step,', 'in order.']}
+          inView
+          className="mt-5 font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]"
+        />
+      </div>
 
       <div className="relative md:ml-[12vw]">
         <div className="absolute left-0 top-0 h-full w-px bg-paper/15" aria-hidden="true">
@@ -93,6 +97,6 @@ export function Path() {
           })}
         </ol>
       </div>
-    </section>
+    </div>
   )
 }
