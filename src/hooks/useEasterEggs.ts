@@ -13,7 +13,7 @@ export function useEasterEggs() {
       greeted = true
       console.log(
         '%cHi, curious one.%c\nYou opened the console, so you are my kind of person.\nPress ⌘K (or Ctrl K) to get around, or say hi: ' + site.email,
-        'font: 28px "Instrument Serif", serif; color: #ff4a17;',
+        'font: 700 28px "Inter Tight", sans-serif; color: #ff4a17;',
         'font: 12px ui-monospace, monospace; color: inherit;',
       )
     }

@@ -1,24 +1,40 @@
 import { useRef } from 'react'
 import { m } from 'framer-motion'
+import CopyField from '../components/design/CopyField'
 import { site } from '../content/site'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useFitText } from '../hooks/useFitText'
-import { copyText } from '../lib/ui'
 
-/** The contact block that closes every page. `compact` trims the top space on inner pages. */
+const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 md:min-h-0'
+
+/** The closing scene of every page: the hero's orange returns with the one action, the email.
+ *  Construct Design's Copy field copies it with a press. `compact` trims the top space on inner pages. */
 export function Footer({ compact = false }: { compact?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLAnchorElement>(null)
   useFitText(containerRef, textRef, site.email)
 
   return (
-    <footer id="contact" className={`relative overflow-hidden px-5 pb-6 pt-16 md:px-12 md:pb-10 ${compact ? 'md:pt-[14vh]' : 'md:pt-[24vh]'}`}>
-      <div className="mb-10 flex items-end justify-between text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:mb-14 md:text-xs">
+    <footer id="contact" className={`ground-orange relative overflow-hidden px-5 pb-6 pt-16 md:px-12 md:pb-10 ${compact ? 'md:pt-[12vh]' : 'md:pt-[18vh]'}`}>
+      <div className="label mb-10 flex items-end justify-between text-ink/70 md:mb-14">
         <span>Contact</span>
         <span>Say hi</span>
       </div>
 
-      <div ref={containerRef} className="w-full">
+      <h2 className="font-display text-[clamp(3.2rem,9vw,9rem)] leading-[0.86] tracking-[-0.05em]">
+        Got an idea?
+        <br />
+        <span className="text-ink/55">Write me.</span>
+      </h2>
+
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-14">
+        <CopyField command={site.email} prompt="→" tone="#ff4a17" label="Copy email address" sound={false} />
+        <a href={`mailto:${site.email}`} className="label inline-flex min-h-11 items-center gap-2 border-b border-ink/30 transition-[color,border-color] duration-500 hover:border-ink" data-contact-link>
+          Open in mail <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div ref={containerRef} className="mt-16 w-full md:mt-24" aria-hidden="true">
         <m.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -28,39 +44,26 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <a
             ref={textRef}
             href={`mailto:${site.email}`}
-            className="flex min-h-11 w-max items-center origin-left whitespace-nowrap font-display leading-[0.85] tracking-[-0.03em] transition-transform duration-[800ms] ease-out-expo motion-safe:hover:-skew-x-6 motion-safe:hover:translate-x-[1vw]"
+            tabIndex={-1}
+            className="flex w-max origin-left items-center whitespace-nowrap font-display leading-[0.85] tracking-[-0.05em] transition-transform duration-[800ms] ease-out-expo motion-safe:hover:translate-x-[1vw] motion-safe:hover:-skew-x-6"
             data-cursor="hover"
-            data-contact-link
           >
             {site.email}
           </a>
         </m.div>
       </div>
 
-      <div className="hairline mt-12 flex flex-col items-start gap-4 border-t pt-5 sm:flex-row sm:items-baseline sm:justify-between text-[0.7rem] md:mt-16 md:text-xs">
+      <div className="mt-10 flex flex-col items-start gap-4 border-t border-ink/20 pt-5 text-[0.7rem] sm:flex-row sm:items-baseline sm:justify-between md:mt-14 md:text-xs">
         <ul className="flex flex-wrap gap-x-6">
-          <li>
-            <button
-              type="button"
-              onClick={() => copyText(site.email, site.copiedEmail)}
-              className="inline-flex min-h-11 items-center gap-2 transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-accent md:min-h-0"
-            >
-              Copy email
-            </button>
-          </li>
           {site.links.map((link) => (
             <li key={link.label}>
-              {link.href.startsWith('http') ? (
-                <a href={link.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-accent md:min-h-0">
-                  {link.label}
-                </a>
-              ) : (
-                <span className="text-paper/40">{link.label}</span>
-              )}
+              <a href={link.href} target="_blank" rel="noreferrer" className={LINK}>
+                {link.label}
+              </a>
             </li>
           ))}
         </ul>
-        <span className="text-paper/50">
+        <span className="text-ink/70">
           © 2026 {site.name} · {site.location}
         </span>
       </div>

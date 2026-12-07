@@ -13,7 +13,8 @@
   --color-paper: #f2f0eb;
   --color-accent: #ff4a17;
   --color-panel: #141614;
-  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "Departure Mono", ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -77,6 +78,7 @@ body {
 }
 
 .font-display {
+  font-weight: 700;
   font-feature-settings: "kern" 1, "liga" 1;
   text-rendering: optimizeLegibility;
 }
@@ -384,3 +386,43 @@ html.lenis, html.lenis body {
   .dot-chase { transition: none; }
   .dot-chase[data-tired] { animation: none; }
 }
+
+/* ---- Construct Design redesign: grounds, labels, the hero ---- */
+
+/* Small furniture: tiny mono capitals. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The page has three grounds: ink (the default), paper and the orange. On paper and orange the
+   text is ink; the selection and the focus ring turn to ink where the accent would vanish. */
+.ground-paper,
+.ground-orange {
+  color: var(--color-ink);
+  --color-accent: var(--color-ink);
+}
+.ground-paper { background: var(--color-paper); }
+.ground-orange { background: #ff4a17; }
+.ground-paper ::selection { background: #ff4a17; color: var(--color-ink); }
+.ground-orange ::selection { background: var(--color-ink); color: #ff4a17; }
+
+/* Kron's own nav stays in its layout (it measures it) but the site header takes its place. */
+.home-hero .krn-nav { visibility: hidden; }
+/* On a phone the name stands at the foot of a shorter screen, so the paper sheet peeks in below. */
+@media (max-width: 40rem) {
+  .home-hero .krn-root { --design-h: 82svh; }
+}
+
+/* Over the orange hero the header is ink: the paper and the accent it is written in turn ink. */
+.site-header[data-tone="ink"] {
+  --color-paper: #0b0b0b;
+  --color-accent: #0b0b0b;
+  color: var(--color-paper);
+}
+
+/* The rail's glass chips carry the kind and the year: 11px at the least, never under. */
+.chr-glass, .chr-livetag { font-size: 11px !important; }
