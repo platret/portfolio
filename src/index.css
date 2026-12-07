@@ -163,6 +163,15 @@ html.lenis, html.lenis body {
   opacity: 1;
 }
 
+/* A backdrop blur behind a fixed bar is redrawn on every scroll frame; phones get a solid ground. */
+@media (pointer: coarse) {
+  .site-header::before {
+    background: color-mix(in srgb, var(--color-ink) 96%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-header::before {
     transition: none;

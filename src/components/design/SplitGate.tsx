@@ -143,6 +143,15 @@ function useScrollDrive({ auto, follow = false, stops = 0, leg = 5200, hold = 90
       const track = el.parentElement?.closest<HTMLElement>("[data-follow-track]") ?? null;
       let fr = 0;
       let at = performance.now();
+      // Only run while the block (or its track) is near the screen.
+      const watch = new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(fr);
+        fr = 0;
+        if (e.isIntersecting) {
+          at = performance.now();
+          fr = requestAnimationFrame(step);
+        }
+      }, { rootMargin: "20% 0px" });
       const step = (now: number) => {
         fr = requestAnimationFrame(step);
         const dt = Math.min(0.05, (now - at) / 1000);
@@ -158,8 +167,9 @@ function useScrollDrive({ auto, follow = false, stops = 0, leg = 5200, hold = 90
         sc.scrollTop = p * Math.max(0, sc.scrollHeight - sc.clientHeight);
         cb.current({ p, dt, user: true, reduced: rm.matches });
       };
-      fr = requestAnimationFrame(step);
+      watch.observe(track ?? el);
       return () => {
+        watch.disconnect();
         cancelAnimationFrame(fr);
         sc.style.overflowY = "";
         sc.tabIndex = 0;

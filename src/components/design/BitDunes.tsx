@@ -283,7 +283,7 @@ function run(el: HTMLElement, cv: HTMLCanvasElement, frag: string, read: () => F
   };
 
   const size = () => {
-    const d = Math.min(1.5, window.devicePixelRatio || 1);
+    const d = Math.min((window.matchMedia?.("(pointer: coarse)").matches ? 1 : 1.5), window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(el.clientWidth * d));
     const h = Math.max(1, Math.round(el.clientHeight * d));
     if (cv.width !== w || cv.height !== h) {

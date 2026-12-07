@@ -214,7 +214,7 @@ export default function GlyphSmoke({
     };
 
     const size = () => {
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = Math.min((window.matchMedia?.("(pointer: coarse)").matches ? 1 : 1.5), window.devicePixelRatio || 1);
       w = el.clientWidth;
       h = el.clientHeight;
       cv.width = Math.max(1, Math.round(w * dpr));

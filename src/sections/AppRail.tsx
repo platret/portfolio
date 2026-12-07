@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
+import { AppIcon } from '../components/apps/AppIcon'
 import ChannelRail, { type Channel } from '../components/design/ChannelRail'
 import { apps, type App } from '../content/apps'
-import { featuredApps } from '../lib/apps'
+import { useIsMobile } from '../hooks/useIsTouch'
+import { appBySlug, featuredApps } from '../lib/apps'
 import { asset } from '../lib/paths'
 import { Link, navigate } from '../router/router'
 
@@ -25,6 +27,52 @@ function cover(app: App): { image: string; crop: string } {
   return { image: asset(app.screenshots[0].file), crop: '0% 20%' }
 }
 
+/** On a phone: the same apps as plain cards on a native swipe, snapping one at a time.
+ *  No animation loop, so it scrolls as smoothly as the phone does. */
+function SwipeCards({ channels }: { channels: Channel[] }) {
+  return (
+    <ul
+      aria-label="Featured apps"
+      data-lenis-prevent-horizontal
+      className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ scrollPaddingInline: '1.25rem' }}
+    >
+      {channels.map((channel, i) => {
+        const app = channel.id ? appBySlug(channel.id) : undefined
+        return (
+          <li key={channel.id ?? i} className="w-[min(78vw,20rem)] shrink-0 snap-start">
+            <Link to={`/apps/${channel.id}`} className="group block">
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-[#161616]">
+                <img
+                  src={channel.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                  // a phone shot starts below its status bar
+                  style={{ objectPosition: app?.screenshots.some((shot) => shot.frame === 'phone') ? '50% 11%' : '50% 0%' }}
+                />
+              </span>
+              <span className="mt-4 flex items-center gap-3">
+                {app && <AppIcon app={app} size={40} />}
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="truncate text-[1.1rem] font-semibold tracking-[-0.02em]">{channel.title}</span>
+                    <span className="label shrink-0 text-paper/45">
+                      {channel.tag}, {channel.meta}
+                    </span>
+                  </span>
+                  <span className="block truncate text-[0.8rem] text-paper/60">{channel.sub}</span>
+                </span>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 /** The featured apps on a rail: Construct Design's Channel rail, with app screenshots for photos
  *  and the year where the follower counts were. Press the middle card to open the app. */
 export function AppRail() {
@@ -37,6 +85,7 @@ export function AppRail() {
   )
   const [live, setLive] = useState<Channel | undefined>(channels[Math.min(2, channels.length - 1)])
   const open = (channel: Channel) => channel.id && navigate(`/apps/${channel.id}`)
+  const phone = useIsMobile()
 
   return (
     <section aria-labelledby="apps-title" className="overflow-hidden px-5 py-20 md:px-12 md:py-[16vh]">
@@ -49,10 +98,10 @@ export function AppRail() {
             <span className="text-paper/45">{NUMBER[channels.length] ?? channels.length} here.</span>
           </h2>
           <p className="mt-8 max-w-[34ch] text-[0.8rem] leading-[1.75] text-paper/65 md:mt-12 md:text-sm">
-            iPhone apps, web apps and developer tools. Drag the rail, or press the card in the middle to open it.
+            iPhone apps, web apps and developer tools. {phone ? 'Swipe through, tap one to open it.' : 'Drag the rail, or press the card in the middle to open it.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-x-8">
-            {live?.id && (
+            {!phone && live?.id && (
               <Link to={`/apps/${live.id}`} className="label inline-flex min-h-11 items-center gap-2 border-b border-paper/25 transition-[color,border-color] duration-500 hover:border-paper">
                 Open {live.title} <span aria-hidden="true">→</span>
               </Link>
@@ -63,9 +112,15 @@ export function AppRail() {
           </div>
         </div>
 
-        <div className="h-[min(30rem,70svh)] min-h-[22rem] font-sans md:col-span-7">
-          <ChannelRail channels={channels} label="Featured" liveLabel="OPEN" noun="app" onLive={setLive} onOpen={open} interval={4.5} sound={false} />
-        </div>
+        {phone ? (
+          <div className="min-w-0 font-sans">
+            <SwipeCards channels={channels} />
+          </div>
+        ) : (
+          <div className="h-[min(30rem,70svh)] min-h-[22rem] font-sans md:col-span-7">
+            <ChannelRail channels={channels} label="Featured" liveLabel="OPEN" noun="app" onLive={setLive} onOpen={open} interval={4.5} sound={false} />
+          </div>
+        )}
       </div>
     </section>
   )
