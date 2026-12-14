@@ -872,13 +872,13 @@ const css = `
 .jno-arrow[data-k="a3"] { left: 33%; top: 33.4%; width: 3.2cqi; height: 2.2cqi; }
 
 /* ---------- the statement and the button */
-.jno-line { position: absolute; left: 50%; top: 50.4%; translate: -50% 0; margin: 0; display: grid; justify-items: center; font-size: 2.56cqi; font-weight: 600; line-height: 1.16; letter-spacing: -.022em; white-space: nowrap; }
+.jno-line { position: absolute; left: 50%; top: max(50.4%, calc(24.6% + 16.1cqi)); translate: -50% 0; margin: 0; display: grid; justify-items: center; font-size: 2.56cqi; font-weight: 600; line-height: 1.16; letter-spacing: -.022em; white-space: nowrap; }
 .jno-line > span { display: flex; align-items: center; gap: .32em; }
 .jno-st { display: inline-block; width: .82em; height: .82em; flex: none; }
 .jno-st-ring { border-radius: 50%; background: radial-gradient(circle, #17181a 0 22%, #f1f2ee 23% 38%, #37c47c 39% 62%, #17181a 63% 71%, transparent 72%); animation: jno-turn 9s linear infinite; }
 .jno-st-flower { animation: jno-turn 12s steps(8) infinite reverse; }
 @keyframes jno-turn { to { rotate: 360deg; } }
-.jno-cta { position: absolute; left: 50%; top: 63.2%; translate: -50% 0; display: flex; align-items: center; gap: .7cqi; height: 2.7cqi; padding: 0 1.15cqi 0 .55cqi; border: 0; border-radius: 0; background: var(--jno-ink); color: #fff; font-family: var(--jno-pixel); font-size: .74cqi; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: .28cqi .28cqi 0 rgba(23, 24, 26, .18); transition: translate .16s ease, box-shadow .16s ease; }
+.jno-cta { position: absolute; left: 50%; top: max(63.2%, calc(24.6% + 24.5cqi)); translate: -50% 0; display: flex; align-items: center; gap: .7cqi; height: 2.7cqi; padding: 0 1.15cqi 0 .55cqi; border: 0; border-radius: 0; background: var(--jno-ink); color: #fff; font-family: var(--jno-pixel); font-size: .74cqi; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: .28cqi .28cqi 0 rgba(23, 24, 26, .18); transition: translate .16s ease, box-shadow .16s ease; }
 .jno-cta i { display: grid; place-items: center; width: 1.6cqi; height: 1.6cqi; background: #2f6bff; }
 .jno-cta i svg { width: 62%; height: 62%; }
 .jno-cta:hover { translate: calc(-50% - .1cqi) -.1cqi; box-shadow: .42cqi .42cqi 0 rgba(23, 24, 26, .2); }
@@ -920,9 +920,9 @@ const css = `
 .jno-note b { font-size: 2cqi; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .jno-note span { font-size: .86cqi; font-weight: 500; line-height: 1.15; }
 .jno-note em { font-family: var(--jno-pixel); font-style: normal; font-size: .56cqi; letter-spacing: .06em; text-transform: uppercase; opacity: .62; }
-.jno-note[data-k="n1"] { left: 33.2%; top: 77.6%; --r: -3deg; }
-.jno-note[data-k="n2"] { left: 44.8%; top: 80%; --r: 2deg; }
-.jno-note[data-k="n3"] { left: 56.4%; top: 77.2%; --r: -1.5deg; }
+.jno-note[data-k="n1"] { left: 33.2%; top: max(77.6%, calc(24.6% + 29.2cqi)); --r: -3deg; }
+.jno-note[data-k="n2"] { left: 44.8%; top: max(80%, calc(24.6% + 30.4cqi)); --r: 2deg; }
+.jno-note[data-k="n3"] { left: 56.4%; top: max(77.2%, calc(24.6% + 29cqi)); --r: -1.5deg; }
 
 /* ---------- the sticker */
 .jno-smile { position: absolute; z-index: 9; left: 19.2%; top: 70.5%; width: 6.6cqi; height: 6.6cqi; --r: -9deg; transform: rotate(var(--r, 0deg)); cursor: grab; touch-action: none; outline: none; filter: drop-shadow(0 .5cqi .45cqi rgba(23, 24, 26, .2)); transition: filter .25s ease, scale .35s var(--jno-spring); }
@@ -970,10 +970,10 @@ const css = `
   .jno-tag[data-k="t2"], .jno-tag[data-k="t3"] { display: none; }
   .jno-tag[data-k="t4"] { left: 64.5%; top: 11.4%; --r: 5deg; }
   .jno-arrow { display: none; }
-  .jno-line { top: 44.6%; font-size: 7.3cqi; line-height: 1.14; white-space: normal; width: 86cqi; }
-  .jno-line > span { display: block; text-align: center; }
+  .jno-line { top: max(44.6%, calc(20.6% + 41.3cqi)); font-size: 6.2cqi; line-height: 1.14; width: 92cqi; }
+  .jno-line > span { display: block; text-align: center; white-space: nowrap; }
   .jno-st { vertical-align: -.1em; }
-  .jno-cta { top: 59.6%; height: 10.4cqi; gap: 2.6cqi; padding: 0 4.4cqi 0 2.1cqi; font-size: 2.8cqi; box-shadow: 1cqi 1cqi 0 rgba(23, 24, 26, .18); }
+  .jno-cta { top: max(59.6%, calc(20.6% + 61.4cqi)); height: 10.4cqi; gap: 2.6cqi; padding: 0 4.4cqi 0 2.1cqi; font-size: 2.8cqi; box-shadow: 1cqi 1cqi 0 rgba(23, 24, 26, .18); }
   .jno-cta i { width: 6.2cqi; height: 6.2cqi; }
   .jno-pol { --w: 39cqi; padding: 2cqi 2cqi 0; }
   .jno-pol-cap { padding: 1.5cqi 0 1.9cqi; font-size: 4.6cqi; }
