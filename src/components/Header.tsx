@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { nav } from '../content/nav'
 import { site } from '../content/site'
@@ -65,11 +65,52 @@ function Rise({ index, children }: { index: number; children: ReactNode }) {
   )
 }
 
+/** The ground behind the bar: its colour, and whether it is light enough to need ink text. */
+type Ground = { color: string; light: boolean }
+
+const INK: Ground = { color: '#0b0b0b', light: false }
+const grounds = new Map<string, Ground>()
+
+/** Any CSS colour (rgb, oklab, a hex) to a Ground, through a 1 x 1 canvas. Null when transparent. */
+function toGround(css: string): Ground | null {
+  const known = grounds.get(css)
+  if (known !== undefined) return known
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.fillStyle = css
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+  const ground = a < 200 ? null : { color: `rgb(${r} ${g} ${b})`, light: (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.4 }
+  if (ground) grounds.set(css, ground)
+  return ground
+}
+
+/** The first solid background under the middle of the bar that spans (nearly) the whole width,
+ *  so a section's ground counts and a picture or a card passing under the bar does not. */
+function groundUnder(header: HTMLElement): Ground {
+  const y = header.offsetHeight / 2
+  const wide = window.innerWidth * 0.9
+  for (const hit of document.elementsFromPoint(window.innerWidth / 2, y)) {
+    if (header.contains(hit)) continue
+    for (let node: Element | null = hit; node; node = node.parentElement) {
+      if (node.getBoundingClientRect().width < wide) continue
+      const bg = getComputedStyle(node).backgroundColor
+      if (bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue
+      const ground = toGround(bg)
+      if (ground) return ground
+    }
+    break
+  }
+  return INK
+}
+
 export function Header() {
   const route = useRoute()
   const touch = useIsTouch()
   const reduced = useReducedMotion()
   const [scrolled, setScrolled] = useState(false)
+  const [ground, setGround] = useState<Ground>(INK)
+  const bar = useRef<HTMLElement>(null)
   const [open, setOpen] = useState(false)
   // Only the very first load of the home page fades the header in, with the hero's role lines.
   const [intro] = useState(() => route.action === 'load' && route.route.id === 'home')
@@ -87,6 +128,33 @@ export function Header() {
     observer.observe(sentinel)
     return () => observer.disconnect()
   }, [])
+
+  // Once scrolled, the bar takes the colour of the section under it, so it never lies as a black
+  // band across paper or orange. Read once a frame at most, and only stored when it changes.
+  useEffect(() => {
+    if (!scrolled) return
+    let frame = 0
+    const read = () => {
+      frame = 0
+      const header = bar.current
+      if (!header) return
+      const next = groundUnder(header)
+      setGround((now) => (now.color === next.color ? now : next))
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(read)
+    }
+    read()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener(ROUTE_EVENT, schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener(ROUTE_EVENT, schedule)
+    }
+  }, [scrolled])
 
   const close = useCallback((restore = true) => {
     restoreFocus.current = restore
@@ -145,9 +213,11 @@ export function Header() {
 
   return (
     <m.header
+      ref={bar}
       className="site-header"
       data-scrolled={scrolled && !open}
-      data-tone={!scrolled && !open ? 'ink' : undefined}
+      data-tone={!open && (!scrolled || ground.light) ? 'ink' : undefined}
+      style={{ '--header-ground': ground.color } as CSSProperties}
       initial={intro && !reduced ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.9 }}

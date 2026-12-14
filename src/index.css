@@ -151,12 +151,12 @@ html.lenis, html.lenis body {
   inset: 0;
   z-index: -1;
   border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 18%, transparent);
-  background: color-mix(in srgb, var(--color-ink) 85%, transparent);
+  background: color-mix(in srgb, var(--header-ground, var(--color-ink)) 85%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s linear;
+  transition: opacity 0.2s linear, background-color 0.3s linear;
 }
 
 .site-header[data-scrolled="true"]::before {
@@ -166,7 +166,7 @@ html.lenis, html.lenis body {
 /* A backdrop blur behind a fixed bar is redrawn on every scroll frame; phones get a solid ground. */
 @media (pointer: coarse) {
   .site-header::before {
-    background: color-mix(in srgb, var(--color-ink) 96%, transparent);
+    background: color-mix(in srgb, var(--header-ground, var(--color-ink)) 96%, transparent);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
