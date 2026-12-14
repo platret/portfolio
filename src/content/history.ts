@@ -59,6 +59,12 @@ export const history: HistoryItem[] = [
     to: '/competitions#zentralhack',
   },
   {
+    year: '2026',
+    title: 'Tabbit',
+    detail: 'Shipped my first Mac app as open source: free AI autocomplete for every app, running on the Mac itself. Swift, SwiftUI and a local model.',
+    to: '/apps/tabbit',
+  },
+  {
     year: '2027',
     title: 'National final',
     detail: 'ICT Skills national finalist. Up next.',

@@ -1,6 +1,7 @@
 import { m } from 'framer-motion'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppPager } from '../components/apps/AppPager'
+import { Film } from '../components/apps/Film'
 import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
 import { Breadcrumb } from '../components/Breadcrumb'
@@ -75,8 +76,9 @@ export default function AppDetail({ params }: { params: Params }) {
         </div>
       </PageHead>
 
-      {gallery.length > 0 && (
-        <Sheet ground="ink" over="orange" aria-label="Screenshots" className="px-5 py-14 md:px-12 md:py-[12vh]">
+      {(gallery.length > 0 || app.film) && (
+        <Sheet ground="ink" over="orange" aria-label={app.film ? 'Film and screenshots' : 'Screenshots'} className="px-5 py-14 md:px-12 md:py-[12vh]">
+          {app.film && <Film film={app.film} name={app.name} className="mx-auto mb-14 max-w-[72rem] md:mb-20" />}
           <div className="space-y-12 md:space-y-16">
             {gallery.map((group, i) => (
               <ShotStrip key={group.label} app={app} shots={group.shots} label={gallery.length > 1 ? group.label : undefined} priority={i === 0} />
@@ -85,7 +87,7 @@ export default function AppDetail({ params }: { params: Params }) {
         </Sheet>
       )}
 
-      <Sheet ground="paper" over={gallery.length > 0 ? 'ink' : 'orange'} aria-labelledby="about-app" className="px-5 pb-16 pt-14 md:px-12 md:pb-[12vh] md:pt-[12vh]">
+      <Sheet ground="paper" over={gallery.length > 0 || app.film ? 'ink' : 'orange'} aria-labelledby="about-app" className="px-5 pb-16 pt-14 md:px-12 md:pb-[12vh] md:pt-[12vh]">
         <div className="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
           <div className="md:col-span-6">
             <h2 id="about-app" className="label text-ink/60">

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { apps, NOTABLE, SHOT_DEFAULT_SIZE } from '../src/content/apps.ts'
+import { apps, NOTABLE, SHOT_DEFAULT_SIZE, SPOTLIGHT } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
 import { history } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
@@ -110,6 +110,23 @@ for (const app of apps) {
 
   if (!existsSync(pub(ogAppPath(app.slug)))) errors.push(`${who}: no share card. Draw it: npm run og -- ${app.slug}`)
 
+  if (app.film) {
+    const where = `${who}, film`
+    if (!app.film.alt.trim()) errors.push(`${where}: alt is empty. Say in one sentence what the film shows.`)
+    if (!app.film.file.endsWith('.mp4')) errors.push(`${where}: file must be an MP4 (H.264 + AAC), so Safari plays it.`)
+    checkFile(where, 'file', app.film.file)
+    if (checkFile(where, 'poster', app.film.poster)) {
+      const real = imageSize(pub(app.film.poster))
+      if (!real) errors.push(`${where}: poster is not a PNG or JPEG.`)
+      else if (Math.abs(real.width - app.film.width) > TOLERANCE || Math.abs(real.height - app.film.height) > TOLERANCE) {
+        errors.push(`${where}: poster is ${real.width} x ${real.height}, the film says ${app.film.width} x ${app.film.height}.`)
+      }
+    }
+  }
+  app.listings?.forEach((listing) => {
+    if (!/^https:\/\//.test(listing.url)) errors.push(`${who}: listing "${listing.label}" needs an https:// address.`)
+  })
+
   app.screenshots.forEach((shot, i) => {
     const where = `${who}, screenshot ${i + 1}`
     if (!shot.alt.trim()) errors.push(`${where}: alt is empty. Say in one sentence what is on the screen.`)
@@ -140,6 +157,7 @@ if (!existsSync(pub(ogSitePath))) errors.push('The site share card is missing. D
 for (const slug of NOTABLE) {
   if (!slugs.has(slug)) errors.push(`apps.ts: NOTABLE lists "${slug}", which is not the slug of an app.`)
 }
+if (!apps.find((app) => app.slug === SPOTLIGHT)?.film) errors.push(`apps.ts: SPOTLIGHT "${SPOTLIGHT}" must be the slug of an app with a film.`)
 if (new Set(NOTABLE).size !== NOTABLE.length) errors.push('apps.ts: NOTABLE lists an app twice.')
 if (ranks.size > MAX_FEATURED) errors.push(`apps.ts: ${ranks.size} apps are featured, the home page shows ${MAX_FEATURED}.`)
 

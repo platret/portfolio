@@ -12,7 +12,7 @@ export function Hero() {
         rows={['Alex Zurich', 'Frontend', '& Full-stack', 'Developer']}
         links={[]}
         label={`${site.name}, frontend and full-stack developer in Zurich`}
-        note="Apprentice at UBS by day. Building Sponsuno, iPhone apps and hackathon prototypes the rest of the time."
+        note="Apprentice at UBS by day. Building Sponsuno, Tabbit, iPhone apps and hackathon prototypes the rest of the time."
         ground="#ff4a17"
         ink="#0b0b0b"
       />

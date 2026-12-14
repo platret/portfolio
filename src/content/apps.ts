@@ -70,6 +70,23 @@ export type App = {
   competition?: string
   /** Two short paragraphs under the description: what I built and one decision I stand by. */
   story?: { built: string; choice: string }
+  /** A film with sound, played with controls above the screenshots (and on the home page when the
+   *  app is the SPOTLIGHT). An H.264 + AAC MP4 under public/, its poster and its pixel size.
+   *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
+  film?: AppFilm
+  /** Other places the app is listed, such as app directories. Shown as rows under the links. */
+  listings?: { label: string; url: string }[]
+}
+
+export type AppFilm = {
+  file: string
+  poster: string
+  /** What the film shows, in one sentence, for people who cannot see it. */
+  alt: string
+  width: number
+  height: number
+  /** Running time as written: '0:35'. */
+  length: string
 }
 
 export const KIND_LABEL: Record<AppKind, string> = {
@@ -95,8 +112,11 @@ export const SHELVES = [
 
 export type ShelfId = (typeof SHELVES)[number]['id']
 
+/** The app whose film opens the apps part of the home page. It needs a film. */
+export const SPOTLIGHT: string = 'tabbit'
+
 /** Slugs of the apps shown large at the top of the Apps page, in this order. */
-export const NOTABLE: readonly string[] = ['sponsuno', 'switchboard', 'lernspur']
+export const NOTABLE: readonly string[] = ['sponsuno', 'tabbit', 'lernspur']
 
 /** Pixel size a screenshot is assumed to have when it declares none. */
 export const SHOT_DEFAULT_SIZE: Record<ShotFrame, { width: number; height: number } | null> = {
@@ -131,7 +151,7 @@ export const apps: App[] = [
     liveUrl: 'https://lernspur.alexplatret.com',
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
-    featured: 4,
+    featured: 1,
     story: {
       built: 'A native SwiftUI app for capturing notes, revisiting learning and writing structured reports, with PDF export.',
       choice: 'Save first, organise later. The journal lives locally in SQLite, so capturing a thought does not depend on a server.',
@@ -161,83 +181,6 @@ export const apps: App[] = [
       },
     ],
   },
-  {
-    slug: 'what-was-that',
-    name: 'What Was That?',
-    tagline: 'An iPhone app for recommendations from friends, and who gave them.',
-    description:
-      'What Was That? is a native SwiftUI iPhone app for the things friends tell me I would love: films, food, games and places, each saved with the person and a short note. When nobody knows what to do, Pick for me draws a random idea I have not tried yet.\n\nEverything stays on the device, with collections that can be shared as a file and configurable Home Screen widgets. The app is not on the App Store. The source is public and builds with Xcode, and the website shows the screens.',
-    year: '2026',
-    kind: 'ios',
-    platforms: ['iPhone (iOS 26+)', 'Web preview'],
-    stack: ['Swift', 'SwiftUI', 'WidgetKit', 'App Intents', 'HTML/CSS/JS', 'Cloudflare', 'GitHub Pages'],
-    status: 'Source release, not on the App Store',
-    highlights: [
-      'Saves each recommendation with the friend, a note and an optional link',
-      'Pick for me chooses a random untried idea, optionally by category',
-      'Small and medium Home Screen widgets with category, collection and colour',
-      'Local JSON storage, no account, no network requests from the app',
-    ],
-    repoUrl: 'https://github.com/platret/what-was-that',
-    liveUrl: 'https://whatwasthat.alexplatret.com',
-    isPrivateRepo: false,
-    icon: 'images/apps/what-was-that/icon.png',
-    featured: 5,
-    screenshots: [
-      { file: 'images/apps/what-was-that/01-saved.jpg', alt: 'Saved recommendations list with category filters and the friend who suggested each one', frame: 'phone' },
-      { file: 'images/apps/what-was-that/02-detail.jpg', alt: "Detail view of a film recommendation with the friend's note", frame: 'phone' },
-      { file: 'images/apps/what-was-that/03-pick-for-me.jpg', alt: 'Pick for me screen that draws a random untried idea', frame: 'phone' },
-      { file: 'images/apps/what-was-that/04-collections.jpg', alt: 'Collections screen with two example collections', frame: 'phone' },
-    ],
-  },
-  {
-    slug: 'is-it-raining-on-me',
-    name: 'Is it raining on me?',
-    tagline: 'One screen that answers whether it rains at your spot in the next 90 minutes.',
-    description:
-      'Is it raining on me? answers one question with a yes or a no for my exact position, plus a short timeline of the next 90 minutes. The native SwiftUI iPhone app reads the public precipitation radar of the Deutscher Wetterdienst, which covers Germany and parts of neighbouring countries including northern Switzerland, and shows no answer at all when the radar has no data.\n\nThere are Home Screen and Lock Screen widgets and a matching web preview. The iPhone app is not released yet. The web preview is live.',
-    year: '2026',
-    kind: 'ios',
-    platforms: ['iPhone (iOS 17+)', 'Web preview'],
-    stack: ['Swift', 'SwiftUI', 'WidgetKit', 'CoreLocation', 'DWD radar WMS', 'HTML/CSS/JS', 'Cloudflare', 'GitHub Pages'],
-    status: 'Web preview live, iPhone app not released',
-    highlights: [
-      'Yes or no for the current GPS position, with a 90 minute radar timeline',
-      'Radar data from the Deutscher Wetterdienst, no model forecast fallback',
-      'Home Screen and Lock Screen widgets',
-      'No account, ads, tracking SDKs, backend or API keys',
-    ],
-    repoUrl: 'https://github.com/platret/is-it-raining-on-me',
-    liveUrl: 'https://isitraining.alexplatret.com',
-    isPrivateRepo: false,
-    icon: 'images/apps/is-it-raining-on-me/icon.png',
-    featured: 6,
-    screenshots: [
-      { file: 'images/apps/is-it-raining-on-me/01-dry.jpg', alt: 'Dry state: a large No and the line Dry for the next 90 minutes', frame: 'phone' },
-      { file: 'images/apps/is-it-raining-on-me/02-rain.jpg', alt: 'Rain state: a large Yes with a bar timeline showing rain easing in about 40 minutes', frame: 'phone' },
-    ],
-  },
-  {
-    slug: 'thek',
-    name: 'Thek',
-    tagline: 'Homework and reminders in one calm iPhone app.',
-    description:
-      'Thek is Swiss German for school bag. It is an iPhone dashboard for homework, tests and dates. Tasks come in through calendar links, pasted lists or a typed line such as "Mathe bis morgen 8:00", and local notifications bundle everything into a morning and an evening check-in.\n\nEverything stays on the phone, with no account and no server.',
-    year: '2026',
-    kind: 'ios',
-    platforms: ['iPhone'],
-    stack: ['Swift', 'SwiftUI', 'SwiftData', 'UserNotifications'],
-    status: 'Prototype, runs in the simulator',
-    highlights: [
-      'A Today view with a seven-day strip and an Agenda view, day by day',
-      'Import through .ics calendar links or pasted lists',
-      'Understands typed dates in several languages',
-      'Morning and evening check-ins as local notifications',
-    ],
-    isPrivateRepo: false,
-    icon: 'images/apps/thek/icon.png',
-    screenshots: [],
-  },
 
   // Web
 
@@ -262,7 +205,7 @@ export const apps: App[] = [
     liveUrl: 'https://sponsuno.ch',
     isPrivateRepo: false,
     icon: 'images/apps/sponsuno/icon.png',
-    featured: 2,
+    featured: 3,
     story: {
       built: 'The whole public side: sponsuno.ch with its design system, logo and drawings, the waitlist backend and the deploy pipeline on Cloudflare.',
       choice: 'Calm over clever. After several louder rounds the site kept one ambient motion, the dot field. Everything else only moves when it explains something.',
@@ -328,13 +271,88 @@ export const apps: App[] = [
     liveUrl: 'https://roschade.alexplatret.com',
     isPrivateRepo: false,
     icon: 'images/apps/rochade/icon.png',
-    featured: 3,
+    featured: 5,
     competition: 'zentralhack',
     screenshots: [
       { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses', frame: 'browser' },
       { file: 'images/rochade/mein-umzug.jpg', alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist', frame: 'phone', width: 603, height: 1311 },
       { file: 'images/rochade/siedlung.jpg', alt: 'ROCHADE iPhone app: the estate view with the renovation phases as a timeline', frame: 'phone', width: 603, height: 1311 },
       { file: 'images/apps/rochade/04-planner.jpg', alt: 'ROCHADE browser prototype: “Rochade planen” with three steps and the key figures of a fictional estate', frame: 'browser' },
+    ],
+  },
+
+  // Desktop
+
+  {
+    slug: 'tabbit',
+    name: 'Tabbit',
+    tagline: 'Free AI autocomplete for every app on your Mac. Press Tab, it stays local.',
+    description:
+      'Tabbit is autocomplete for the whole Mac. While I write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, anywhere with a text field. Tab takes one word, the backtick takes the whole suggestion, and if I keep typing it simply steps aside. It also fixes typos in place and rewrites a selected sentence in another tone.\n\nThe apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is the free alternative: MIT open source, no account, no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It is a native Swift and SwiftUI menu bar app, signed and notarized, and it updates itself.\n\nVersion 0.1.0 is out as a download and on Homebrew. Tabbit is listed on MacBase, submitted to Cool Mac Apps, and launches on Product Hunt on 15 December 2026.',
+    year: '2026',
+    kind: 'mac',
+    platforms: ['macOS 14+', 'Apple silicon'],
+    stack: ['Swift', 'SwiftUI', 'AppKit', 'Accessibility API', 'llama.cpp', 'Foundation Models', 'App Intents', 'React', 'Vite'],
+    status: 'Out now, v0.1.0, free and open source',
+    highlights: [
+      'Grey suggestions at the cursor in every app: Tab takes a word, backtick takes it all',
+      'Typo fixes in place, and ⌥` rewrites a selection: Professional, Casual, Shorter and more',
+      'Runs on the Mac: Gemma, Qwen or Llama through llama.cpp, or Apple Intelligence',
+      'Free and MIT licensed: no subscription, no account, no telemetry, passwords always skipped',
+      'Native Swift and SwiftUI with more than 700 unit tests',
+    ],
+    repoUrl: 'https://github.com/platret/tabbit',
+    liveUrl: 'https://tabbit.alexplatret.com',
+    installUrl: 'https://github.com/platret/tabbit/releases/tag/v0.1.0',
+    installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
+    isPrivateRepo: false,
+    icon: 'images/apps/tabbit/icon.png',
+    film: {
+      file: 'images/apps/tabbit/launch.mp4',
+      poster: 'images/apps/tabbit/launch-poster.jpg',
+      alt: 'The Tabbit launch film: typing the same words all day, then Tabbit suggesting the next words in grey in a mail draft, Tab accepting them, and the line that the AI runs on your Mac. Free, open source, no account.',
+      width: 1280,
+      height: 720,
+      length: '0:35',
+    },
+    listings: [{ label: 'MacBase', url: 'https://macbase.app/apps/tabbit' }],
+    featured: 2,
+    story: {
+      built: 'The whole app: the event tap and Accessibility layer that find the cursor in any app, the overlay that draws the ghost text, the local inference engine, onboarding and settings in SwiftUI, and the website.',
+      choice: 'Local or nothing. Autocomplete reads every word you type, so the model runs on the Mac and the app only goes online to download it. That is also what lets it be free.',
+    },
+    screenshots: [
+      {
+        file: 'images/apps/tabbit/01-hero.jpg',
+        alt: 'Tabbit website hero: “Autocomplete for your whole Mac.” with the words “whole Mac” in grey after an orange cursor, and Download for Mac and View on GitHub buttons',
+        frame: 'browser',
+        caption: 'The pitch in one line: the grey half of the headline is the suggestion.',
+      },
+      {
+        file: 'images/apps/tabbit/02-demo.jpg',
+        video: 'images/apps/tabbit/02-demo.mp4',
+        alt: 'A mail draft being typed: grey ghost text appears after the cursor, a typo is struck out in red with the fix in green, and the bunny badge sits at the caret',
+        frame: 'browser',
+        caption: 'Writing a mail: suggestions arrive in grey, a typo gets fixed with one key.',
+      },
+      {
+        file: 'images/apps/tabbit/03-next-word.jpg',
+        alt: '“Six small habits. All of them quiet.” above a Slack-style reply where Tabbit suggests “notes back by 3.” in grey',
+        frame: 'browser',
+        caption: 'Tab takes one word at a time, so the sentence stays yours.',
+      },
+      {
+        file: 'images/apps/tabbit/04-rewrite.jpg',
+        alt: '“Say it another way.”: a row of tones from Professional to Custom, and a casual sentence rewritten into a polite professional one',
+        frame: 'browser',
+        caption: 'Select text, press ⌥`, pick a tone. The same local model rewrites it.',
+      },
+      {
+        file: 'images/apps/tabbit/05-privacy.jpg',
+        alt: '“Nothing you type leaves your Mac.” on a dark ground, with four points: runs on the chip, held in memory, online twice, open source',
+        frame: 'browser',
+        caption: 'No account, no analytics, no cloud. Online only to fetch the model and check for updates.',
+      },
     ],
   },
 
@@ -362,7 +380,7 @@ export const apps: App[] = [
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
     isPrivateRepo: false,
     icon: 'images/apps/switchboard/icon.png',
-    featured: 1,
+    featured: 4,
     screenshots: [
       {
         file: 'images/apps/switchboard/01-web-approval.jpg',
@@ -378,35 +396,6 @@ export const apps: App[] = [
       { file: 'images/apps/switchboard/06-ios-home.jpg', alt: 'Native iPhone app: home of a project with five agents and their status lamps', frame: 'phone', width: 782, height: 1700 },
       { file: 'images/apps/switchboard/07-ios-chat.jpg', alt: 'Native iPhone app: a chat with a tool step, markdown and code blocks', frame: 'phone', width: 782, height: 1700 },
       { file: 'images/apps/switchboard/08-ios-approvals.jpg', alt: 'Native iPhone app: the approvals tray asking to allow an edit', frame: 'phone', width: 782, height: 1700 },
-    ],
-  },
-  {
-    slug: 'deadline-forge',
-    name: 'Deadline Forge',
-    tagline: 'Timed, seeded practice briefs for ICTskills Skill 09, running locally.',
-    description:
-      'Deadline Forge is an unofficial practice tool I built for ICTskills Skill 09. It generates a seeded, reproducible brief with fixtures and executable checks, runs a clock in exam or practice mode, and keeps sessions, checklists and reflections in SQLite.\n\nIt runs locally on Node with a React frontend, needs no account or AI API, and does not grade code automatically: the score is self-assessed against the criteria.',
-    year: '2026',
-    kind: 'tool',
-    platforms: ['Local web app', 'Node.js 24+'],
-    stack: ['React 19', 'TypeScript', 'Vite', 'Node.js', 'SQLite (node:sqlite)', 'Vitest', 'JSZip'],
-    status: 'Local app, v1.1.0',
-    highlights: [
-      'Six focuses and four difficulty tiers, from Foundation to a 420-minute Nationals lab',
-      'The same seed and settings reproduce the same brief',
-      'Downloadable kits with fixtures and tests that need only Node.js',
-      '136 automated tests, run in CI on Node.js 24 and 25',
-    ],
-    repoUrl: 'https://github.com/platret/deadline-forge',
-    installUrl: 'https://github.com/platret/deadline-forge/releases/latest',
-    installLabel: 'Release zip on GitHub, runs on Node.js 24',
-    isPrivateRepo: false,
-    icon: 'images/apps/deadline-forge/icon.png',
-    screenshots: [
-      { file: 'images/apps/deadline-forge/01-challenge-generator.jpg', alt: 'Deadline Forge challenge generator: pick focus, difficulty, time limit and scenario', frame: 'browser', domain: '127.0.0.1:3001' },
-      { file: 'images/apps/deadline-forge/02-running-session.jpg', alt: 'A running practice session with the countdown clock and the acceptance criteria checklist', frame: 'browser', domain: '127.0.0.1:3001' },
-      { file: 'images/apps/deadline-forge/03-practice-kit.jpg', alt: 'Data and tests tab with the downloadable practice kit and a file preview', frame: 'browser', domain: '127.0.0.1:3001' },
-      { file: 'images/apps/deadline-forge/04-competition-notes.jpg', alt: 'Competition notes page comparing the regional and national Skill 09 formats', frame: 'browser', domain: '127.0.0.1:3001' },
     ],
   },
   {
@@ -434,30 +423,6 @@ export const apps: App[] = [
     icon: 'images/apps/smartii/icon.png',
     screenshots: [
       { file: 'images/apps/smartii/02-settings-providers.jpg', alt: 'Smartii settings page: pick a provider and add an API key', frame: 'desktop', width: 1440, height: 900 },
-    ],
-  },
-  {
-    slug: 'daily-terminal',
-    name: 'Daily Terminal',
-    tagline: 'A local daily dashboard for Claude memory, Obsidian notes, Slack and Trello.',
-    description:
-      "Daily Terminal is a small web app that runs only on my Mac and gathers my day on one page. It shows the live memory stream from claude-mem with an activity heatmap and streak, today's Obsidian daily note with quick capture, and panels for Slack, Gmail, Google Calendar and Trello.\n\nThe server is a single Node file with no dependencies, bound to localhost, and it only writes to the vault when I explicitly ask it to. The screenshots come from a copy that runs on a filtered database and an empty demo vault.",
-    year: '2026',
-    kind: 'tool',
-    platforms: ['Web (local)', 'macOS'],
-    stack: ['Node.js', 'node:sqlite', 'JavaScript', 'HTML', 'CSS', 'Server-Sent Events'],
-    status: 'Local tool',
-    highlights: [
-      'Zero-dependency Node server, no npm install',
-      'Search across memory and vault with Cmd+K',
-      'Capture to the daily note or inbox, plus a session digest',
-      'Dark and light theme',
-    ],
-    isPrivateRepo: false,
-    icon: 'images/apps/daily-terminal/icon.png',
-    screenshots: [
-      { file: 'images/apps/daily-terminal/03-search.jpg', alt: 'Search palette showing memory results for the query minesweeper', frame: 'browser', width: 1600, height: 1000, domain: 'localhost:37780' },
-      { file: 'images/apps/daily-terminal/04-daily-note.jpg', alt: 'Daily note panel with a capture, the vault panel and the Slack and Trello panels in their not connected state', frame: 'browser', width: 1600, height: 1000, domain: 'localhost:37780' },
     ],
   },
 ]

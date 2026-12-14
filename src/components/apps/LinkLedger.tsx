@@ -38,6 +38,7 @@ export function LinkLedger({ app }: { app: App }) {
       {app.liveUrl && <LinkRow label="Open" value={linkLabel(app.liveUrl)} href={app.liveUrl} />}
       {app.installUrl && app.installLabel && <LinkRow label="Install" value={app.installLabel} href={app.installUrl} wrap />}
       {app.repoUrl ? <LinkRow label="Code" value={repoLabel(app.repoUrl)} href={app.repoUrl} /> : app.isPrivateRepo ? <TextRow label="Code" value="Private repository" dim /> : null}
+      {app.listings?.map((listing) => <LinkRow key={listing.url} label="Listed on" value={listing.label} href={listing.url} />)}
       <TextRow label="Status" value={app.status} />
       <li aria-hidden="true" className="hairline border-t" />
     </ul>

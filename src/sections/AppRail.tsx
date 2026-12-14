@@ -98,7 +98,7 @@ export function AppRail() {
             <span className="text-paper/45">{NUMBER[channels.length] ?? channels.length} here.</span>
           </h2>
           <p className="mt-8 max-w-[34ch] text-[0.8rem] leading-[1.75] text-paper/65 md:mt-12 md:text-sm">
-            iPhone apps, web apps and developer tools. {phone ? 'Swipe through, tap one to open it.' : 'Drag the rail, or press the card in the middle to open it.'}
+            iPhone apps, Mac apps, web apps and developer tools. {phone ? 'Swipe through, tap one to open it.' : 'Drag the rail, or press the card in the middle to open it.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-x-8">
             {!phone && live?.id && (
