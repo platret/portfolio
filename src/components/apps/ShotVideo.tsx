@@ -9,15 +9,18 @@ type Props = {
   height: number
   /** The still image, shown instead of the loop to people who asked for reduced motion. */
   still: ReactNode
+  /** Where the pause button sits. 'top' for a picture whose lower edge is cut off. */
+  corner?: 'top' | 'bottom'
 }
 
 const BUTTON =
-  'absolute bottom-3 right-3 inline-flex h-9 items-center gap-2 rounded-full border border-paper/20 bg-ink/70 px-3 text-[0.65rem] uppercase tracking-[0.08em] text-paper/80 backdrop-blur-sm transition-colors duration-300 hover:border-paper/50 hover:text-paper md:bottom-4 md:right-4'
+  'absolute z-10 inline-flex h-9 items-center gap-2 rounded-full border border-paper/20 bg-ink/70 px-3 text-[0.75rem] uppercase tracking-[0.08em] text-paper/80 backdrop-blur-sm transition-colors duration-300 hover:border-paper/50 hover:text-paper'
+const CORNER = { top: 'right-3 top-3', bottom: 'bottom-3 right-3 md:bottom-4 md:right-4' }
 
 /** A short muted loop in place of a screenshot. It loads nothing until it is near the screen,
  *  plays only while at least half of it is in view, and has a pause button (anything that moves
  *  for more than five seconds needs one). Reduced motion gets the still screenshot. */
-export function ShotVideo({ shot, width, height, still }: Props) {
+export function ShotVideo({ shot, width, height, still, corner = 'bottom' }: Props) {
   const reduced = useReducedMotion()
   const ref = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
@@ -56,7 +59,7 @@ export function ShotVideo({ shot, width, height, still }: Props) {
         className="block h-auto w-full"
         style={{ aspectRatio: `${width} / ${height}` }}
       />
-      <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} data-cursor="hover" className={BUTTON}>
+      <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} data-cursor="hover" className={`${BUTTON} ${CORNER[corner]}`}>
         <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
         {paused ? 'Play' : 'Pause'}
       </button>

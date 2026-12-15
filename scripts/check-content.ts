@@ -5,9 +5,9 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { apps, NOTABLE, SHOT_DEFAULT_SIZE, SPOTLIGHT } from '../src/content/apps.ts'
+import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
-import { history } from '../src/content/history.ts'
+import { chapters, history } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
 import { ogAppPath, ogSitePath } from '../src/content/og.ts'
 import { site } from '../src/content/site.ts'
@@ -108,6 +108,9 @@ for (const app of apps) {
     if (size && size.width > MAX_ICON_WIDTH) warnings.push(`${who}: icon is ${size.width} px wide. Resize it: sips -Z 256 "public/${app.icon}"`)
   }
 
+  if (!/^#[0-9a-f]{6}$/.test(app.card.tint)) errors.push(`${who}: card.tint "${app.card.tint}" must be a six-digit hex colour.`)
+  if (app.card.cover && !app.screenshots.some((shot) => shot.file === app.card.cover)) errors.push(`${who}: card.cover "${app.card.cover}" is not one of its screenshots.`)
+
   if (!existsSync(pub(ogAppPath(app.slug)))) errors.push(`${who}: no share card. Draw it: npm run og -- ${app.slug}`)
 
   if (app.film) {
@@ -154,11 +157,11 @@ for (const app of apps) {
 
 if (!existsSync(pub(ogSitePath))) errors.push('The site share card is missing. Draw it: npm run og')
 
-for (const slug of NOTABLE) {
-  if (!slugs.has(slug)) errors.push(`apps.ts: NOTABLE lists "${slug}", which is not the slug of an app.`)
+for (const slug of SHOWCASE) {
+  if (!slugs.has(slug)) errors.push(`apps.ts: SHOWCASE lists "${slug}", which is not the slug of an app.`)
 }
 if (!apps.find((app) => app.slug === SPOTLIGHT)?.film) errors.push(`apps.ts: SPOTLIGHT "${SPOTLIGHT}" must be the slug of an app with a film.`)
-if (new Set(NOTABLE).size !== NOTABLE.length) errors.push('apps.ts: NOTABLE lists an app twice.')
+if (new Set(SHOWCASE).size !== SHOWCASE.length) errors.push('apps.ts: SHOWCASE lists an app twice.')
 if (ranks.size > MAX_FEATURED) errors.push(`apps.ts: ${ranks.size} apps are featured, the home page shows ${MAX_FEATURED}.`)
 
 // Competitions
@@ -198,7 +201,11 @@ function checkLink(owner: string, to: string | undefined) {
   }
 }
 
-history.forEach((item) => checkLink(`history.ts, ${item.title}`, item.to))
+history.forEach((item) => {
+  checkLink(`history.ts, ${item.title}`, item.to)
+  if (item.app && !slugs.has(item.app)) errors.push(`history.ts, ${item.title}: app "${item.app}" is not a slug in apps.ts.`)
+  if (!chapters[item.year]) errors.push(`history.ts, ${item.title}: chapters has no line for ${item.year}.`)
+})
 site.now.forEach((item) => checkLink(`site.ts, now, ${item.label}`, item.to))
 checkLink('site.ts, status', site.status.to)
 

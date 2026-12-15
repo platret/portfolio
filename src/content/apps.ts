@@ -61,6 +61,8 @@ export type App = {
   icon?: string
   /** Any number, including none. Order is display order. */
   screenshots: AppShot[]
+  /** The app's big card on the Apps page, and its colour wherever its screens are shown. */
+  card: AppCardLook
 
   /** One or two characters for the lettered plate. Defaults to the first character of name. */
   monogram?: string
@@ -76,6 +78,15 @@ export type App = {
   film?: AppFilm
   /** Other places the app is listed, such as app directories. Shown as rows under the links. */
   listings?: { label: string; url: string }[]
+}
+
+export type AppCardLook = {
+  /** The ground, taken from the app's own palette: a hex colour its screenshots stand out on. */
+  tint: string
+  /** True when the ground is dark and needs white text. Text must reach 4.5:1 on it. */
+  light?: boolean
+  /** `file` of the screenshot to show. Defaults to the first wide one, then to the phones. */
+  cover?: string
 }
 
 export type AppFilm = {
@@ -115,8 +126,9 @@ export type ShelfId = (typeof SHELVES)[number]['id']
 /** The app whose film opens the apps part of the home page. It needs a film. */
 export const SPOTLIGHT: string = 'tabbit'
 
-/** Slugs of the apps shown large at the top of the Apps page, in this order. */
-export const NOTABLE: readonly string[] = ['sponsuno', 'tabbit', 'lernspur']
+/** Order of the dock and the cards on the Apps page, best first. Cards alternate wide, narrow, narrow, wide:
+ *  apps with a wide screenshot look best in places 1, 4 and 5. An app left out goes to the end. */
+export const SHOWCASE: readonly string[] = ['tabbit', 'lernspur', 'switchboard', 'sponsuno', 'rochade', 'smartii']
 
 /** Pixel size a screenshot is assumed to have when it declares none. */
 export const SHOT_DEFAULT_SIZE: Record<ShotFrame, { width: number; height: number } | null> = {
@@ -151,6 +163,7 @@ export const apps: App[] = [
     liveUrl: 'https://lernspur.alexplatret.com',
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
+    card: { tint: '#2f5743', light: true },
     featured: 1,
     story: {
       built: 'A native SwiftUI app for capturing notes, revisiting learning and writing structured reports, with PDF export.',
@@ -205,6 +218,7 @@ export const apps: App[] = [
     liveUrl: 'https://sponsuno.ch',
     isPrivateRepo: false,
     icon: 'images/apps/sponsuno/icon.png',
+    card: { tint: '#0d1b2a', light: true },
     featured: 3,
     story: {
       built: 'The whole public side: sponsuno.ch with its design system, logo and drawings, the waitlist backend and the deploy pipeline on Cloudflare.',
@@ -271,6 +285,7 @@ export const apps: App[] = [
     liveUrl: 'https://roschade.alexplatret.com',
     isPrivateRepo: false,
     icon: 'images/apps/rochade/icon.png',
+    card: { tint: '#a9d3cb' },
     featured: 5,
     competition: 'zentralhack',
     screenshots: [
@@ -307,6 +322,7 @@ export const apps: App[] = [
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
     isPrivateRepo: false,
     icon: 'images/apps/tabbit/icon.png',
+    card: { tint: '#f7cba6', cover: 'images/apps/tabbit/02-demo.jpg' },
     film: {
       file: 'images/apps/tabbit/launch.mp4',
       poster: 'images/apps/tabbit/launch-poster.jpg',
@@ -380,6 +396,7 @@ export const apps: App[] = [
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
     isPrivateRepo: false,
     icon: 'images/apps/switchboard/icon.png',
+    card: { tint: '#98a6ff' },
     featured: 4,
     screenshots: [
       {
@@ -421,6 +438,7 @@ export const apps: App[] = [
     installLabel: 'Extension zip from GitHub Releases',
     isPrivateRepo: false,
     icon: 'images/apps/smartii/icon.png',
+    card: { tint: '#2a1f4d', light: true },
     screenshots: [
       { file: 'images/apps/smartii/02-settings-providers.jpg', alt: 'Smartii settings page: pick a provider and add an API key', frame: 'desktop', width: 1440, height: 900 },
     ],

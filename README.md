@@ -18,10 +18,10 @@ npm run dev
 | Path | Page | Source |
 |---|---|---|
 | `/` | Home: hero, intro and one row per section | `src/pages/Home.tsx` |
-| `/apps` | Apps index: every app, grouped into shelves. `?kind=iphone`, `web`, `games`, `desktop` or `tools` shows one shelf | `src/pages/Apps.tsx` |
+| `/apps` | Apps index: a dock with every icon, then one colour card per app. `?kind=iphone`, `web`, `games`, `desktop` or `tools` shows one kind | `src/pages/Apps.tsx` |
 | `/apps/<slug>` | One app: links, screenshots, description, highlights, stack, previous and next | `src/pages/AppDetail.tsx` |
-| `/history` | The timeline | `src/pages/History.tsx` |
-| `/competitions` | Results, ICT Skills Battle, ZentralHack, the national final, Youngpreneurs | `src/pages/Competitions.tsx` |
+| `/history` | The timeline: a dock of years, the year turning on the left, cards on the right | `src/pages/History.tsx` |
+| `/competitions` | A dock of results, then ICT Skills Battle, Regionals, ZentralHack, the national final and Youngpreneurs | `src/pages/Competitions.tsx` |
 | `/about` | About and Now | `src/pages/About.tsx` |
 | anything else | Not found, rendered in place, with a dot to catch (`src/components/DotChase.tsx`) | `src/pages/NotFound.tsx` |
 
@@ -36,8 +36,8 @@ Content is plain data in `src/content`:
 - `apps.ts`: the apps catalogue, one object per app (see below)
 - `site.ts`: name, role, status chip, intro, now, about, facts, links
 - `nav.ts`: the header items, their page titles and descriptions, the old anchors
-- `history.ts`: the timeline
-- `competitions.ts`: the results, the hackathon section and the Youngpreneurs block
+- `history.ts`: the timeline and one line per year (`chapters`). `kind` gives a card its colour; `figure`, `words` or `app` gives it its picture
+- `competitions.ts`: the results, the placements (`ranks`), the hackathon section and the Youngpreneurs block
 
 Image paths are written relative to `public/` (`images/portrait.png`) and resolved in components with `asset()`.
 
@@ -56,6 +56,7 @@ Rules the check cannot see:
 - Set `liveUrl` only when the address answers today.
 - A screenshot's `frame` is `phone`, `browser`, `desktop` (a window with the app's name) or `none`. Phone and wide screenshots end up in two separate strips.
 - A `browser` screenshot can carry a `video`: a short muted MP4 loop that plays in place of the still while it is in view, with a pause button. The still stays the poster and is what people with reduced motion see.
+- `card` is the look of the app's card: `tint` is its colour, `light: true` sets light text on a dark tint, `cover` picks the screenshot it shows. `SHOWCASE` is the order of the dock and the cards.
 - `featured: 1` to `featured: 8` puts the icon in the Apps row on the home page, in that order.
 - Do not point a path at a file named like `icon 2.png`. Those are iCloud copies.
 
@@ -71,8 +72,8 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/router`: the route table (`routes.ts`) and a small in-house router (`router.tsx`). It loads a page's chunk first, then swaps the page, restores scroll through Lenis, refreshes ScrollTrigger, moves focus to the new `h1` and sets the title, description and canonical URL
 - `src/pages`: one component per route. Every page except Not found is its own chunk; React, Motion and GSAP get chunks of their own too (`vite.config.ts`), so a content change does not invalidate them. Motion components are `m.*` inside `LazyMotion` with `domAnimation`: use `m.div`, not `motion.div`
 - `src/sections`: the larger blocks the pages are made of
-- `src/components`: header, page head, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
-- `src/components/apps`: icon tile, index row, kind filter, link ledger, screenshot strip, phone frame, previous and next
+- `src/components`: header, page head, section dock, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
+- `src/components/apps`: icon tile, dock, card, screen stage, kind filter, link ledger, screenshot strip, phone frame, previous and next
 - `src/hooks`: Lenis, media queries, count-up, in-view, fit-text, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD

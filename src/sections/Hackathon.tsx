@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { m } from 'framer-motion'
 import { hackathon as hack } from '../content/competitions'
+import { AppStage } from '../components/apps/AppStage'
+import { Arrow } from '../components/Arrow'
 import { ScrollTrigger, requestRefresh } from '../lib/gsap'
-import { asset } from '../lib/paths'
-import { appBySlug, linkLabel } from '../lib/apps'
-import { EASE_OUT, DUR } from '../lib/motion'
+import { appBySlug } from '../lib/apps'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { MaskedLines } from '../components/MaskedLines'
-import { BrowserFrame } from '../components/BrowserFrame'
 import { Link } from '../router/router'
 
 const HOURS = 24
@@ -18,29 +15,32 @@ function formatElapsed(progress: number) {
   return `${pad(total / 3600)}:${pad((total % 3600) / 60)}:${pad(total % 60)}`
 }
 
-// The address in the browser frame comes from the app's record, so it is written in one place.
-const liveUrl = appBySlug(hack.app)?.liveUrl
+const app = appBySlug(hack.app)
 
 // Beat i lights up once the clock passes its share of the 24 hours.
-const beatAt = (i: number) => (i + 0.5) / hack.beats.length
+const beatAt = (i: number) => i / hack.beats.length
 
+const BUTTON = 'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium transition-colors duration-300'
+
+/** ZentralHack: the clock runs through its 24 hours as the section scrolls by, the five things that
+ *  happened light up under it, and below stands what came out. */
 export function Hackathon() {
-  const sectionRef = useRef<HTMLElement>(null)
+  const runRef = useRef<HTMLDivElement>(null)
   const clockRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const [lit, setLit] = useState(reduced ? hack.beats.length : 0)
 
   useEffect(() => {
-    const section = sectionRef.current
+    const run = runRef.current
     const clock = clockRef.current
     const bar = barRef.current
-    if (!section || !clock || !bar) return
+    if (!run || !clock || !bar) return
 
     const paint = (p: number) => {
       clock.textContent = formatElapsed(p)
-      bar.style.transform = `scaleX(${p})`
-      const n = hack.beats.filter((_, i) => p >= beatAt(i) - 0.0001).length
+      bar.style.setProperty('--p', String(p))
+      const n = hack.beats.filter((_, i) => p > beatAt(i)).length
       setLit((prev) => (prev === n ? prev : n))
     }
 
@@ -50,9 +50,9 @@ export function Hackathon() {
     }
 
     const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top 65%',
-      end: 'bottom 85%',
+      trigger: run,
+      start: 'top 80%',
+      end: 'top 15%',
       onUpdate: (self) => paint(self.progress),
       onRefresh: (self) => paint(self.progress),
     })
@@ -64,120 +64,60 @@ export function Hackathon() {
   }, [reduced])
 
   return (
-    <section ref={sectionRef} id="zentralhack" aria-label={`${hack.event}: ${hack.name}`} className="relative scroll-mt-24 px-5 py-16 md:px-12 md:pb-[12vh] md:pt-[16vh]">
-      <div className="label mb-8 flex items-end justify-between text-paper/60 md:mb-12">
-        <span>Hackathon</span>
-        <span>{hack.month}</span>
-      </div>
+    <article id="zentralhack" aria-labelledby="zentralhack-title" className="scroll-mt-[calc(var(--header-h)+5.5rem)] font-sans">
+      <div ref={runRef}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[1rem] font-medium text-paper/70">
+          <p>{hack.event}</p>
+          <p>{hack.month}</p>
+        </div>
+        <p aria-hidden="true" className="-ml-[0.03em] mt-5 font-display text-[clamp(4.4rem,22.4vw,24rem)] leading-[0.8] tracking-[-0.065em] tabular-nums">
+          <span ref={clockRef}>{reduced ? '24:00:00' : '00:00:00'}</span>
+        </p>
+        <span className="sr-only">A 24 hour hackathon.</span>
 
-      <div className="grid grid-cols-1 gap-x-8 md:grid-cols-12">
-        <div className="md:sticky md:top-[max(14vh,calc(var(--header-h)+1.5rem))] md:col-span-5 md:self-start">
-          <p className="label mb-3 text-accent">{hack.event}</p>
-          <p aria-hidden="true" className="font-mono text-[clamp(3rem,6.4vw,7.6rem)] leading-none tracking-[-0.04em] tabular-nums">
-            <span ref={clockRef}>{reduced ? '24:00:00' : '00:00:00'}</span>
-          </p>
-          <span className="sr-only">A 24 hour hackathon.</span>
-          <div className="relative mt-5 h-px w-full bg-paper/15" aria-hidden="true">
-            <div ref={barRef} className="absolute inset-0 origin-left bg-accent" style={{ transform: reduced ? 'scaleX(1)' : 'scaleX(0)' }} />
-          </div>
-          <div aria-hidden="true" className="mt-2 flex justify-between text-[0.65rem] text-paper/50">
-            <span>Kick-off</span>
-            <span>Pitch</span>
-          </div>
-
-          <ol className="mt-10 space-y-5 md:mt-14">
-            {hack.beats.map((beat, i) => {
-              const on = i < lit
-              const current = i === lit - 1
-              return (
-                <li key={beat.label} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 text-[0.75rem] leading-[1.6] md:text-xs">
-                  <span className={`pt-px tabular-nums transition-colors duration-500 ${on ? 'text-accent' : 'text-paper/50'}`}>{String(i + 1).padStart(2, '0')}</span>
-                  <span className={`transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-75'}`}>
-                    <span className="flex items-center gap-2 text-paper">
-                      {beat.label}
-                      {current && !reduced && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-pulse" />}
-                    </span>
-                    <span className="mt-0.5 block max-w-[40ch] text-paper/70">{beat.detail}</span>
-                  </span>
-                </li>
-              )
-            })}
+        <div ref={barRef} className="hack-run mt-8 md:mt-12">
+          <div aria-hidden="true" className="hack-run__line" />
+          <ol className="grid gap-x-6 gap-y-6 md:grid-cols-5">
+            {hack.beats.map((beat, i) => (
+              <li key={beat.label} className={`transition-opacity duration-500 ${i < lit ? '' : 'opacity-70'}`}>
+                <p className="flex items-center gap-2.5 text-[1.15rem] font-bold tracking-[-0.025em] md:block">
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none rounded-full transition-colors duration-500 md:hidden ${i < lit ? 'bg-accent' : 'bg-paper/30'}`} />
+                  {beat.label}
+                </p>
+                <p className="mt-1.5 max-w-[34ch] text-pretty pl-5 text-[0.95rem] leading-[1.5] text-paper/75 md:pl-0">{beat.detail}</p>
+              </li>
+            ))}
           </ol>
         </div>
+      </div>
 
-        <div className="mt-16 min-w-0 md:col-span-7 md:mt-0">
-          <p className="mb-6 flex flex-wrap gap-x-3 gap-y-1 text-[0.7rem] uppercase tracking-[0.12em] text-paper/50 md:text-xs">
-            <span className="text-paper">{hack.name}</span>
-            <span aria-hidden="true">/</span>
-            <span>{hack.track}</span>
-            <span aria-hidden="true">/</span>
-            <span>{hack.team}</span>
+      <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-28 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-5">
+          <p className="text-[1rem] font-medium text-paper/70">
+            {hack.name}, {hack.team.charAt(0).toLowerCase() + hack.team.slice(1)}
           </p>
-          <MaskedLines
-            as="h2"
-            lines={hack.title}
-            inView
-            className="font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]"
-          />
-          <m.p
-            className="mt-8 max-w-[52ch] text-xs leading-[1.9] text-paper/70 md:text-sm"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-            transition={{ duration: DUR.slow, ease: EASE_OUT, delay: 0.2 }}
-          >
-            {hack.text}
-          </m.p>
-
-          <m.div
-            className="relative mt-12 pb-16 md:mt-16 md:pb-24"
-            initial={reduced ? false : { opacity: 0, y: 48 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-            transition={{ duration: DUR.slow, ease: EASE_OUT }}
-          >
-            <BrowserFrame domain={liveUrl ? linkLabel(liveUrl) : undefined}>
-              <img src={asset(hack.shots.web.file)} alt={hack.shots.web.alt} width={1440} height={900} loading="lazy" decoding="async" className="block h-auto w-full" />
-            </BrowserFrame>
-            <div className="absolute -bottom-2 right-2 flex gap-2 md:right-6 md:gap-4">
-              {hack.shots.phones.map((phone, i) => (
-                <img
-                  key={phone.file}
-                  src={asset(phone.file)}
-                  alt={phone.alt}
-                  width={603}
-                  height={1311}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-[19vw] max-w-[150px] rounded-[12px] border border-paper/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] md:w-[11vw] md:max-w-[170px] md:rounded-[22px] ${i === 0 ? 'translate-y-4 md:translate-y-6' : ''}`}
-                />
-              ))}
-            </div>
-          </m.div>
-
-          <div className="hairline mt-10 flex flex-col gap-6 border-t pt-6 sm:flex-row sm:items-start sm:justify-between">
-            <ul className="flex flex-wrap gap-2" aria-label="Stack">
-              {hack.stack.map((item) => (
-                <li key={item} className="rounded-full border border-paper/15 px-3 py-1 text-[0.7rem] text-paper/60">{item}</li>
-              ))}
-            </ul>
-            <ul className="flex shrink-0 flex-wrap gap-x-6 text-xs">
-              <li>
-                <Link to={`/apps/${hack.app}`} data-cursor="hover" className="inline-flex min-h-11 items-center border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper">
-                  {hack.name}, the app
-                </Link>
-              </li>
-              {hack.links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} target="_blank" rel="noreferrer" data-cursor="hover" className="group inline-flex min-h-11 items-center gap-3 border-b border-paper/40">
-                    {link.label} <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <h2 id="zentralhack-title" className="mt-3 text-balance font-display text-[clamp(2.4rem,4.4vw,4.5rem)] leading-[0.92] tracking-[-0.05em]">
+            {hack.title.join(' ')}
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-pretty text-[1.1rem] leading-[1.5] text-paper/80">{hack.text}</p>
+          <p className="mt-4 text-[0.95rem] text-paper/70">{hack.track}</p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Link to={`/apps/${hack.app}`} className={`${BUTTON} bg-[#ff4a17] text-ink hover:bg-[#ff6a3f]`}>
+              Open {hack.name} <Arrow />
+            </Link>
+            {hack.links.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className={`${BUTTON} border border-paper/25 hover:border-paper/60 hover:bg-paper/10`}>
+                {link.label} <Arrow to="out" />
+              </a>
+            ))}
           </div>
         </div>
+        {app && (
+          <div className="overflow-hidden rounded-[1.75rem] lg:col-span-7" style={{ backgroundColor: app.card.tint }}>
+            <AppStage app={app} described className="h-[16rem] pt-4 md:h-[clamp(20rem,34vw,34rem)]" />
+          </div>
+        )}
       </div>
-    </section>
+    </article>
   )
 }

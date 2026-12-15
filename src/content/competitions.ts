@@ -11,6 +11,10 @@ export type Competition = {
   /** The words after the number: 'Winner', 'hours to an MVP', 'ICT Skills'. */
   note: string
   upcoming?: boolean
+  /** The result in the dock: '1st', '24h', '2027'. */
+  short: string
+  /** The name beside it, two words at most. */
+  dock: string
   /** The block under the results. ZentralHack has none: the Hackathon section is its block.
    *  A competition with nothing more to say than its result has none either. */
   block?: {
@@ -33,6 +37,8 @@ export const competitions: Competition[] = [
     name: 'ICT Skills Battle',
     figure: 2026,
     note: 'Winner',
+    short: '1st',
+    dock: 'Skills Battle',
     block: {
       label: ['ICT Skills Battle', '2026'],
       kicker: 'Winner, Application Development',
@@ -45,13 +51,17 @@ export const competitions: Competition[] = [
     name: 'Regional ICT Championships',
     figure: 2026,
     note: '4th in Zurich, 11th in Switzerland',
+    short: '4th',
+    dock: 'Regionals',
   },
-  { id: 'zentralhack', name: 'ZentralHack', figure: 24, note: 'hours to an MVP' },
+  { id: 'zentralhack', name: 'ZentralHack', figure: 24, note: 'hours to an MVP', short: '24h', dock: 'ZentralHack' },
   {
     id: 'national-final',
     name: 'National finalist',
     figure: 2027,
     note: 'ICT Skills',
+    short: '2027',
+    dock: 'National final',
     upcoming: true,
     block: {
       label: ['Up next', '2027'],
@@ -59,6 +69,12 @@ export const competitions: Competition[] = [
       text: 'Qualified for the ICT Skills national final.',
     },
   },
+]
+
+/** Placements at the Regional ICT Championships 2026, drawn as two ladders. Best place first. */
+export const ranks: { where: string; place: number }[] = [
+  { where: 'Zurich', place: 4 },
+  { where: 'Switzerland', place: 11 },
 ]
 
 export type Hackathon = {
