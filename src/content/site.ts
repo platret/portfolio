@@ -13,6 +13,7 @@ export type Fact = {
 
 export const GITHUB_URL = 'https://github.com/platret'
 export const LINKEDIN_URL = 'https://ch.linkedin.com/in/alex-platret-087b2b351'
+export const X_URL = 'https://x.com/jacknos_'
 
 // Image paths are relative to public/ and resolved in components with asset().
 
@@ -50,5 +51,6 @@ export const site = {
   links: [
     { label: 'GitHub', href: GITHUB_URL },
     { label: 'LinkedIn', href: LINKEDIN_URL },
+    { label: 'X', href: X_URL },
   ],
 }

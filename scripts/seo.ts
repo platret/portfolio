@@ -16,7 +16,7 @@ import type { Plugin } from 'vite'
 import { apps } from '../src/content/apps.ts'
 import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
 import { OG_SIZE, ogAppPath, ogSitePath } from '../src/content/og.ts'
-import { GITHUB_URL, LINKEDIN_URL, site } from '../src/content/site.ts'
+import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -71,6 +71,7 @@ function withHead(html: string, head: PageHead) {
     ['property', 'og:image:height', String(OG_SIZE.height)],
     ['property', 'og:image:alt', head.imageAlt],
     ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:creator', '@jacknos_'],
     ['name', 'twitter:title', head.title],
     ['name', 'twitter:description', head.description],
     ['name', 'twitter:image', image],
@@ -92,7 +93,7 @@ function jsonLd() {
     description: site.intro,
     address: { '@type': 'PostalAddress', addressLocality: 'Zurich', addressCountry: 'CH' },
     knowsAbout: site.facts.flatMap((fact) => fact.list),
-    sameAs: [GITHUB_URL, LINKEDIN_URL],
+    sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL],
   }
   const website = { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: home.title, author: { '@id': person['@id'] } }
   // '<' escaped so no string in the content can close the script tag.
