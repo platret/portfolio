@@ -8,6 +8,7 @@ import { EASE_OUT } from '../lib/motion'
 import { goToContact, lockScroll } from '../lib/scroll'
 import { copyText, isMac, openPalette, ROUTE_EVENT } from '../lib/ui'
 import { Link, usePending, useRoute } from '../router/router'
+import { Blade } from './Blade'
 
 const LABEL = 'text-[0.7rem] uppercase tracking-[0.08em] md:text-xs'
 const ITEM = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-paper'
@@ -15,14 +16,13 @@ const ITEM = 'inline-flex min-h-11 items-center transition-[color,border-color] 
 const AFTER_CLOSE = 60
 const shortcut = `${isMac ? '⌘' : 'Ctrl'} K`
 
-/** The accent dot that marks the current item. Its slot is always reserved, so nothing shifts.
- *  `hang` puts it in the margin left of the text instead, so the word itself sits on the page edge. */
-function Dot({ on, large = false, hang = false }: { on: boolean; large?: boolean; hang?: boolean }) {
+/** The accent dot that marks the current item. Its slot is always reserved, so nothing shifts. */
+function Dot({ on, large = false }: { on: boolean; large?: boolean }) {
   const size = large ? 'mr-3 h-2 w-2' : 'mr-2 h-1.5 w-1.5'
   return (
     <span
       aria-hidden="true"
-      className={`shrink-0 rounded-full bg-accent transition-opacity duration-[600ms] ease-out-expo ${size} ${hang ? 'absolute right-full top-1/2 -translate-y-1/2' : ''}`}
+      className={`shrink-0 rounded-full bg-accent transition-opacity duration-[600ms] ease-out-expo ${size}`}
       style={{ opacity: on ? 1 : 0 }}
     />
   )
@@ -225,7 +225,7 @@ export function Header() {
       <div className={`relative z-10 flex h-[var(--header-h)] items-center justify-between px-5 md:px-12 ${LABEL}`}>
         {/* Read out as "Alex, home". The visible word stays part of the name, so voice control can target it. */}
         <Link to="/" aria-current={isHome ? 'page' : undefined} onClick={() => open && close()} className={`${ITEM} relative text-paper`}>
-          <Dot on={isHome} hang />
+          <Blade className="mr-2 size-7 shrink-0 text-accent" />
           Alex<span className="sr-only">, home</span>
           <span aria-hidden="true" className="ml-4 hidden text-paper/50 lg:inline">
             Portfolio 2026

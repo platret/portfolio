@@ -23,6 +23,9 @@ const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg
 const dataUrl = (path: string) => `data:${MIME[path.split('.').pop()!.toLowerCase()]};base64,${readFileSync(pub(path)).toString('base64')}`
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+// The mark, exactly as the browser tab shows it.
+const MARK = readFileSync(pub('favicon.svg'), 'utf8').replace('<svg ', '<svg class="mark" ')
+
 const BASE_CSS = `
   @font-face { font-family: 'Departure Mono'; src: url(${dataUrl('fonts/DepartureMono-Regular.woff2')}) format('woff2'); }
   * { box-sizing: border-box; margin: 0; }
@@ -31,7 +34,7 @@ const BASE_CSS = `
   .top { position: absolute; left: 56px; right: 56px; top: 44px; display: flex; justify-content: space-between;
          font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242,240,235,0.55); }
   .top b { font-weight: 400; color: #f2f0eb; }
-  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #ff4a17; margin-right: 12px; transform: translateY(-1px); }
+  .mark { display: inline-block; width: 34px; height: 34px; margin: -10px 10px -10px -3px; vertical-align: middle; transform: translateY(-2px); }
   .rule { position: absolute; left: 0; right: 0; height: 1px; background: rgba(242,240,235,0.28); }
   .serif { font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; }
   .grain { position: absolute; inset: 0; opacity: 0.07; pointer-events: none; mix-blend-mode: screen;
@@ -54,7 +57,7 @@ function siteCard(): string {
     .url { position: absolute; right: 56px; bottom: 44px; font-size: 19px; letter-spacing: 0.06em; color: #f2f0eb; }
     `,
     `<img class="portrait" src="${dataUrl(site.portrait.src)}" alt="">
-     <div class="top"><div><span class="dot"></span><b>Alex</b>&nbsp;&nbsp;&nbsp;Portfolio 2026</div><div>${esc(site.location)}</div></div>
+     <div class="top"><div>${MARK}<b>Alex</b>&nbsp;&nbsp;&nbsp;Portfolio 2026</div><div>${esc(site.location)}</div></div>
      <div class="rule" style="top:96px"></div>
      <div class="facts">${esc(site.role)}<br>${esc(site.employer)}<br><span>Now building ${esc(site.status.value)}</span></div>
      <div class="name serif">Alex</div>
@@ -113,7 +116,7 @@ function appCard(app: App): string {
     .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(242,240,235,0.25); }
     .wide img { width: 100%; object-fit: cover; object-position: top left; display: block; }
     `,
-    `<div class="top"><div><span class="dot"></span><b>Alex</b>&nbsp;&nbsp;/&nbsp;&nbsp;Apps&nbsp;&nbsp;/&nbsp;&nbsp;${esc(shelf.label)}</div><div>${esc(app.year)}</div></div>
+    `<div class="top"><div>${MARK}<b>Alex</b>&nbsp;&nbsp;/&nbsp;&nbsp;Apps&nbsp;&nbsp;/&nbsp;&nbsp;${esc(shelf.label)}</div><div>${esc(app.year)}</div></div>
      <div class="rule" style="top:96px"></div>
      ${showcase(app)}
      <div class="left">${icon}<h1 class="serif">${esc(app.name)}</h1><p>${esc(app.tagline)}</p></div>
