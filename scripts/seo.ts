@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { apps } from '../src/content/apps.ts'
 import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
-import { OG_SIZE, ogAppPath, ogSitePath } from '../src/content/og.ts'
+import { OG_SIZE, ogAppPath, ogSitePath, ogUrl } from '../src/content/og.ts'
 import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -57,7 +57,7 @@ function setMeta(html: string, attr: 'name' | 'property', key: string, value: st
 
 function withHead(html: string, head: PageHead) {
   const url = SITE_ORIGIN + head.path
-  const image = `${SITE_ORIGIN}/${head.image}`
+  const image = ogUrl(SITE_ORIGIN, head.image)
   let out = html
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(head.title)}</title>`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)

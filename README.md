@@ -64,7 +64,7 @@ Rules the check cannot see:
 
 LinkedIn, Slack, iMessage and search engines read a page's tags from the HTML and never run the app. So the build (`scripts/seo.ts`) writes, next to `index.html`, one HTML file per page (`apps/sponsuno.html`, `history.html`, ...) with that page's title, description, canonical URL and share card, plus `sitemap.xml`, `robots.txt` and JSON-LD for the home page (a `Person` with GitHub and LinkedIn as `sameAs`). Both hosts serve `/apps/sponsuno` from `apps/sponsuno.html` without a redirect.
 
-The share cards (1200 x 630) are images in `public/og/`, drawn from the content files by `npm run og` with Playwright and committed: `og/site.jpg` for the home and section pages, `og/apps/<slug>.jpg` for each app. Run `npm run og -- <slug>` after changing an app's name, tagline, icon or first screenshot (`npx playwright install chromium` once). To see a card the way LinkedIn does, paste the URL into the LinkedIn Post Inspector after deploying.
+The share cards (1200 x 630) are images in `public/og/`, drawn from the content files by `npm run og` with Playwright and committed: `og/site.jpg` for the home and section pages, `og/apps/<slug>.jpg` for each app. Run `npm run og -- <slug>` after changing an app's name, tagline, icon or first screenshot (`npx playwright install chromium` once). The site card draws the mark in chrome with WebGL (`scripts/og-blade.js`); app cards take their colour from `card` in `apps.ts`. After a new look, change `OG_VERSION` in `src/content/og.ts`, because LinkedIn and others keep a picture by its address. To see a card the way LinkedIn does, paste the URL into the LinkedIn Post Inspector after deploying.
 
 ## Structure
 
