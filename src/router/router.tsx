@@ -132,12 +132,12 @@ export async function initRouter(): Promise<void> {
   const pathname = appPath(window.location.pathname)
   const { route, params } = match(pathname)
   // A first visit to an inner page needs its chunk before anything renders. If it does not arrive
-  // (a flaky network, a blocked file, a deploy in between), try once more, then draw an error page
-  // instead of leaving the screen empty.
+  // (a flaky network, a blocked file, a deploy in between), try once more, then load the page again.
+  // When that does not help either, draw an error page instead of leaving the screen empty.
   const Component = await Promise.resolve()
     .then(() => pageOf(route))
     .catch(() => pageOf(route))
-    .catch(() => LoadError)
+    .catch(() => (window.healLoad?.() ? new Promise<never>(() => {}) : LoadError))
   state = {
     route,
     params,

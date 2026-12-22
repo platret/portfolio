@@ -5,6 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Alex — frontend-focused full-stack developer in Zurich. React, TypeScript, Java backends, iOS apps and AI workflows." />
     <meta name="theme-color" content="#0A0A0A" />
+    <script>
+      // For a minute or two after a deploy a server can answer for a file it does not have yet. Then the page loads
+      // itself again: at once, and a second time after two seconds. After that it stays and says so.
+      // It is here because the file that is missing can be the app itself. src/router/router.tsx calls it for pages,
+      // src/main.tsx for the styles: a wrong answer for those raises no error event.
+      window.healLoad = function () {
+        try {
+          if (window.healing) return true
+          var now = Date.now()
+          var tries = JSON.parse(sessionStorage.getItem('healed') || '[]').filter(function (at) { return now - at < 60000 })
+          if (navigator.onLine === false || tries.length > 1) return false
+          sessionStorage.setItem('healed', JSON.stringify(tries.concat(now)))
+          // The intro was cut short, so it has not been seen.
+          if (window.intro && !window.intro.open) localStorage.removeItem('intro-seen')
+          window.healing = true
+          setTimeout(function () { location.reload() }, tries.length * 2000)
+          return true
+        } catch (e) {
+          return false // no storage: without a count it could reload for ever
+        }
+      }
+      addEventListener('error', function (event) {
+        var el = event.target
+        if (el.tagName !== 'SCRIPT' || el.src.indexOf(location.origin + '/') !== 0) return
+        window.healLoad()
+      }, true)
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=blade" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

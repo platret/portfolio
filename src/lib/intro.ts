@@ -6,6 +6,8 @@ declare global {
   interface Window {
     /** Only there when the intro plays: first visit, home page, motion allowed. */
     intro?: { open: boolean; ready: () => void }
+    /** In index.html. Loads the page again when a file of the site is missing. False when that did not help. */
+    healLoad?: () => boolean
   }
 }
 
