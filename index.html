@@ -19,6 +19,132 @@
     <title>Alex — Frontend &amp; Full-stack Developer</title>
   </head>
   <body>
+    <!-- intro -->
+    <!-- The Blade cut: on the first visit to the home page a black cover carries the mark, one slash runs along
+         the mark's own 30° edge and the two halves slide off the page. It lives here and not in React, so it is
+         the first thing painted. src/lib/intro.ts tells it when the page behind is ready. /?intro replays it. -->
+    <style>
+      html[data-intro='wait'] { background-color: #0a0a0a !important; }
+      .intro { display: none; }
+      /* Taller than the window, so the browser's own bars never show an edge of it. */
+      [data-intro] .intro { display: block; position: fixed; inset: -15vh 0; z-index: 2147483000; overflow: hidden; cursor: pointer; }
+      /* Everything inside is turned with the edge: here x is "away from the cut" and y is "along it". */
+      .intro__cut { position: absolute; left: 50%; top: 50%; rotate: 30deg; --m: clamp(10.5rem, 36vmin, 19rem); }
+      .intro__half { position: absolute; top: -90vmax; width: 90vmax; height: 180vmax; overflow: hidden; background: #0a0a0a; will-change: transform; }
+      /* The first half reaches 1px under the second, so no hairline shows before the cut. */
+      .intro__half--a { right: -1px; }
+      .intro__half--b { left: 0; }
+      .intro__mark { position: absolute; top: 50%; rotate: -30deg; }
+      .intro__half--a .intro__mark { right: 1px; }
+      .intro__half--b .intro__mark { left: 0; }
+      /* 52.25% puts the inner edge of the A, not its middle, on the cut. */
+      .intro__mark svg { position: absolute; left: calc(var(--m) * -0.5225); top: calc(var(--m) * -0.5); width: var(--m); height: var(--m); max-width: none; fill: #ff4a17; animation: intro-mark 0.32s cubic-bezier(0.23, 1, 0.32, 1) both; }
+      .intro__slash { position: absolute; left: -7px; top: -62vmax; width: 14px; height: 124vmax; background: #f2f0eb; transform: scale(0.2, 0); transform-origin: top; }
+      [data-intro='cut'] .intro { pointer-events: none; }
+      [data-intro='cut'] .intro__slash { animation: intro-slash 0.46s linear both; }
+      /* The mark turns white when it is hit: orange pieces would vanish against the orange page. */
+      .intro__mark .intro__hit { fill: #f2f0eb; opacity: 0; animation: none; will-change: opacity; }
+      [data-intro='cut'] .intro__mark .intro__hit { animation: intro-hit 0.68s linear 0.13s both; }
+      [data-intro='cut'] .intro__half { animation: 0.68s 0.13s both; }
+      [data-intro='cut'] .intro__half--a { animation-name: intro-a; }
+      [data-intro='cut'] .intro__half--b { animation-name: intro-b; }
+      [data-intro='skip'] .intro { opacity: 0; transition: opacity 0.15s ease-out; }
+      @keyframes intro-mark { from { opacity: 0; transform: scale(0.95); } }
+      /* As long as the halves move: a layer that settles halfway through can drop a frame. */
+      @keyframes intro-hit { from { opacity: 0; } 7%, to { opacity: 1; } }
+      @keyframes intro-slash {
+        from { transform: scale(0.2, 0); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+        36% { transform: scale(0.2, 1); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+        50% { transform: scale(1, 1); }
+        62% { transform: scale(1, 1); opacity: 1; }
+        80%, to { transform: scale(1, 1); opacity: 0; }
+      }
+      /* The cut lands (a few pixels, at once; the white line fills the gap), then the halves leave.
+         43.3vw + 25vh is the distance from the cut to the furthest corner of the window. */
+      @keyframes intro-a {
+        from { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+        16% { transform: translate(-5px, 7px); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+        to { transform: translate(calc(-43.3vw - 33vh), 8vmax); }
+      }
+      @keyframes intro-b {
+        from { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+        16% { transform: translate(5px, -7px); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+        to { transform: translate(calc(43.3vw + 33vh), -8vmax); }
+      }
+    </style>
+    <div class="intro" aria-hidden="true">
+      <div class="intro__cut">
+        <div class="intro__half intro__half--a"><div class="intro__mark"><svg viewBox="0 0 256 256"><path fill-rule="evenodd" d="M23 222 131.55 34H195L233 222H180L173 179H119L140.94 141H167L158 86L79.48 222Z" /></svg><svg class="intro__hit" viewBox="0 0 256 256"><path fill-rule="evenodd" d="M23 222 131.55 34H195L233 222H180L173 179H119L140.94 141H167L158 86L79.48 222Z" /></svg></div></div>
+        <div class="intro__half intro__half--b"><div class="intro__mark"><svg viewBox="0 0 256 256"><path fill-rule="evenodd" d="M23 222 131.55 34H195L233 222H180L173 179H119L140.94 141H167L158 86L79.48 222Z" /></svg><svg class="intro__hit" viewBox="0 0 256 256"><path fill-rule="evenodd" d="M23 222 131.55 34H195L233 222H180L173 179H119L140.94 141H167L158 86L79.48 222Z" /></svg></div></div>
+        <div class="intro__slash"></div>
+      </div>
+    </div>
+    <script>
+      ;(function () {
+        var HOLD = 480 // the mark is on screen at least this long
+        var LIMIT = 5000 // and never longer than this, whatever the page behind does
+        var SEEN = 'intro-seen'
+        var root = document.documentElement
+        try {
+          if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          if (!/[?&]intro(&|=|$)/.test(location.search) && (location.hash || localStorage.getItem(SEEN))) return
+          localStorage.setItem(SEEN, '1')
+        } catch (e) {
+          return // no storage: it would play on every visit, so it never does
+        }
+
+        var cover = document.querySelector('.intro')
+        var skips = ['pointerdown', 'keydown', 'wheel', 'touchmove']
+        var start = performance.now()
+        var limit = setTimeout(cut, LIMIT)
+        var hold = 0
+        var intro = (window.intro = {
+          open: false,
+          ready: function () {
+            if (!hold) hold = setTimeout(cut, Math.max(0, HOLD - (performance.now() - start)))
+          },
+        })
+        root.dataset.intro = 'wait'
+        skips.forEach(function (type) { addEventListener(type, skip, { passive: true }) })
+
+        function stopWaiting() {
+          clearTimeout(limit)
+          clearTimeout(hold)
+          skips.forEach(function (type) { removeEventListener(type, skip) })
+          document.removeEventListener('visibilitychange', cut)
+        }
+        function open() {
+          intro.open = true
+          dispatchEvent(new Event('intro:open'))
+        }
+        function end() {
+          delete root.dataset.intro
+          cover.remove()
+        }
+        function cut() {
+          // Opened in a background tab: wait until someone is looking.
+          if (document.hidden) return document.addEventListener('visibilitychange', cut)
+          if (root.dataset.intro !== 'wait') return
+          stopWaiting()
+          root.dataset.intro = 'cut'
+          setTimeout(open, 420)
+          var fallback = setTimeout(end, 2500)
+          cover.querySelector('.intro__half--b').addEventListener('animationend', function (event) {
+            if (event.animationName !== 'intro-b') return
+            clearTimeout(fallback)
+            end()
+          })
+        }
+        function skip() {
+          stopWaiting()
+          hold = -1 // a late ready() must not start the cut
+          root.dataset.intro = 'skip'
+          open()
+          setTimeout(end, 160)
+        }
+      })()
+    </script>
+    <!-- /intro -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
