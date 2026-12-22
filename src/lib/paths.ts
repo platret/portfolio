@@ -7,5 +7,5 @@ export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 /** URL of an app path. `to` always starts with '/': href('/apps') is '/apps' or '/portfolio/apps'. */
 export const href = (to: string) => BASE + to
 
-/** URL of a file in public/, written without a leading slash: asset('images/portrait.png'). */
+/** URL of a file in public/, written without a leading slash: asset('images/name.webp'). */
 export const asset = (path: string) => import.meta.env.BASE_URL + path

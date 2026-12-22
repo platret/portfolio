@@ -620,3 +620,327 @@ html.lenis, html.lenis body {
   }
   .road__stop:nth-last-child(2)::after { border-top-style: dashed; }
 }
+
+/* ---- The phone layout (src/phone), below 48rem ---- */
+
+/* The page has no header there, so anchors only have to clear the status bar. */
+@media (max-width: 47.99rem) {
+  :root { --header-h: env(safe-area-inset-top, 0px); }
+  html { color-scheme: light; }
+  /* Fixed layers cover the page to its very end, under Safari's floating toolbar too. */
+  body { position: relative; }
+}
+
+/* A phone on its side gets the wide layout; it keeps clear of the notch. */
+@media (min-width: 48rem) {
+  body,
+  .site-header { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+}
+
+.phone {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* No tiny mono capitals on a phone. */
+.phone .label { font-family: inherit; font-size: 0.9375rem; letter-spacing: -0.01em; text-transform: none; }
+
+/* Feedback the moment a finger lands. The browser's own grey flash goes, so every control needs this. */
+.phone,
+.phone-bar { -webkit-tap-highlight-color: transparent; }
+.phone :is(a, button),
+.phone-bar a { touch-action: manipulation; }
+.press {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: scale 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.16s ease;
+}
+.press:active { scale: 0.96; opacity: 0.85; }
+.press--big:active { scale: 0.985; }
+.press--icon:active { scale: 0.9; opacity: 1; }
+.phone-link { text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: #ff4a17; text-underline-offset: 0.2em; }
+
+/* First screen: the name, a sentence, every app, and the edge of the paper below. */
+.phone-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  min-height: calc(100svh - 9.5rem);
+  padding: calc(env(safe-area-inset-top, 0px) + 1.75rem) 0 2rem;
+  color: #0b0b0b;
+}
+/* The picture has room for its shadow around the letters: these numbers set the letters on the gutter. */
+.phone-hero__name {
+  display: block;
+  width: calc((100% - 2 * var(--gutter)) / 0.928);
+  max-width: none;
+  height: auto;
+  margin-left: calc(var(--gutter) - (100% - 2 * var(--gutter)) / 0.928 * 0.034);
+  margin-bottom: -5%;
+}
+.phone-hero__line {
+  text-wrap: balance;
+  font-size: clamp(1.6rem, 8.3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+}
+
+/* Small pictures in a line of text. */
+.bubble-word { white-space: nowrap; }
+.bubble-word a:not(.hit) { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 0.2em; }
+.bubble-pop {
+  display: inline-block;
+  height: 1.18em;
+  line-height: 0;
+}
+/* Centred on the lower-case letters, then a touch up towards the capitals. */
+.bubble-pop,
+.bubble--button {
+  position: relative;
+  top: -0.06em;
+  margin-left: 0.24em;
+  vertical-align: middle;
+}
+.bubble {
+  display: inline-grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 1.18em;
+  height: 1.18em;
+  overflow: hidden;
+  border-radius: 0.34em;
+  box-shadow: 0 0 0 1px rgb(11 11 11 / 0.08), 0 0.06em 0.16em rgb(11 11 11 / 0.16);
+  vertical-align: top;
+  transition: scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bubble--bare { overflow: visible; border-radius: 0; box-shadow: none; }
+.bubble--iphone { width: 0.57em; }
+.bubble--mac { width: 1.5em; }
+.bubble--wide { width: 2em; border-radius: 99em; }
+.bubble-word:active .bubble { scale: 1.3; rotate: -9deg; }
+.bubble-list { font-size: 1.25rem; line-height: 0; }
+.bubble-stack { display: inline-flex; }
+.bubble-stack > span { transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.bubble-stack > span + span { margin-left: -0.16em; }
+.bubble-stack .bubble { box-shadow: 0 0 0 0.07em #ff4a17; }
+.bubble-word:active .bubble-stack > span { translate: calc(var(--i) * 0.45em) 0; }
+.bubble-word:active .bubble-stack .bubble { scale: 1.1; rotate: none; }
+.bubble--button {
+  overflow: visible;
+  vertical-align: middle;
+  letter-spacing: -0.03em;
+}
+.bubble-word:active .bubble--button { scale: 0.94; rotate: none; }
+.bubble__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.bubble__face[data-on="true"] { opacity: 1; }
+.bubble__time { background: #0b0b0b; color: #f2f0eb; font-size: 0.62em; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* The cutout on the About page. The stage is open at the top, so the head stands above the card. */
+.portrait {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-top: 0.75rem;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.portrait__card {
+  position: absolute;
+  inset: 16% 0 0;
+  border-radius: 1.375rem;
+  background: #ff4a17;
+  transition: scale 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.portrait:active .portrait__card { scale: 0.985; }
+.portrait__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 1.375rem 1.375rem;
+}
+.portrait__stage img {
+  position: absolute;
+  left: 50%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, 105%);
+  transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.portrait__stage img[data-on="true"] {
+  transform: translate(-50%, 0);
+  transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) 0.18s;
+}
+.portrait__alex { top: 0; width: 84%; }
+.portrait__flowers { top: 2%; width: 94%; }
+.portrait__hint {
+  position: absolute;
+  right: 0.875rem;
+  bottom: 0.875rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 99rem;
+  background: #f2f0eb;
+  color: #0b0b0b;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The bar at the foot of every page. */
+.phone-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  height: 3.5rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.3125rem;
+  border-radius: 99rem;
+  background: #0b0b0b;
+  box-shadow: 0 0 0 1px rgb(242 240 235 / 0.18), 0 14px 32px -12px rgb(11 11 11 / 0.55);
+  font-family: var(--font-sans);
+  transform: translateX(-50%);
+}
+.phone-bar__item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 2.75rem;
+  justify-content: center;
+  padding-inline: clamp(0.4rem, 2.6vw, 0.8rem);
+  border-radius: 99rem;
+  font-size: clamp(0.8125rem, 3.75vw, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: color 0.3s ease, scale 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.phone-bar__item:active { scale: 0.94; }
+.phone-bar a:focus-visible { outline-color: #f2f0eb; outline-offset: -3px; }
+
+/* The filter is one row that slides, not three that push the apps down. */
+.phone-filter ul {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.phone-filter ul::-webkit-scrollbar { display: none; }
+.phone-filter li { flex: none; }
+
+.phone-shots {
+  display: flex;
+  gap: 0.875rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 var(--gutter) 1.5rem;
+  margin-bottom: -1.5rem;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.phone-shots::-webkit-scrollbar { display: none; }
+/* Positioned, so the hidden words in a frame stay inside the row and cannot widen the page. */
+.phone-shots > li { position: relative; flex: none; scroll-snap-align: start; }
+/* On the app's own colour the captions take the colour written there. */
+.phone-shots--tint p { color: inherit; opacity: 0.8; }
+
+.medal--phone { --medal: 8rem; }
+
+/* An icon fills its tile there, and stands on light grounds without a plate behind it. */
+.phone .app-icon { background: none; }
+.phone .app-icon::after { box-shadow: inset 0 0 0 1px rgb(11 11 11 / 0.08); }
+.phone img[data-margin="true"] { scale: 1.24; }
+/* The whole window, not a piece of it. */
+.phone .stage { --edge: 1rem; }
+.phone .stage__window { --window: calc(100cqw - 2 * var(--edge)); }
+.phone .stage__phone--front { top: 3rem; }
+
+/* The app sheet. Opening and closing follow the iOS sheet curve; under a finger there is no transition at all. */
+.app-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  min-height: 100dvh;
+  background: #0b0b0b;
+  opacity: calc(0.6 * (1 - var(--drawer-swipe-progress, 0)));
+  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-sheet] { background-color: color-mix(in srgb, var(--page-ground, var(--color-ink)) 40%, #0b0b0b) !important; }
+.app-sheet__backdrop,
+.app-sheet { touch-action: none; }
+.app-sheet__viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  display: flex;
+  align-items: flex-end;
+}
+/* Safari on iPhone draws the page, not fixed layers, behind its own bars. So there the sheet and its backdrop
+   lie on the page itself, where it was scrolled to, and the page is held still by touch-action instead of
+   overflow, which would cut it off at the bars and leave strips of bare ground. */
+@supports (-webkit-touch-callout: none) {
+  body:has(.app-sheet__backdrop) { position: relative; }
+  .app-sheet__backdrop { position: absolute; }
+  .app-sheet__viewport { position: absolute; inset: var(--sheet-y, 0px) 0 auto; height: 100dvh; }
+}
+html:has(.app-sheet__backdrop) { overflow: visible !important; }
+.app-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - 1.75rem);
+  border-radius: 1.875rem 1.875rem 0 0;
+  outline: none;
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Paper below the edge, for a pull upwards and behind Safari's bar. */
+.app-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12rem;
+  background: inherit;
+}
+.app-sheet[data-swiping],
+.app-sheet__backdrop[data-swiping] { transition-duration: 0s; }
+.app-sheet[data-starting-style],
+.app-sheet[data-ending-style] { transform: translateY(100%); }
+.app-sheet__backdrop[data-starting-style],
+.app-sheet__backdrop[data-ending-style] { opacity: 0; }
+.app-sheet[data-ending-style],
+.app-sheet__backdrop[data-ending-style] { transition-duration: calc(var(--drawer-swipe-strength, 1) * 0.4s); }
+.app-sheet__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: auto;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-sheet[data-starting-style],
+  .app-sheet[data-ending-style] { transform: none; opacity: 0; }
+  .app-sheet { transition: transform 0.2s ease, opacity 0.2s ease; }
+  .press, .bubble, .bubble-stack > span, .portrait__card, .portrait__stage img, .portrait__stage img[data-on="true"] { transition: none; }
+  .press:active, .bubble-word:active .bubble { scale: none; rotate: none; }
+}

@@ -59,6 +59,8 @@ export type App = {
   isPrivateRepo: boolean
   /** Path under public/, e.g. 'images/apps/afterdrop/icon.png'. Leave out for the lettered plate. */
   icon?: string
+  /** True when the icon file has the clear margin of a Mac icon around its shape. The phone layout fills the tile with the shape. */
+  iconMargin?: boolean
   /** Any number, including none. Order is display order. */
   screenshots: AppShot[]
   /** The app's big card on the Apps page, and its colour wherever its screens are shown. */
@@ -322,6 +324,7 @@ export const apps: App[] = [
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
     isPrivateRepo: false,
     icon: 'images/apps/tabbit/icon.png',
+    iconMargin: true,
     card: { tint: '#f7cba6', cover: 'images/apps/tabbit/02-demo.jpg' },
     film: {
       file: 'images/apps/tabbit/launch.mp4',
@@ -438,6 +441,7 @@ export const apps: App[] = [
     installLabel: 'Extension zip from GitHub Releases',
     isPrivateRepo: false,
     icon: 'images/apps/smartii/icon.png',
+    iconMargin: true,
     card: { tint: '#2a1f4d', light: true },
     screenshots: [
       { file: 'images/apps/smartii/02-settings-providers.jpg', alt: 'Smartii settings page: pick a provider and add an API key', frame: 'desktop', width: 1440, height: 900 },

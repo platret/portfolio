@@ -15,6 +15,13 @@ export const GITHUB_URL = 'https://github.com/platret'
 export const LINKEDIN_URL = 'https://ch.linkedin.com/in/alex-platret-087b2b351'
 export const X_URL = 'https://x.com/jacknos_'
 
+/** Where the week goes. Written as it is: no titles the work does not carry. */
+export const roles = [
+  { years: '2024 – Now', role: 'Apprentice', where: 'UBS, Zurich · application development', tags: ['React', 'TypeScript', 'Java'] },
+  { years: '2026 – Now', role: 'Sponsuno', where: 'Looking after the tech · Youngpreneurs', tags: ['Design system', 'Pipeline', 'Product'] },
+  { years: '2022 – Now', role: 'Side projects', where: 'Evenings and weekends', tags: ['SwiftUI', 'Web apps', 'AI workflows'] },
+]
+
 // Image paths are relative to public/ and resolved in components with asset().
 
 export const site = {
@@ -31,7 +38,7 @@ export const site = {
   status: { label: 'Now building', value: 'Sponsuno', to: '/apps/sponsuno' },
   intro:
     'Frontend is where I spend most of my time. I build considered interfaces in React and TypeScript, and take projects from the first screen to the backend behind it. Apprentice at UBS in Zurich by day; on the side I am building a startup, shipping iOS apps and pitching hackathon prototypes.',
-  portrait: { src: 'images/portrait.png', alt: 'Illustrated halftone portrait' },
+  portrait: { src: 'images/alex-portrait.webp', alt: 'Alex, smiling, in a dark jumper' },
   now: [
     { label: 'Location', value: 'Zurich, CH', clock: 'Europe/Zurich' },
     { label: 'Currently', value: 'Building Sponsuno at Youngpreneurs', to: '/apps/sponsuno' },

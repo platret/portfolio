@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 import { legacyHashes } from '../content/nav'
+import { PHONE } from '../hooks/useIsTouch'
 import { requestRefresh, ScrollTrigger } from '../lib/gsap'
 import { setHead } from '../lib/head'
 import { BASE, href } from '../lib/paths'
@@ -28,7 +29,13 @@ export type RouteState = {
   action: 'load' | 'push' | 'replace' | 'pop'
   /** Counts page commits. Filter and same-page anchor changes leave it alone. */
   commit: number
+  /** Phones only: slug of the app whose sheet lies over the page. The address is the app's own,
+   *  everything else here still describes the page underneath. */
+  sheet: string | null
 }
+
+/** What the router keeps in history.state. `under` marks the entry of a sheet: the path of the page below it. */
+type Entry = { key?: string; under?: string } | null
 
 const STORAGE_KEY = 'portfolio:scroll'
 const PENDING_DELAY = 150
@@ -52,6 +59,11 @@ function setPending(value: boolean) {
   pending = value
   emit(pendingListeners)
 }
+
+const phone = window.matchMedia(PHONE)
+
+/** The page for this screen: the phone layout when there is one, else the page itself. */
+const pageOf = (route: RouteDef) => (phone.matches && route.phone ? route.phone() : route.load())
 
 const newKey = () => (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`)
 
@@ -91,7 +103,7 @@ async function load(route: RouteDef, id: number) {
     if (id === navigation) setPending(true)
   }, PENDING_DELAY)
   try {
-    return await route.load()
+    return await pageOf(route)
   } finally {
     window.clearTimeout(timer)
   }
@@ -111,7 +123,7 @@ export async function initRouter(): Promise<void> {
   const legacy = legacyTarget()
   if (legacy) history.replaceState(history.state, '', href(legacy))
 
-  let key = (history.state as { key?: string } | null)?.key
+  let key = (history.state as Entry)?.key
   if (!key) {
     key = newKey()
     history.replaceState({ key }, '', window.location.href)
@@ -123,8 +135,8 @@ export async function initRouter(): Promise<void> {
   // (a flaky network, a blocked file, a deploy in between), try once more, then draw an error page
   // instead of leaving the screen empty.
   const Component = await Promise.resolve()
-    .then(route.load)
-    .catch(route.load)
+    .then(() => pageOf(route))
+    .catch(() => pageOf(route))
     .catch(() => LoadError)
   state = {
     route,
@@ -136,8 +148,10 @@ export async function initRouter(): Promise<void> {
     key,
     action: 'load',
     commit: 0,
+    sheet: null,
   }
 
+  phone.addEventListener('change', onLayout)
   window.addEventListener('popstate', onPop)
   window.addEventListener('hashchange', onHashChange)
   window.addEventListener('pagehide', () => {
@@ -148,6 +162,61 @@ export async function initRouter(): Promise<void> {
       // Nothing to do: the next load starts at the top.
     }
   })
+}
+
+/** The window crossed 768 px: swap the page for its other layout, at the place it was scrolled to. */
+async function onLayout() {
+  const id = ++navigation
+  const pathname = appPath(window.location.pathname)
+  const { route, params } = match(pathname)
+  let Component: PageComponent
+  try {
+    Component = await load(route, id)
+  } catch {
+    if (id === navigation) window.location.reload()
+    return
+  }
+  if (id !== navigation) return
+  rememberScroll()
+  // A sheet has no place on a wide screen: its app opens as the page the address already names.
+  const key = (history.state as Entry)?.key ?? state.key
+  history.replaceState({ key }, '', window.location.href)
+  setState({
+    route,
+    params,
+    pathname,
+    search: new URLSearchParams(window.location.search),
+    hash: window.location.hash,
+    Component,
+    key,
+    action: 'load',
+    commit: state.commit + 1,
+    sheet: null,
+  })
+  setPending(false)
+}
+
+/** On a phone an app opens as a sheet over the page, with an address and a history entry of its own:
+ *  Back closes it, and a link to it opens the full page. */
+function openSheet(slug: string, url: string) {
+  navigation++
+  setPending(false)
+  if (state.sheet) history.replaceState(history.state, '', url)
+  else {
+    rememberScroll()
+    history.pushState({ key: newKey(), under: state.pathname } satisfies Entry, '', url)
+  }
+  setState({ ...state, sheet: slug })
+  const { route, params, pathname } = { ...match(`/apps/${slug}`), pathname: `/apps/${slug}` }
+  setHead(route.head(params, new URLSearchParams()), pathname)
+}
+
+/** Close the sheet at once and take its entry off the history. onPop finds the page where it was. */
+export function closeSheet() {
+  if (!state.sheet) return
+  setState({ ...state, sheet: null })
+  setHead(state.route.head(state.params, state.search), state.pathname)
+  history.back()
 }
 
 function onHashChange() {
@@ -162,7 +231,7 @@ async function onPop() {
     return
   }
 
-  let key = (history.state as { key?: string } | null)?.key
+  let key = (history.state as Entry)?.key
   if (!key) {
     // A hash typed into the address bar makes an entry the router did not write.
     key = newKey()
@@ -174,11 +243,30 @@ async function onPop() {
   const hash = window.location.hash
   rememberScroll()
 
+  // Back from a sheet: the page under it never left.
+  if (key === state.key && pathname === state.pathname) {
+    navigation++
+    setPending(false)
+    setState({ ...state, search, hash, sheet: null })
+    setHead(state.route.head(state.params, search), pathname)
+    return
+  }
+
+  // Forward to a sheet, from the page it was opened on.
+  const slug = match(pathname).params.slug
+  if (slug && phone.matches && (history.state as Entry)?.under === state.pathname) {
+    navigation++
+    setPending(false)
+    setState({ ...state, sheet: slug })
+    setHead(match(pathname).route.head({ slug }, search), pathname)
+    return
+  }
+
   if (pathname === state.pathname) {
     // Same page: an anchor or the filter. No remount, no focus move.
     navigation++
     setPending(false)
-    setState({ ...state, search, hash, key, action: 'pop' })
+    setState({ ...state, search, hash, key, action: 'pop', sheet: null })
     setHead(state.route.head(state.params, search), pathname)
     const target = hashTarget(hash)
     jumpTo(scrollMemory.get(key) ?? (target ? topOf(target) : 0))
@@ -196,13 +284,34 @@ async function onPop() {
     return
   }
   if (id !== navigation) return
-  setState({ route, params, pathname, search, hash, Component, key, action: 'pop', commit: state.commit + 1 })
+  setState({ route, params, pathname, search, hash, Component, key, action: 'pop', commit: state.commit + 1, sheet: null })
   setPending(false)
 }
 
 export async function navigate(to: string, opts: { replace?: boolean; scroll?: boolean } = {}): Promise<void> {
   const { pathname, search, hash } = parse(to)
   const url = href(pathname) + search + hash
+  const next = match(pathname)
+
+  if (phone.matches && next.route.id === 'app' && state.route.id !== 'app' && !opts.replace) {
+    openSheet(next.params.slug, url)
+    return
+  }
+
+  if (state.sheet && pathname === state.pathname) {
+    // A link in the sheet to the page under it.
+    if (!hash && new URLSearchParams(search).toString() === state.search.toString()) {
+      closeSheet()
+      return
+    }
+    const key = newKey()
+    rememberScroll()
+    history.replaceState({ key }, '', url)
+    setState({ ...state, search: new URLSearchParams(search), hash, key, action: 'push', sheet: null })
+    setHead(state.route.head(state.params, new URLSearchParams(search)), pathname)
+    if (hash) scrollToId(decode(hash.slice(1)))
+    return
+  }
 
   if (pathname === state.pathname) {
     navigation++
@@ -239,7 +348,7 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
   }
 
   const id = ++navigation
-  const { route, params } = match(pathname)
+  const { route, params } = next
   let Component: PageComponent
   try {
     Component = await load(route, id)
@@ -266,6 +375,7 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
     key,
     action: opts.replace ? 'replace' : 'push',
     commit: state.commit + 1,
+    sheet: null,
   })
   setPending(false)
 }
@@ -273,7 +383,7 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
 /** Fetch a page's chunk ahead of the click. */
 export function prefetch(to: string): void {
   try {
-    void Promise.resolve(match(parse(to).pathname).route.load()).catch(() => {})
+    void Promise.resolve(pageOf(match(parse(to).pathname).route)).catch(() => {})
   } catch {
     // A prefetch is never worth an error.
   }

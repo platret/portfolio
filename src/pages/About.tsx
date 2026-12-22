@@ -3,7 +3,7 @@ import Juno from '../components/design/Juno'
 import RoleCards from '../components/design/RoleCards'
 import { Sheet } from '../components/PageHead'
 import { apps } from '../content/apps'
-import { site } from '../content/site'
+import { roles, site } from '../content/site'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { asset } from '../lib/paths'
@@ -11,13 +11,6 @@ import { navigate } from '../router/router'
 import { NowList } from '../sections/Now'
 
 const H2 = 'font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]'
-
-/** Where the week goes. Written as it is: no titles the work does not carry. */
-const ROLES = [
-  { years: '2024 – Now', role: 'Apprentice', where: 'UBS, Zurich · application development', tags: ['React', 'TypeScript', 'Java'] },
-  { years: '2026 – Now', role: 'Sponsuno', where: 'Looking after the tech · Youngpreneurs', tags: ['Design system', 'Pipeline', 'Product'] },
-  { years: '2022 – Now', role: 'Side projects', where: 'Evenings and weekends', tags: ['SwiftUI', 'Web apps', 'AI workflows'] },
-]
 
 /** The about text in two voices: the first sentence in full, the rest quieter. */
 const [LEAD, ...REST] = site.about.text.split(/(?<=\.)\s+/)
@@ -39,7 +32,7 @@ export default function About() {
           portrait={asset(site.portrait.src)}
           street={asset('images/apps/sponsuno/01-home.jpg')}
           desk={asset('images/rochade/mein-umzug.jpg')}
-          captions={["that's me, roughly", 'Sponsuno, 2026', 'ROCHADE, in 24h']}
+          captions={["that's me", 'Sponsuno, 2026', 'ROCHADE, in 24h']}
           tags={[
             { text: 'Frontend, mostly', tone: '#a9e5c5', hand: false },
             { text: 'Full-stack too', tone: '#f6d667', hand: false },
@@ -107,7 +100,7 @@ export default function About() {
           </div>
           {/* Construct Design's Role cards: one open at a time, they take turns while nobody points. */}
           <div className="mt-10 font-sans md:mt-16">
-            <RoleCards roles={ROLES} accent="#ff4a17" direction={row ? 'row' : 'column'} interval={3.2} sound={false} />
+            <RoleCards roles={roles} accent="#ff4a17" direction={row ? 'row' : 'column'} interval={3.2} sound={false} />
           </div>
         </div>
 

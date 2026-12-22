@@ -16,6 +16,8 @@ export type RouteDef = {
   /** The header item this page belongs to. */
   nav?: NavId
   load: () => PageComponent | Promise<PageComponent>
+  /** The same page laid out for a phone (below 768 px). A page without one uses `load` there too. */
+  phone?: () => Promise<PageComponent>
   /** false renders the Not found page in place. */
   valid?: (params: Params) => boolean
   head: (params: Params, search: URLSearchParams) => RouteHead
@@ -44,22 +46,59 @@ const appHead = (params: Params): RouteHead => {
   return app ? { title: pageTitle(app.name), description: app.tagline } : { title: pageTitle('Apps') }
 }
 
-/** Not found ships in the entry chunk; every other page, Home included, is its own chunk.
+/** Phones have a layout of their own in src/phone: same address, same content, its own chunk, so neither
+ *  side downloads the other one's page. The router picks one and swaps it when the window crosses 768 px.
+ *  Not found ships in the entry chunk; every other page, Home included, is its own chunk.
  *  initRouter() loads the first page's chunk before React renders, so no page draws a loading state. */
 export const routes: RouteDef[] = [
-  { id: 'home', pattern: '/', load: () => import('../pages/Home').then((m) => m.default), head: () => home },
-  { id: 'apps', pattern: '/apps', nav: 'apps', load: () => import('../pages/Apps').then((m) => m.default), head: appsHead },
+  {
+    id: 'home',
+    pattern: '/',
+    load: () => import('../pages/Home').then((m) => m.default),
+    phone: () => import('../phone/Home').then((m) => m.default),
+    head: () => home,
+  },
+  {
+    id: 'apps',
+    pattern: '/apps',
+    nav: 'apps',
+    load: () => import('../pages/Apps').then((m) => m.default),
+    phone: () => import('../phone/Apps').then((m) => m.default),
+    head: appsHead,
+  },
   {
     id: 'app',
     pattern: '/apps/:slug',
     nav: 'apps',
     load: () => import('../pages/AppDetail').then((m) => m.default),
+    phone: () => import('../phone/AppPage').then((m) => m.default),
     valid: (params) => Boolean(appBySlug(params.slug)),
     head: appHead,
   },
-  { id: 'history', pattern: '/history', nav: 'history', load: () => import('../pages/History').then((m) => m.default), head: navHead('history') },
-  { id: 'competitions', pattern: '/competitions', nav: 'competitions', load: () => import('../pages/Competitions').then((m) => m.default), head: navHead('competitions') },
-  { id: 'about', pattern: '/about', nav: 'about', load: () => import('../pages/About').then((m) => m.default), head: navHead('about') },
+  {
+    id: 'history',
+    pattern: '/history',
+    nav: 'history',
+    load: () => import('../pages/History').then((m) => m.default),
+    phone: () => import('../phone/History').then((m) => m.default),
+    head: navHead('history'),
+  },
+  {
+    id: 'competitions',
+    pattern: '/competitions',
+    nav: 'competitions',
+    load: () => import('../pages/Competitions').then((m) => m.default),
+    phone: () => import('../phone/Competitions').then((m) => m.default),
+    head: navHead('competitions'),
+  },
+  {
+    id: 'about',
+    pattern: '/about',
+    nav: 'about',
+    load: () => import('../pages/About').then((m) => m.default),
+    phone: () => import('../phone/About').then((m) => m.default),
+    head: navHead('about'),
+  },
 ]
 
 export const notFound: RouteDef = {

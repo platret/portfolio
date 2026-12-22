@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react'
+import { AppIcon } from '../components/apps/AppIcon'
+import { Film } from '../components/apps/Film'
+import { Bubble } from '../components/Bubble'
+import { RichParagraphs, RichText } from '../components/RichText'
+import { KIND_LABEL, type App } from '../content/apps'
+import { competitions } from '../content/competitions'
+import { signOf } from '../lib/signs'
+import { Link } from '../router/router'
+import { AppButtons } from './AppEntry'
+import { Shots } from './Shots'
+import { QUIET, TEXT } from './ui'
+
+const SMALL_HEAD = 'text-[1.375rem] font-bold leading-[1.15] tracking-[-0.04em]'
+const FACT = 'grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-t border-ink/15 py-3.5 text-[1rem] leading-[1.45]'
+
+/** Icon, name and kind side by side. `name` is the heading: an h1 on the page, the dialog's title in the sheet. */
+export function AppTop({ app, name, quiet = QUIET }: { app: App; name: ReactNode; quiet?: string }) {
+  return (
+    <div className="flex items-center gap-4">
+      <AppIcon app={app} size={96} className="w-[clamp(4.75rem,24vw,6rem)]" eager />
+      <div className="min-w-0">
+        <div className="font-display text-[clamp(1.65rem,8.8vw,2.35rem)] leading-[1] tracking-[-0.055em]">{name}</div>
+        <p className={`mt-1.5 text-[1rem] ${quiet}`}>
+          {KIND_LABEL[app.kind]}, {app.year}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** Everything about one app under its name. The same in the sheet and on the app's own page. */
+export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
+  const competition = competitions.find((item) => item.id === app.competition)
+
+  return (
+    <>
+      <p className="px-5 text-pretty text-[1.25rem] font-semibold leading-[1.3] tracking-[-0.025em]">{app.tagline}</p>
+      <AppButtons app={app} all className="mt-5 px-5" />
+
+      {shots && app.screenshots.length > 0 && (
+        <div className="mt-8">
+          <Shots app={app} />
+        </div>
+      )}
+
+      <div className="px-5">
+        {app.film && <Film film={app.film} name={app.name} className="mt-10" />}
+
+        <div className={`mt-10 space-y-4 ${TEXT}`}>
+          <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
+        </div>
+
+        <h3 className={`mt-12 ${SMALL_HEAD}`}>What it does</h3>
+        <ul className="mt-4">
+          {app.highlights.map((line) => (
+            <li key={line} className="border-t border-ink/15 py-3.5 text-pretty text-[1.0625rem] leading-[1.45] tracking-[-0.01em]">
+              {line}
+            </li>
+          ))}
+        </ul>
+
+        {app.story && (
+          <div className="mt-10 space-y-8">
+            <div>
+              <h3 className={SMALL_HEAD}>What I built</h3>
+              <p className={`mt-2.5 ${TEXT}`}>
+                <RichText text={app.story.built} skip={app.slug} />
+              </p>
+            </div>
+            <div>
+              <h3 className={SMALL_HEAD}>One deliberate choice</h3>
+              <p className={`mt-2.5 ${TEXT}`}>
+                <RichText text={app.story.choice} skip={app.slug} />
+              </p>
+            </div>
+          </div>
+        )}
+
+        <h3 className={`mt-12 ${SMALL_HEAD}`}>Built with</h3>
+        <StackList items={app.stack} />
+
+        <dl className="mt-10 border-b border-ink/15">
+          <div className={FACT}>
+            <dt className={QUIET}>Status</dt>
+            <dd>{app.status}</dd>
+          </div>
+          <div className={FACT}>
+            <dt className={QUIET}>Runs on</dt>
+            <dd>{app.platforms.join(', ')}</dd>
+          </div>
+          {app.installLabel && (
+            <div className={FACT}>
+              <dt className={QUIET}>Install</dt>
+              <dd>{app.installLabel}</dd>
+            </div>
+          )}
+          {!app.repoUrl && app.isPrivateRepo && (
+            <div className={FACT}>
+              <dt className={QUIET}>Code</dt>
+              <dd>Private repository</dd>
+            </div>
+          )}
+          {app.listings?.map((listing) => (
+            <div key={listing.url} className={FACT}>
+              <dt className={QUIET}>Listed on</dt>
+              <dd>
+                <a href={listing.url} target="_blank" rel="noreferrer" className="hit phone-link">
+                  {listing.label}
+                </a>
+              </dd>
+            </div>
+          ))}
+          {competition && (
+            <div className={FACT}>
+              <dt className={QUIET}>Built for</dt>
+              <dd>
+                <Link to={`/competitions#${competition.id}`} className="hit phone-link">
+                  {competition.name}
+                </Link>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </>
+  )
+}
+
+/** Names of tools as pills, with the logo of those that have one. */
+export function StackList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-4 flex flex-wrap gap-2">
+      {items.map((item) => {
+        const sign = signOf(item)
+        return (
+          <li key={item} className={`flex min-h-10 items-center gap-2 rounded-full bg-ink/[0.07] pr-4 text-[1rem] font-medium tracking-[-0.015em] ${sign ? 'pl-2.5' : 'pl-4'}`}>
+            {sign && (
+              <span aria-hidden="true" className="bubble-list">
+                <Bubble sign={sign} />
+              </span>
+            )}
+            {item}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

@@ -21,7 +21,7 @@ export function Toaster() {
   }, [])
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-[96] flex justify-center px-5">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] max-md:bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] max-md:font-sans z-[96] flex justify-center px-5">
       <AnimatePresence>
         {message && (
           <m.p

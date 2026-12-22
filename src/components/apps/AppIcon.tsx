@@ -18,7 +18,7 @@ export function AppIcon({ app, size, className, eager = false }: Props) {
   return (
     <span className={`app-icon ${className ?? ''}`} style={className ? undefined : { width: size }}>
       {app.icon ? (
-        <img src={asset(app.icon)} alt="" width={size} height={size} decoding="async" loading={eager ? 'eager' : 'lazy'} />
+        <img src={asset(app.icon)} data-margin={app.iconMargin} alt="" width={size} height={size} decoding="async" loading={eager ? 'eager' : 'lazy'} />
       ) : (
         <span className="app-icon__monogram" aria-hidden="true">
           {monogramOf(app)}

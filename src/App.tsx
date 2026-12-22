@@ -7,9 +7,12 @@ import { Header } from './components/Header'
 import { PageBoundary } from './components/PageBoundary'
 import { Toaster } from './components/Toast'
 import { useEasterEggs } from './hooks/useEasterEggs'
-import { useIsTouch } from './hooks/useIsTouch'
+import { useIsMobile, useIsTouch } from './hooks/useIsTouch'
 import { useLenis } from './hooks/useLenis'
 import { useReducedMotion } from './hooks/useReducedMotion'
+import { PhoneBar } from './phone/PhoneBar'
+import { PhoneClose } from './phone/PhoneClose'
+import { PhoneSheet } from './phone/PhoneSheet'
 import { RouterView, useRoute } from './router/router'
 import { Footer } from './sections/Footer'
 
@@ -20,10 +23,12 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 /** The shell around every page. Lenis, the cursor, the grain, the palette, toasts and the
- *  easter eggs live here for the whole session; only the page inside <main> changes. */
+ *  easter eggs live here for the whole session; only the page inside <main> changes.
+ *  Below 768 px the frame is the phone's: a bar at the foot, a closing card and the app sheet (src/phone). */
 export default function App() {
   const reduced = useReducedMotion()
   const touch = useIsTouch()
+  const phone = useIsMobile()
   const route = useRoute()
   useLenis(!reduced)
   useEasterEggs()
@@ -36,13 +41,15 @@ export default function App() {
         </a>
         <div id="top-sentinel" aria-hidden="true" />
         {!touch && <Cursor />}
-        <Header />
+        {!phone && <Header />}
         <main id="main" tabIndex={-1} className="outline-none">
           <PageBoundary key={route.commit}>
             <RouterView />
           </PageBoundary>
         </main>
-        <Footer compact={route.route.id !== 'home'} />
+        {phone ? <PhoneClose /> : <Footer compact={route.route.id !== 'home'} />}
+        {phone && <PhoneBar />}
+        {phone && <PhoneSheet />}
         <CommandPalette />
         <Toaster />
         <Grain />

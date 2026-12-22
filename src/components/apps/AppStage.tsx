@@ -9,6 +9,8 @@ type Props = {
   live?: boolean
   /** Read the pictures out. Off where the text beside them already says what the app is. */
   described?: boolean
+  /** Show the app's first wide screenshot instead of its cover: the one that still reads on a phone. */
+  first?: boolean
   className?: string
 }
 
@@ -20,8 +22,8 @@ function Still({ shot, described }: { shot: AppShot; described: boolean }) {
 /** An app's real screens on its own colour, standing on the bottom edge of whatever box it is put in.
  *  With a wide screenshot: the window, and one phone in front of it when the app has one.
  *  With phone screenshots only: up to three phones side by side. The box sets the height and clips. */
-export function AppStage({ app, live = false, described = false, className = '' }: Props) {
-  const cover = app.screenshots.find((shot) => shot.file === app.card.cover) ?? app.screenshots.find((shot) => shot.frame !== 'phone')
+export function AppStage({ app, live = false, described = false, first = false, className = '' }: Props) {
+  const cover = (first ? undefined : app.screenshots.find((shot) => shot.file === app.card.cover)) ?? app.screenshots.find((shot) => shot.frame !== 'phone')
   const phones = app.screenshots.filter((shot) => shot.frame === 'phone')
 
   return (
