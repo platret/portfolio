@@ -9,8 +9,14 @@ export function usePageGround(color: string) {
     const before = theme?.content
     html.style.backgroundColor = color
     html.style.setProperty('--page-ground', color)
-    if (theme) theme.content = color
+    // The status bar stays black with the intro and changes when the cover opens.
+    const paint = () => {
+      if (theme) theme.content = color
+    }
+    if (window.intro?.open === false) window.addEventListener('intro:open', paint, { once: true })
+    else paint()
     return () => {
+      window.removeEventListener('intro:open', paint)
       html.style.backgroundColor = ''
       html.style.removeProperty('--page-ground')
       if (theme && before) theme.content = before
