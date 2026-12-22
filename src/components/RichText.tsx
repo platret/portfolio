@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
 import type { Sign } from '../content/marks'
+import { useIntroOpen } from '../lib/intro'
 import { withSigns, type Token } from '../lib/signs'
 import { Link } from '../router/router'
 import { Bubble } from './Bubble'
 
 const POP = { type: 'spring', duration: 0.55, bounce: 0.4 } as const
 
-/** A picture in the line. It pops up once, when its line is reached; its place is kept from the start. */
+/** A picture in the line. It pops up once, when its line is reached; its place is kept from the start.
+ *  Under the intro it waits, and pops when the cover opens. */
 export function Pop({ children, order = 0 }: { children: ReactNode; order?: number }) {
+  const open = useIntroOpen()
   return (
     <m.span
+      key={String(open)}
       aria-hidden="true"
       className="bubble-pop"
       initial={{ opacity: 0, scale: 0.5 }}
