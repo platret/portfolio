@@ -45,10 +45,10 @@ export function Bubble({ sign }: { sign: Sign }) {
   )
 }
 
-/** Alex, as a pill, on the sky of the Zurich one. */
+/** Alex, as a pill, on the sky of the Zurich one. The white line is around him, in the picture, not around the pill. */
 export function PortraitBubble() {
   return (
-    <span className="bubble bubble--wide" style={{ background: '#bcd3ea' }}>
+    <span className="bubble bubble--wide bubble--face" style={{ background: '#bcd3ea' }}>
       <img src={asset('images/alex-face.webp')} alt="" width={480} height={283} className="size-full object-cover" />
     </span>
   )

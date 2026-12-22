@@ -722,8 +722,8 @@ html.lenis, html.lenis body {
 .bubble--iphone { width: 0.57em; }
 .bubble--mac { width: 1.5em; }
 .bubble--wide { width: 2em; border-radius: 99em; }
-/* The two photos on the first screen are framed in white. The frame is part of the pill's size, so the lines keep their distance. */
-.phone-hero__line .bubble--wide { border: 0.07em solid #fff; }
+/* The photo of the city is framed in white; Alex has the white line around himself instead. The frame is part of the pill's size, so the lines keep their distance. */
+.phone-hero__line .bubble--wide:not(.bubble--face) { border: 0.07em solid #fff; }
 .bubble-word:active .bubble { scale: 1.3; rotate: -9deg; }
 .bubble-list { font-size: 1.25rem; line-height: 0; }
 .bubble-stack { display: inline-flex; }
