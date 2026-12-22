@@ -222,7 +222,7 @@ export const apps: App[] = [
     liveUrl: 'https://sponsuno.ch',
     isPrivateRepo: false,
     icon: 'images/apps/sponsuno/icon.png',
-    card: { tint: '#0d1b2a', light: true },
+    card: { tint: '#18161b', light: true },
     featured: 4,
     story: {
       built: 'The whole public side: sponsuno.ch with its design system, logo and drawings, the waitlist backend and the deploy pipeline on Cloudflare.',
