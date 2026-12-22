@@ -787,7 +787,7 @@ html.lenis, html.lenis body {
   transform: translate(-50%, 0);
   transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) 0.18s;
 }
-.portrait__alex { top: 0; width: 84%; }
+.portrait__alex { top: 0; width: 86%; }
 .portrait__flowers { top: 2%; width: 94%; }
 .portrait__hint {
   position: absolute;

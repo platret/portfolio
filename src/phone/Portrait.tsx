@@ -10,7 +10,7 @@ export function Portrait() {
     <button type="button" aria-pressed={flowers} aria-label={`${site.portrait.alt}. Show another picture.`} onClick={() => setFlowers((on) => !on)} className="portrait">
       <span className="portrait__card" />
       <span className="portrait__stage">
-        <img src={asset('images/alex.webp')} alt={site.portrait.alt} width={810} height={1300} data-on={!flowers} className="portrait__alex" />
+        <img src={asset('images/alex.webp')} alt={site.portrait.alt} width={830} height={1296} data-on={!flowers} className="portrait__alex" />
         <img src={asset('images/alex-flowers.webp')} alt="" width={842} height={886} data-on={flowers} className="portrait__flowers" />
       </span>
       <span aria-hidden="true" className="portrait__hint">
