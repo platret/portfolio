@@ -80,6 +80,9 @@ function withHead(html: string, head: PageHead) {
   return out
 }
 
+/** The intro in index.html. It only plays on the home page, so the other files go without it. */
+const INTRO = /\s*<!-- intro -->[\s\S]*?<!-- \/intro -->/
+
 /** schema.org Person and WebSite for the home page. */
 function jsonLd() {
   const person = {
@@ -139,7 +142,7 @@ export function seo(): Plugin {
         }
         const file = join(outDir, `${head.path.slice(1)}.html`)
         mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, html)
+        writeFileSync(file, html.replace(INTRO, ''))
       }
     },
   }
