@@ -45,11 +45,11 @@ export function Bubble({ sign }: { sign: Sign }) {
   )
 }
 
-/** Alex, as a pill. */
+/** Alex, as a pill, on the sky of the Zurich one. */
 export function PortraitBubble() {
   return (
-    <span className="bubble bubble--wide" style={{ background: '#f2f0eb' }}>
-      <img src={asset('images/alex-face.webp')} alt="" width={400} height={236} className="size-full object-cover" />
+    <span className="bubble bubble--wide" style={{ background: '#bcd3ea' }}>
+      <img src={asset('images/alex-face.webp')} alt="" width={480} height={283} className="size-full object-cover" />
     </span>
   )
 }
