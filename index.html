@@ -28,6 +28,12 @@
       .intro { display: none; }
       /* Taller than the window, so the browser's own bars never show an edge of it. */
       [data-intro] .intro { display: block; position: fixed; inset: -15vh 0; z-index: 2147483000; overflow: hidden; cursor: pointer; }
+      /* Safari on the iPhone cuts fixed layers off at its bottom bar and shows the page behind it. A layer that is
+         part of the page runs on underneath the bar. */
+      @media (pointer: coarse) {
+        [data-intro] .intro { position: absolute; inset: 0 0 auto; height: 130lvh; }
+        [data-intro] .intro__cut { top: 50svh; }
+      }
       /* Everything inside is turned with the edge: here x is "away from the cut" and y is "along it". */
       .intro__cut { position: absolute; left: 50%; top: 50%; rotate: 30deg; --m: clamp(10.5rem, 36vmin, 19rem); }
       .intro__half { position: absolute; top: -90vmax; width: 90vmax; height: 180vmax; overflow: hidden; background: #0a0a0a; will-change: transform; }
