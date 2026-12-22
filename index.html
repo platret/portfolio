@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Alex — frontend-focused full-stack developer in Zurich. React, TypeScript, Java backends, iOS apps and AI workflows." />
     <meta name="theme-color" content="#0A0A0A" />
+    <style>
+      /* The page as plain text. Never shown while the app loads, only when there is no app to wait for. */
+      .js .plain { display: none; }
+      .plain { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem; font: 1.0625rem/1.6 system-ui, sans-serif; letter-spacing: 0; }
+      .plain :is(h1, h2, h3) { margin: 2em 0 0.5em; font-weight: 700; line-height: 1.2; }
+      .plain h1 { margin-top: 1em; font-size: 2.25rem; }
+      .plain h2 { font-size: 1.5rem; }
+      .plain :is(p, li) { margin: 0.5em 0; }
+      .plain a { text-decoration: underline; cursor: pointer; }
+      .plain nav a { margin-right: 1rem; }
+    </style>
     <script>
+      document.documentElement.classList.add('js')
       // For a minute or two after a deploy a server can answer for a file it does not have yet. Then the page loads
       // itself again: at once, and a second time after two seconds. After that it stays and says so.
       // It is here because the file that is missing can be the app itself. src/router/router.tsx calls it for pages,
@@ -29,7 +41,8 @@
       addEventListener('error', function (event) {
         var el = event.target
         if (el.tagName !== 'SCRIPT' || el.src.indexOf(location.origin + '/') !== 0) return
-        window.healLoad()
+        // The app does not arrive: the plain text of the page is better than nothing.
+        if (!window.healLoad()) document.documentElement.classList.remove('js')
       }, true)
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=blade" />
@@ -178,6 +191,8 @@
       })()
     </script>
     <!-- /intro -->
+    <!-- The build puts the page's text in here (scripts/text.ts) for search engines, AI tools and browsers without
+         JavaScript. React replaces it. -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

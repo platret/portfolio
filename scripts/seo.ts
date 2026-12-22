@@ -6,6 +6,8 @@
 //   page's title, description, canonical and share card. LinkedIn, Slack and iMessage read these
 //   tags from the HTML and never run the app, so setting them in the browser alone is not enough.
 //   Cloudflare serves /apps/sponsuno from apps/sponsuno.html (no redirect), GitHub Pages too.
+//   Each file also carries the text of its page (scripts/text.ts).
+// - 404.html, which both hosts send with status 404 for an address that is no page.
 // - JSON-LD for the home page: who Alex is and where else to find him (GitHub, LinkedIn).
 //
 // Both hosts get the same files. URLs always point at the canonical domain, the one in index.html.
@@ -17,8 +19,7 @@ import { apps } from '../src/content/apps.ts'
 import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
 import { OG_SIZE, ogAppPath, ogSitePath, ogUrl } from '../src/content/og.ts'
 import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
-
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+import { escape, pageText } from './text.ts'
 
 export function sitemapPaths(): string[] {
   const paths = ['/', ...nav.map((item) => item.to), ...apps.map((app) => `/apps/${app.slug}`)]
@@ -83,6 +84,11 @@ function withHead(html: string, head: PageHead) {
 /** The intro in index.html. It only plays on the home page, so the other files go without it. */
 const INTRO = /\s*<!-- intro -->[\s\S]*?<!-- \/intro -->/
 
+const ROOT = '<div id="root"></div>'
+
+/** The text goes in with a function: a '$' in the content must not be read as a pattern. */
+const withText = (html: string, path: string | null, base: string) => html.replace(ROOT, () => `<div id="root">${pageText(path, base)}</div>`)
+
 /** schema.org Person and WebSite for the home page. */
 function jsonLd() {
   const person = {
@@ -106,11 +112,13 @@ function jsonLd() {
 
 export function seo(): Plugin {
   let outDir = 'dist'
+  let base = ''
   return {
     name: 'portfolio-seo',
     apply: 'build',
     configResolved(config) {
       outDir = join(config.root, config.build.outDir)
+      base = config.base.replace(/\/$/, '')
     },
     generateBundle() {
       const urls = sitemapPaths()
@@ -133,8 +141,13 @@ export function seo(): Plugin {
     writeBundle() {
       const indexFile = join(outDir, 'index.html')
       const shell = readFileSync(indexFile, 'utf8')
+      if (!shell.includes(ROOT)) throw new Error(`seo: index.html has no ${ROOT} to put the text in.`)
+      const missing = withHead(shell, { path: '/', title: pageTitle('Page not found'), description: home.description, image: ogSitePath, imageAlt: site.name })
+        .replace(/\s*<link rel="canonical"[^>]*>/, '')
+        .replace(INTRO, '')
+      writeFileSync(join(outDir, '404.html'), withText(setMeta(missing, 'name', 'robots', 'noindex'), null, base))
       for (const head of pageHeads()) {
-        let html = withHead(shell, head)
+        let html = withText(withHead(shell, head), head.path, base)
         if (head.path === '/') {
           html = html.replace('</head>', `    ${jsonLd()}\n  </head>`)
           writeFileSync(indexFile, html)
