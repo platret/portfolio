@@ -80,6 +80,8 @@ export type App = {
   film?: AppFilm
   /** Other places the app is listed, such as app directories. Shown as rows under the links. */
   listings?: { label: string; url: string }[]
+  /** The project this one started from as a fork. Shown as its own row, so the credit is never missed. */
+  basedOn?: { label: string; url: string }
 }
 
 export type AppCardLook = {
@@ -130,7 +132,7 @@ export const SPOTLIGHT: string = 'tabbit'
 
 /** Order of the dock and the cards on the Apps page, best first. Cards alternate wide, narrow, narrow, wide:
  *  apps with a wide screenshot look best in places 1, 4 and 5. An app left out goes to the end. */
-export const SHOWCASE: readonly string[] = ['tabbit', 'lernspur', 'switchboard', 'sponsuno', 'rochade', 'smartii']
+export const SHOWCASE: readonly string[] = ['backstage', 'tabbit', 'lernspur', 'switchboard', 'sponsuno', 'rochade', 'smartii']
 
 /** Pixel size a screenshot is assumed to have when it declares none. */
 export const SHOT_DEFAULT_SIZE: Record<ShotFrame, { width: number; height: number } | null> = {
@@ -166,7 +168,7 @@ export const apps: App[] = [
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
     card: { tint: '#2f5743', light: true },
-    featured: 1,
+    featured: 2,
     story: {
       built: 'A native SwiftUI app for capturing notes, revisiting learning and writing structured reports, with PDF export.',
       choice: 'Save first, organise later. The journal lives locally in SQLite, so capturing a thought does not depend on a server.',
@@ -221,7 +223,7 @@ export const apps: App[] = [
     isPrivateRepo: false,
     icon: 'images/apps/sponsuno/icon.png',
     card: { tint: '#0d1b2a', light: true },
-    featured: 3,
+    featured: 4,
     story: {
       built: 'The whole public side: sponsuno.ch with its design system, logo and drawings, the waitlist backend and the deploy pipeline on Cloudflare.',
       choice: 'Calm over clever. After several louder rounds the site kept one ambient motion, the dot field. Everything else only moves when it explains something.',
@@ -288,7 +290,7 @@ export const apps: App[] = [
     isPrivateRepo: false,
     icon: 'images/apps/rochade/icon.png',
     card: { tint: '#a9d3cb' },
-    featured: 5,
+    featured: 6,
     competition: 'zentralhack',
     screenshots: [
       { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses', frame: 'browser' },
@@ -300,6 +302,74 @@ export const apps: App[] = [
 
   // Desktop
 
+  {
+    slug: 'backstage',
+    name: 'Backstage',
+    tagline: 'A hidden second user on your Mac, so your AI agent stops using yours.',
+    description:
+      'An AI agent that tests an app has to open it, click and type, and normally it does that on the screen I am working on. Backstage gives it a second macOS account that stays signed in behind mine, with its own desktop, pointer and keyboard. I ask, the agent works back there, and I get the answer with screenshots while I keep typing.\n\nBackstage is my fork of Atlas, an open-source project by InsaneArts, who had the idea and built the original. I kept the idea and worked on what happens when things go wrong: crashes, stopped agents, leftover files and secrets. It also got a new setup, a menu bar panel with a live picture, and its own look.\n\nIt works with Claude Code, Codex, Grok Build, opencode and Pi, or any agent that can run a command. It prevents accidents, but it is not a sandbox against an agent that breaks the rules on purpose.',
+    year: '2026',
+    kind: 'mac',
+    platforms: ['macOS 14+'],
+    stack: ['Rust', 'Swift', 'SwiftUI', 'JavaScript', 'MCP', 'Homebrew'],
+    status: 'Out now, v0.3.1, free and open source',
+    highlights: [
+      'The agent opens apps, clicks and types on its own desktop, never on mine',
+      'Watch it live from the menu bar, stop every agent with one click, or take control',
+      'The second account starts empty: no files, no sign-ins, and known secrets are never copied in',
+      'After a crash or a killed agent it cleans up and the next one can go on',
+      'MIT licensed, notarized, and it tells you when there is an update',
+    ],
+    repoUrl: 'https://github.com/platret/backstage',
+    liveUrl: 'https://backstage.alexplatret.com',
+    installUrl: 'https://github.com/platret/backstage/releases/latest',
+    installLabel: 'Download DMG from GitHub Releases (macOS 14+)',
+    isPrivateRepo: false,
+    icon: 'images/apps/backstage/icon.png',
+    card: { tint: '#3b0b16', light: true, cover: 'images/apps/backstage/02-stage.jpg' },
+    film: {
+      file: 'images/apps/backstage/launch.mp4',
+      poster: 'images/apps/backstage/launch-poster.jpg',
+      alt: 'The Backstage launch film: an agent and a writer fight over one Mac, then the desktop opens like a curtain and the agent gets its own. It tests a cinema booking app there and fixes a planted bug while the writer keeps typing.',
+      width: 1280,
+      height: 720,
+      length: '0:29',
+    },
+    basedOn: { label: 'Atlas by InsaneArts', url: 'https://github.com/InsaneArts/atlas' },
+    featured: 1,
+    screenshots: [
+      {
+        file: 'images/apps/backstage/01-hero.jpg',
+        alt: 'Backstage website hero between two red velvet curtains: “A hidden second user on your Mac, for AI.” with a Download for Mac button',
+        frame: 'browser',
+        caption: 'The whole idea in one line, on a stage.',
+      },
+      {
+        file: 'images/apps/backstage/02-stage.jpg',
+        alt: 'A MacBook whose desktop is drawn aside like a curtain. Behind it a pointer labelled “Your agent” picks a time in a sauna booking app',
+        frame: 'browser',
+        caption: 'Behind my desktop, the agent clicks through the app it just built.',
+      },
+      {
+        file: 'images/apps/backstage/03-setup.jpg',
+        alt: '“Set it up once. Then just ask.” with three steps beside the setup window that creates the helper account',
+        frame: 'browser',
+        caption: 'Setup creates the second account and checks each step.',
+      },
+      {
+        file: 'images/apps/backstage/04-control.jpg',
+        alt: '“Hidden, never out of your hands.” beside the menu bar panel: a live picture of the hidden desktop, the agents in line, and a Stop button',
+        frame: 'browser',
+        caption: 'The menu bar panel: a live picture, who is working, and Stop.',
+      },
+      {
+        file: 'images/apps/backstage/05-private.jpg',
+        alt: '“The second user starts empty.” and a list of what Backstage refuses to copy in: keychains, browser profiles, SSH keys and .env files',
+        frame: 'browser',
+        caption: 'What never goes backstage.',
+      },
+    ],
+  },
   {
     slug: 'tabbit',
     name: 'Tabbit',
@@ -338,7 +408,7 @@ export const apps: App[] = [
       { label: 'Product Hunt', url: 'https://www.producthunt.com/products/tabbit-3' },
       { label: 'MacBase', url: 'https://macbase.app/apps/tabbit' },
     ],
-    featured: 2,
+    featured: 3,
     story: {
       built: 'The whole app: the event tap and Accessibility layer that find the cursor in any app, the overlay that draws the ghost text, the local inference engine, onboarding and settings in SwiftUI, and the website.',
       choice: 'Local or nothing. Autocomplete reads every word you type, so the model runs on the Mac and the app only goes online to download it. That is also what lets it be free.',
@@ -403,7 +473,7 @@ export const apps: App[] = [
     isPrivateRepo: false,
     icon: 'images/apps/switchboard/icon.png',
     card: { tint: '#98a6ff' },
-    featured: 4,
+    featured: 5,
     screenshots: [
       {
         file: 'images/apps/switchboard/01-web-approval.jpg',

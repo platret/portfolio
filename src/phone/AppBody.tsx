@@ -111,6 +111,16 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
               </dd>
             </div>
           ))}
+          {app.basedOn && (
+            <div className={FACT}>
+              <dt className={QUIET}>Based on</dt>
+              <dd>
+                <a href={app.basedOn.url} target="_blank" rel="noreferrer" className="hit phone-link">
+                  {app.basedOn.label}
+                </a>
+              </dd>
+            </div>
+          )}
           {competition && (
             <div className={FACT}>
               <dt className={QUIET}>Built for</dt>
