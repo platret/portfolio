@@ -9,5 +9,5 @@ export const ogAppPath = (slug: string) => `og/apps/${slug}.jpg`
 
 /** LinkedIn, Slack and others keep a picture by its address, for days. Change this whenever the cards
  *  are redrawn with a new look, so they fetch the new ones. */
-const OG_VERSION = 'chrome'
+const OG_VERSION = 'kohle'
 export const ogUrl = (origin: string, path: string) => `${origin}/${path}?v=${OG_VERSION}`
