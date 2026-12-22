@@ -31,9 +31,9 @@
  * Reduced motion: no turns and no sliding; a click still opens a card.
  */
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 
-type Role = { years: string; role: string; where: string; tags: string[] };
+type Role = { years: string; role: string; where: ReactNode; tags: ReactNode[] };
 type Props = {
   roles?: Role[];
   accent?: string;
@@ -172,7 +172,7 @@ export default function RoleCards({
           <span className="rcd-years">{r.years}</span>
           <span className="rcd-name">{r.role}</span>
           <span className="rcd-where">{r.where}</span>
-          <span className="rcd-tags">{r.tags.map((t) => <i key={t}>{t}</i>)}</span>
+          <span className="rcd-tags">{r.tags.map((t, k) => <i key={k}>{t}</i>)}</span>
           <svg className="rcd-burst" viewBox="0 0 40 40" aria-hidden="true">
             {RAYS.map((a) => <path key={a} d="M20 3.2 21.7 12.4h-3.4Z" transform={`rotate(${a} 20 20)`} />)}
           </svg>

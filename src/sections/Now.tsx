@@ -1,4 +1,5 @@
 import { m } from 'framer-motion'
+import { RichText } from '../components/RichText'
 import { site, type NowItem } from '../content/site'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useClock } from '../hooks/useClock'
@@ -12,8 +13,8 @@ export function Clock({ zone, className = '' }: { zone: string; className?: stri
 
 function NowRow({ item, index }: { item: NowItem; index: number }) {
   const value = (
-    <span className="font-display text-[clamp(1.5rem,3.2vw,3.2rem)] leading-[1] tracking-[-0.04em]">
-      {item.value}
+    <span className="block text-balance font-display text-[clamp(1.5rem,3.2vw,3.2rem)] leading-[1] tracking-[-0.04em]">
+      <RichText text={item.value} links={!item.to} />
       {item.clock && (
         <>
           {' '}

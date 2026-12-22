@@ -1,7 +1,9 @@
 import { m } from 'framer-motion'
+import { SignName } from '../components/Bubble'
 import Juno from '../components/design/Juno'
 import RoleCards from '../components/design/RoleCards'
 import { Sheet } from '../components/PageHead'
+import { RichText } from '../components/RichText'
 import { apps } from '../content/apps'
 import { roles, site } from '../content/site'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -14,6 +16,13 @@ const H2 = 'font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracki
 
 /** The about text in two voices: the first sentence in full, the rest quieter. */
 const [LEAD, ...REST] = site.about.text.split(/(?<=\.)\s+/)
+
+/** The jobs, with the logos of what they name. */
+const jobs = roles.map((job) => ({
+  ...job,
+  where: <RichText text={job.where.replace(' · ', ', ')} links={false} />,
+  tags: job.tags.map((tag) => <SignName key={tag} name={tag} />),
+}))
 
 export default function About() {
   const row = useMediaQuery('(min-width: 768px)')
@@ -68,7 +77,10 @@ export default function About() {
             transition={{ duration: DUR.slow, ease: EASE_OUT }}
           >
             <p className="text-pretty font-sans text-[clamp(1.3rem,1.9vw,1.9rem)] font-medium leading-[1.2] tracking-[-0.02em]">
-              {LEAD} <span className="text-paper/55">{REST.join(' ')}</span>
+              {LEAD}{' '}
+              <span className="text-paper/55">
+                <RichText text={REST.join(' ')} />
+              </span>
             </p>
             <dl className="mt-12 grid grid-cols-1 gap-6 border-t border-paper/15 pt-6 sm:grid-cols-2">
               {site.facts.map((fact) => (
@@ -76,8 +88,8 @@ export default function About() {
                   <dt className="label text-paper/60">{fact.label}</dt>
                   <dd className="mt-3 flex flex-wrap gap-2">
                     {fact.list.map((item) => (
-                      <span key={item} className="rounded-full border border-paper/20 px-3.5 py-1.5 text-[0.8rem] text-paper/85">
-                        {item}
+                      <span key={item} className="flex min-h-9 items-center rounded-full border border-paper/20 px-3.5 py-1 text-[0.8rem] text-paper/85">
+                        <SignName name={item} />
                       </span>
                     ))}
                   </dd>
@@ -100,7 +112,7 @@ export default function About() {
           </div>
           {/* Construct Design's Role cards: one open at a time, they take turns while nobody points. */}
           <div className="mt-10 font-sans md:mt-16">
-            <RoleCards roles={roles} accent="#ff4a17" direction={row ? 'row' : 'column'} interval={3.2} sound={false} />
+            <RoleCards roles={jobs} accent="#ff4a17" direction={row ? 'row' : 'column'} interval={3.2} sound={false} />
           </div>
         </div>
 
