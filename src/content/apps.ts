@@ -128,7 +128,7 @@ export const SHELVES = [
 export type ShelfId = (typeof SHELVES)[number]['id']
 
 /** The app whose film opens the apps part of the home page. It needs a film. */
-export const SPOTLIGHT: string = 'tabbit'
+export const SPOTLIGHT: string = 'backstage'
 
 /** Order of the dock and the cards on the Apps page, best first. Cards alternate wide, narrow, narrow, wide:
  *  apps with a wide screenshot look best in places 1, 4 and 5. An app left out goes to the end. */

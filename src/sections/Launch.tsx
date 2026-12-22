@@ -19,7 +19,11 @@ export function Launch() {
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
             New, out now
           </p>
-          <h2 id="launch-title" className="mt-5 font-display text-[clamp(3.2rem,6.6vw,7.5rem)] leading-[0.86] tracking-[-0.05em]">
+          {/* A long name gets a smaller size, so it stays inside its column beside the film. */}
+          <h2
+            id="launch-title"
+            className={`mt-5 font-display leading-[0.86] tracking-[-0.05em] ${app.name.length > 7 ? 'text-[clamp(2.6rem,5.8vw,6.6rem)]' : 'text-[clamp(3.2rem,6.6vw,7.5rem)]'}`}
+          >
             {app.name}.
             <br />
             <span className="text-paper/45">Free.</span>
