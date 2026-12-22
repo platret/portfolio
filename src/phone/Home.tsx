@@ -57,7 +57,7 @@ function PhoneHero() {
       </div>
 
       <nav aria-label="Apps" className="px-5">
-        <ul className="grid grid-cols-6 gap-2.5">
+        <ul className="grid gap-2" style={{ gridTemplateColumns: `repeat(${showcaseApps.length}, minmax(0, 1fr))` }}>
           {showcaseApps.map((app) => (
             <li key={app.slug}>
               <Link to={`/apps/${app.slug}`} className="press press--icon block">
