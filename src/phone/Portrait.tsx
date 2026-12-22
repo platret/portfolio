@@ -5,6 +5,7 @@ import { asset } from '../lib/paths'
 const PICTURES = [
   { file: 'alex', alt: site.portrait.alt, width: 830, height: 1296 },
   { file: 'alex-flowers', alt: 'Alex pulling a face, with a bunch of flowers', width: 842, height: 886 },
+  { file: 'alex-zentralhack', alt: 'Alex at ZentralHack 2026, with a name badge', width: 700, height: 1169 },
 ]
 
 /** Alex cut out and standing in front of an orange card, head above its edge.
