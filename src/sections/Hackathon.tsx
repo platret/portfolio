@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { hackathon as hack } from '../content/competitions'
 import { AppStage } from '../components/apps/AppStage'
 import { Arrow } from '../components/Arrow'
+import { RichText } from '../components/RichText'
 import { ScrollTrigger, requestRefresh } from '../lib/gsap'
 import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
@@ -85,7 +86,9 @@ export function Hackathon() {
                   <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none rounded-full transition-colors duration-500 md:hidden ${i < lit ? 'bg-accent' : 'bg-paper/30'}`} />
                   {beat.label}
                 </p>
-                <p className="mt-1.5 max-w-[34ch] text-pretty pl-5 text-[0.95rem] leading-[1.5] text-paper/75 md:pl-0">{beat.detail}</p>
+                <p className="mt-1.5 max-w-[34ch] text-pretty pl-5 text-[0.95rem] leading-[1.5] text-paper/75 md:pl-0">
+                  <RichText text={beat.detail} />
+                </p>
               </li>
             ))}
           </ol>
@@ -100,7 +103,9 @@ export function Hackathon() {
           <h2 id="zentralhack-title" className="mt-3 text-balance font-display text-[clamp(2.4rem,4.4vw,4.5rem)] leading-[0.92] tracking-[-0.05em]">
             {hack.title.join(' ')}
           </h2>
-          <p className="mt-5 max-w-[46ch] text-pretty text-[1.1rem] leading-[1.5] text-paper/80">{hack.text}</p>
+          <p className="mt-5 max-w-[46ch] text-pretty text-[1.1rem] leading-[1.5] text-paper/80">
+            <RichText text={hack.text} />
+          </p>
           <p className="mt-4 text-[0.95rem] text-paper/70">{hack.track}</p>
           <div className="mt-8 flex flex-wrap gap-2">
             <Link to={`/apps/${hack.app}`} className={`${BUTTON} bg-[#ff4a17] text-ink hover:bg-[#ff6a3f]`}>

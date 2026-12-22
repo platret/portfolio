@@ -1,3 +1,4 @@
+import { RichText } from '../components/RichText'
 import { competitions, ranks } from '../content/competitions'
 
 const regional = competitions[1]
@@ -19,7 +20,7 @@ export function Ranks() {
         {ranks.map((rank) => (
           <li key={rank.where} className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-center lg:gap-x-8">
             <p className="mb-3 text-[1.25rem] font-bold tracking-[-0.03em] lg:mb-0 lg:text-[1.5rem]">
-              {ordinal(rank.place)} in {rank.where}
+              <RichText text={`${ordinal(rank.place)} in ${rank.where}`} />
             </p>
             <div aria-hidden="true" className="grid gap-1 md:gap-2" style={{ gridTemplateColumns: `repeat(${LAST}, minmax(0, 1fr))` }}>
               {Array.from({ length: rank.place }, (_, i) => {

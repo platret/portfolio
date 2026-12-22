@@ -1,6 +1,7 @@
 import { AppStage } from '../components/apps/AppStage'
 import { Arrow } from '../components/Arrow'
 import { PageHead, Sheet } from '../components/PageHead'
+import { RichText } from '../components/RichText'
 import { SectionDock } from '../components/SectionDock'
 import { competitions, programme } from '../content/competitions'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -105,7 +106,9 @@ export default function Competitions() {
             <h2 id={`${programme.id}-title`} className={`mt-3 ${H2}`}>
               {programme.title.join(' ')}
             </h2>
-            <p className="mt-5 max-w-[48ch] text-pretty text-[1.05rem] leading-[1.5] opacity-80">{programme.text}</p>
+            <p className="mt-5 max-w-[48ch] text-pretty text-[1.05rem] leading-[1.5] text-current/80">
+              <RichText text={programme.text} />
+            </p>
             <div className="mt-8 flex flex-wrap gap-2">
               {programme.link && (
                 <a href={programme.link.href} target="_blank" rel="noreferrer" className={`${BUTTON} bg-white text-ink hover:bg-white/85`}>

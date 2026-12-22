@@ -1,4 +1,5 @@
 import AwardSeal from '../components/design/AwardSeal'
+import { RichText } from '../components/RichText'
 import { competitions } from '../content/competitions'
 
 const win = competitions[0]
@@ -26,7 +27,9 @@ export function Win() {
         <h2 id={`${win.id}-title`} className="mt-3 text-balance font-display text-[clamp(2.4rem,4.4vw,4.5rem)] leading-[0.92] tracking-[-0.05em]">
           {block.title.join(' ')}
         </h2>
-        <p className="mt-5 max-w-[40ch] text-pretty text-[1.1rem] leading-[1.5] text-ink/80">{block.text}</p>
+        <p className="mt-5 max-w-[40ch] text-pretty text-[1.1rem] leading-[1.5] text-ink/80">
+          <RichText text={block.text} />
+        </p>
         {block.kicker && <p className="mt-5 text-[1rem] font-semibold">{block.kicker}</p>}
       </div>
     </article>
