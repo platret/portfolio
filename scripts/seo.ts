@@ -71,7 +71,7 @@ function withHead(html: string, head: PageHead) {
     ['property', 'og:image:height', String(OG_SIZE.height)],
     ['property', 'og:image:alt', head.imageAlt],
     ['name', 'twitter:card', 'summary_large_image'],
-    ['name', 'twitter:creator', '@jacknos_'],
+    ['name', 'twitter:creator', '@alexplatret'],
     ['name', 'twitter:title', head.title],
     ['name', 'twitter:description', head.description],
     ['name', 'twitter:image', image],
