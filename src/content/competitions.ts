@@ -90,6 +90,8 @@ export type Hackathon = {
   links: { label: string; href: string }[]
   /** Slug of the app page that tells the rest. */
   app: string
+  /** Me at the event. Square; `small` is the same picture 900 px wide. */
+  photo: { file: string; small: string; size: number; alt: string }
   /** Paths under public/. */
   shots: { web: { file: string; alt: string }; phones: { file: string; alt: string }[] }
 }
@@ -115,6 +117,12 @@ export const hackathon: Hackathon = {
     { label: 'Code', href: 'https://github.com/platret/ROCHADE' },
   ],
   app: 'rochade',
+  photo: {
+    file: 'images/rochade/zentralhack.webp',
+    small: 'images/rochade/zentralhack-900.webp',
+    size: 1600,
+    alt: 'Alex with a name badge, next to the lit ZentralHack 26 sign',
+  },
   shots: {
     web: { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses' },
     phones: [

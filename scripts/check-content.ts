@@ -173,6 +173,8 @@ for (const competition of competitions) {
 
 // Other images named in the content files
 
+checkFile('competitions.ts, hackathon', 'photo.file', hackathon.photo.file)
+checkFile('competitions.ts, hackathon', 'photo.small', hackathon.photo.small)
 checkFile('competitions.ts, hackathon', 'shots.web.file', hackathon.shots.web.file)
 hackathon.shots.phones.forEach((phone, i) => checkFile('competitions.ts, hackathon', `shots.phones[${i}].file`, phone.file))
 checkFile('site.ts', 'portrait.src', site.portrait.src)

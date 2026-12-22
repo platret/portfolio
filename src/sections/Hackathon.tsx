@@ -4,6 +4,7 @@ import { AppStage } from '../components/apps/AppStage'
 import { Arrow } from '../components/Arrow'
 import { ScrollTrigger, requestRefresh } from '../lib/gsap'
 import { appBySlug } from '../lib/apps'
+import { asset } from '../lib/paths'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { Link } from '../router/router'
 
@@ -23,7 +24,7 @@ const beatAt = (i: number) => i / hack.beats.length
 const BUTTON = 'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium transition-colors duration-300'
 
 /** ZentralHack: the clock runs through its 24 hours as the section scrolls by, the five things that
- *  happened light up under it, and below stands what came out. */
+ *  happened light up under it, and below stand the event and what came out. */
 export function Hackathon() {
   const runRef = useRef<HTMLDivElement>(null)
   const clockRef = useRef<HTMLSpanElement>(null)
@@ -112,8 +113,20 @@ export function Hackathon() {
             ))}
           </div>
         </div>
+        {/* The sign and I fill the upper two thirds of the picture; the floor below is cut off. */}
+        <img
+          src={asset(hack.photo.file)}
+          srcSet={`${asset(hack.photo.small)} 900w, ${asset(hack.photo.file)} ${hack.photo.size}w`}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          alt={hack.photo.alt}
+          width={hack.photo.size}
+          height={hack.photo.size}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[3/2] w-full rounded-[1.75rem] object-cover object-[50%_8%] lg:col-span-7"
+        />
         {app && (
-          <div className="overflow-hidden rounded-[1.75rem] lg:col-span-7" style={{ backgroundColor: app.card.tint }}>
+          <div className="overflow-hidden rounded-[1.75rem] lg:col-span-12" style={{ backgroundColor: app.card.tint }}>
             <AppStage app={app} described className="h-[16rem] pt-4 md:h-[clamp(20rem,34vw,34rem)]" />
           </div>
         )}

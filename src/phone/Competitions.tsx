@@ -3,6 +3,7 @@ import { AppStage } from '../components/apps/AppStage'
 import { RichParagraphs, RichText } from '../components/RichText'
 import { competitions, hackathon as hack, programme, ranks } from '../content/competitions'
 import { appBySlug } from '../lib/apps'
+import { asset } from '../lib/paths'
 import { Link } from '../router/router'
 import { Results } from './Results'
 import { HEADING, OutButton, PageButton, PhoneHead, QUIET, TEXT } from './ui'
@@ -84,6 +85,15 @@ export default function Competitions() {
           <p aria-hidden="true" className={`${BIG} -ml-[0.03em] text-[clamp(8.5rem,46vw,13rem)]`}>
             24<span className="text-[#e03c0c]">h</span>
           </p>
+          <img
+            src={asset(hack.photo.small)}
+            alt={hack.photo.alt}
+            width={900}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            className="mt-8 aspect-square w-full rounded-[1.375rem] object-cover"
+          />
           <h2 id="zentralhack-title" className={`mt-8 ${HEADING}`}>
             {hack.title.join(' ')}
           </h2>
