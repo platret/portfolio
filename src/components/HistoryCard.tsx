@@ -5,6 +5,7 @@ import { DUR, EASE_OUT } from '../lib/motion'
 import { Link } from '../router/router'
 import { AppStage } from './apps/AppStage'
 import { Arrow } from './Arrow'
+import { RichText } from './RichText'
 
 const KIND: Record<HistoryItem['kind'], string> = { competition: 'Competition', built: 'Built', milestone: 'Milestone' }
 
@@ -53,7 +54,9 @@ export function HistoryCard({ item, wide }: { item: HistoryItem; wide: boolean }
             item.title
           )}
         </h3>
-        <p className="mt-3 max-w-[46ch] text-pretty text-[1rem] leading-[1.5] opacity-80">{item.detail}</p>
+        <p className="mt-3 max-w-[46ch] text-pretty text-[1rem] leading-[1.5] text-current/80">
+          <RichText text={item.detail} skip={item.app} links={!item.to} />
+        </p>
 
         {item.words && (
           <ul className="mt-auto flex flex-wrap gap-x-[0.35em] pt-10 font-display text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[0.98] tracking-[-0.055em]">
