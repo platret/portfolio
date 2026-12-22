@@ -3,6 +3,7 @@ import { marks, photos, type Mark, type MarkId, type PhotoId, type Sign } from '
 import { useClock } from '../hooks/useClock'
 import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
+import { signOf } from '../lib/signs'
 
 // The small pictures that stand in a line of text, sized in em so they fit any type size.
 // They are decoration: the word beside them says the same, so screen readers skip them.
@@ -41,6 +42,21 @@ export function Bubble({ sign }: { sign: Sign }) {
   return (
     <span className={`bubble bubble--bare bubble--${sign.photo}`}>
       <Photo id={sign.photo} className="size-full object-contain" />
+    </span>
+  )
+}
+
+/** The name of a tool for a small pill, with its logo in front if it has one. */
+export function SignName({ name }: { name: string }) {
+  const sign = signOf(name)
+  return (
+    <span className="sign-name">
+      {sign && (
+        <span aria-hidden="true" className="sign-name__logo">
+          <Bubble sign={sign} />
+        </span>
+      )}
+      {name}
     </span>
   )
 }
