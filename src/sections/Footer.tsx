@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { m } from 'framer-motion'
 import BitDunes from '../components/design/BitDunes'
 import CopyField from '../components/design/CopyField'
+import { LatestCommit } from '../components/LatestCommit'
 import { site } from '../content/site'
 import { EASE_OUT, DUR } from '../lib/motion'
 import { useFitText } from '../hooks/useFitText'
@@ -54,7 +55,9 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         </m.div>
       </div>
 
-      <div className="mt-10 flex flex-col items-start gap-4 border-t border-ink/20 pt-5 text-[0.7rem] sm:flex-row sm:items-baseline sm:justify-between md:mt-14 md:text-xs">
+      <LatestCommit look="wide" />
+
+      <div className="flex flex-col items-start gap-4 border-t border-ink/20 pt-5 text-[0.7rem] sm:flex-row sm:items-baseline sm:justify-between md:text-xs">
         <ul className="flex flex-wrap gap-x-6">
           {site.links.map((link) => (
             <li key={link.label}>

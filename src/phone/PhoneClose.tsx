@@ -1,4 +1,5 @@
 import { Blade } from '../components/Blade'
+import { LatestCommit } from '../components/LatestCommit'
 import { site } from '../content/site'
 import { copyText, openPalette } from '../lib/ui'
 
@@ -40,6 +41,7 @@ export function PhoneClose() {
             </button>
           </li>
         </ul>
+        <LatestCommit look="phone" />
       </div>
     </footer>
   )
