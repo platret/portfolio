@@ -43,7 +43,7 @@ export const site = {
     { label: 'Location', value: 'Zurich, CH', clock: 'Europe/Zurich' },
     { label: 'Currently', value: 'Building Sponsuno at Youngpreneurs', to: '/apps/sponsuno' },
     { label: 'Day job', value: 'Apprentice at UBS' },
-    { label: 'Latest', value: 'Tabbit, free AI autocomplete for Mac', to: '/apps/tabbit' },
+    { label: 'Latest', value: 'Backstage, a second Mac desktop for AI agents', to: '/apps/backstage' },
     { label: 'Building', value: 'iOS apps & AI workflows' },
     { label: 'Next', value: 'ICT Skills national final, 2027', to: '/competitions#national-final' },
   ] as NowItem[],

@@ -98,6 +98,14 @@ export const history: HistoryItem[] = [
     to: '/apps/tabbit',
   },
   {
+    year: '2026',
+    title: 'Backstage',
+    kind: 'built',
+    app: 'backstage',
+    detail: 'Gave AI agents their own hidden desktop on the Mac. An open-source fork of Atlas, reworked so it recovers when something goes wrong. Rust and Swift.',
+    to: '/apps/backstage',
+  },
+  {
     year: '2027',
     title: 'National final',
     kind: 'competition',
