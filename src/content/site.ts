@@ -13,7 +13,7 @@ export type Fact = {
 
 export const GITHUB_URL = 'https://github.com/platret'
 export const LINKEDIN_URL = 'https://ch.linkedin.com/in/alex-platret-087b2b351'
-export const X_URL = 'https://x.com/jacknos_'
+export const X_URL = 'https://x.com/alexplatret'
 
 /** Where the week goes. Written as it is: no titles the work does not carry. */
 export const roles = [
