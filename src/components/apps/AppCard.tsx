@@ -1,6 +1,7 @@
 import { KIND_LABEL, type App } from '../../content/apps'
 import { Link } from '../../router/router'
 import { Arrow } from '../Arrow'
+import { RichText } from '../RichText'
 import { AppIcon } from './AppIcon'
 import { AppStage } from './AppStage'
 
@@ -35,7 +36,9 @@ export function AppCard({ app, wide, eager }: { app: App; wide: boolean; eager: 
           </span>
         </div>
 
-        <p className="mt-5 max-w-[34ch] text-pretty text-[1.1rem] leading-[1.35] tracking-[-0.01em] md:mt-6 md:text-[1.3rem]">{app.tagline}</p>
+        <p className="mt-5 max-w-[34ch] text-pretty text-[1.1rem] leading-[1.35] tracking-[-0.01em] md:mt-6 md:text-[1.3rem]">
+          <RichText text={app.tagline} skip={app.slug} links={false} />
+        </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {app.installUrl && (

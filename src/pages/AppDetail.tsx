@@ -5,8 +5,10 @@ import { Film } from '../components/apps/Film'
 import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
 import { Breadcrumb } from '../components/Breadcrumb'
+import { SignName } from '../components/Bubble'
 import { MaskedLines } from '../components/MaskedLines'
 import { HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
+import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { appBySlug, shelfOf } from '../lib/apps'
@@ -39,7 +41,6 @@ export default function AppDetail({ params }: { params: Params }) {
 
   const shelf = shelfOf(app)
   const gallery = strips(app.screenshots)
-  const paragraphs = app.description.split('\n\n')
   const competition = competitions.find((item) => item.id === app.competition)
 
   return (
@@ -94,19 +95,21 @@ export default function AppDetail({ params }: { params: Params }) {
               About {app.name}
             </h2>
             <div className="mt-6 max-w-[58ch] space-y-5 text-[0.95rem] leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
-              {paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+              <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
             </div>
             {app.story && (
               <dl className="mt-12 grid max-w-[62ch] gap-8 sm:grid-cols-2">
                 <div>
                   <dt className="label text-ink">What I built</dt>
-                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">{app.story.built}</dd>
+                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
+                    <RichText text={app.story.built} skip={app.slug} />
+                  </dd>
                 </div>
                 <div>
                   <dt className="label text-ink">One deliberate choice</dt>
-                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">{app.story.choice}</dd>
+                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
+                    <RichText text={app.story.choice} skip={app.slug} />
+                  </dd>
                 </div>
               </dl>
             )}
@@ -126,8 +129,8 @@ export default function AppDetail({ params }: { params: Params }) {
             <div className="hairline border-t pb-10 pt-6">
               <ul aria-label="Stack" className="flex flex-wrap gap-2">
                 {app.stack.map((item) => (
-                  <li key={item} className="rounded-full bg-ink px-3 py-1.5 text-[0.75rem] text-[#f2f0eb]">
-                    {item}
+                  <li key={item} className="flex min-h-8 items-center rounded-full bg-ink px-3 py-1 text-[0.75rem] text-[#f2f0eb]">
+                    <SignName name={item} />
                   </li>
                 ))}
               </ul>
