@@ -391,6 +391,13 @@ html.lenis, html.lenis body {
 .sheet { border-radius: 1.75rem 1.75rem 0 0; }
 @media (min-width: 48rem) { .sheet { border-radius: 3rem 3rem 0 0; } }
 
+/* The footer's sun: its light fades in from the top of its band, so it is never cut off by a straight
+   edge when the pointer carries it up to the last lines. */
+.site-footer .pl-canvas {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
 /* Over the orange hero the header is ink: the paper and the accent it is written in turn ink. */
 .site-header[data-tone="ink"] {
   --color-paper: #0b0b0b;
