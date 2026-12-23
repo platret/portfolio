@@ -45,8 +45,9 @@ import {
 } from 'three'
 import { LINE_STRIDE } from './data.ts'
 import type { Atlas } from './data.ts'
-import { HORIZON, LIMB_FADE, pxPerRad, SYMBOL, symbolSize } from './format.ts'
 import type { AtlasPlace } from './format.ts'
+import { insidePlace } from './data.ts'
+import { CAMERA, HORIZON, LIMB_FADE, pxPerRad, SYMBOL, symbolSize, TAG_ROOM } from './format.ts'
 import { COVER_FRAGMENT, COVER_VERTEX, FILL_FRAGMENT, FILL_VERTEX, LAND_FRAGMENT, LAND_VERTEX, LINE_FRAGMENT, LINE_VERTEX } from './shaders.ts'
 import { fromScreen, nearLimb, nudge, project, RAD } from './view.ts'
 
@@ -111,7 +112,9 @@ const FADE = 0.09 // seconds: a place going from ink to tint or back
 const TAP = 5 // px: a press that moved less is a tap
 const ARM = 6 // px sideways before a finger takes the globe
 const THROW_MAX = 4 // rad/s
-const REACH = { mouse: 9, touch: 16 } // px around a town symbol that still count as it
+const REACH = { mouse: 9, touch: 16 } // px around a town symbol that still count as it, over the sea and over land I have not been to
+const DIRECT = 3.5 // px around the drawn symbol that count as it over a visited country: the country keeps the rest
+const SHORE = 4 // px: a finger this close to the coast of a visited country has pressed the country
 const TINT = 0.3 // the other visited places while one is marked: ink at 30% on paper
 const PALE = 0.4 // home while another place is marked
 const LAND = 0.06
@@ -153,12 +156,11 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   // ---- elements --------------------------------------------------------------------------------
   // The custom cursor (Cursor.tsx) picks ink or paper for its dot from the CSS backgrounds under
   // the pointer, and a canvas has none. `tone` is an unseen layer whose background says what the
-  // canvas shows there: ink over an ink country, nothing elsewhere. `hit` is there only while the
-  // pointer is on a place, so the cursor grows as it does over a link.
+  // canvas shows there: ink over an ink country, nothing elsewhere. The cursor stays its small dot
+  // on the map: grown into its link ring it would veil Luxembourg, the very shape pointed at. The
+  // tag and the row say what is under it.
   const tone = el('div', 'globe-tone', root)
   const canvas = el('canvas', 'globe-canvas', root)
-  const hit = el('div', 'globe-hit', root)
-  hit.dataset.cursor = 'hover'
   const tag = el('div', 'globe-tag', root)
   tag.dataset.style = options.tag
   tag.style.setProperty('--globe-ink', options.colors.ink)
@@ -182,7 +184,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, depth: false, stencil: true, powerPreference: 'default' })
   } catch {
-    for (const node of [tone, canvas, hit, tag]) node.remove()
+    for (const node of [tone, canvas, tag]) node.remove()
     settle(false)
     const nothing = () => {}
     return {
@@ -299,7 +301,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   let vpitch = 0
   let mode: GlobeDebug['mode'] = 'rest'
   let target = { yaw, pitch }
-  let idle = { base: yaw, t0: 0 }
+  let idle = { base: yaw, t: 0 } // t: seconds the sway has run
 
   let size = 0
   let ratio = 1
@@ -328,6 +330,9 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   const level = new Float32Array(places.length).fill(1) // 1 full colour, 0 tint
   const goal = new Float32Array(places.length).fill(1)
   let fading = false
+  const plateSize = [0, 0] // the tag's plate in CSS pixels, unscaled; 0 = not measured for these words yet
+  let tagSide: 'left' | 'right' = 'right' // the side the plate opens to right now
+  let tagHeld = false // the plate could not turn inward (it would lie on its own shape) and fades where it is
 
   type Down = { id: number; x: number; y: number; x0: number; y0: number; armed: boolean; far: number; touch: boolean; caught: boolean }
   let down: Down | null = null
@@ -369,26 +374,27 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     }
     return best
   }
-  function inside(place: AtlasPlace, lon: number, lat: number): boolean {
-    const [west, south, east, north] = place.box
-    if (lon < west || lon > east || lat < south || lat > north || !place.vertices || !place.rings) return false
-    const at = atlas.fillLonLat
-    let odd = false
-    for (const [start, count] of place.rings) {
-      const first = place.vertices[0] + start
-      for (let i = first, j = first + count - 1; i < first + count; j = i++) {
-        const yi = at[i * 2 + 1]
-        const yj = at[j * 2 + 1]
-        if (yi > lat !== yj > lat && lon < ((at[j * 2] - at[i * 2]) * (lat - yi)) / (yj - yi) + at[i * 2]) odd = !odd
-      }
-    }
-    return odd
-  }
   function shapeAt(x: number, y: number): number {
     const at = fromScreen(x, y, size, yaw, pitch)
     if (!at) return -1
-    for (const index of shapes) if (inside(places[index], at[0], at[1])) return index
+    for (const index of shapes) if (insidePlace(places[index], atlas.fillLonLat, at[0], at[1])) return index
     return -1
+  }
+  /**
+   * The place at a point of the box, or -1. A town symbol is small, so it also answers a little
+   * around itself: REACH over the sea and over land I have not been to, but only DIRECT px beyond
+   * what is drawn where a visited country lies under the pointer. That country is a target too, and
+   * with the wide reach a tap on half of Italy would press Vatican City.
+   */
+  const found = { symbol: -1, shape: -1 }
+  function pick(x: number, y: number, kind: 'mouse' | 'touch'): number {
+    let shape = shapeAt(x, y)
+    // A finger that lands on the water a hair off a coast meant the country.
+    if (shape < 0 && kind === 'touch') for (let i = 0; i < 4 && shape < 0; i++) shape = shapeAt(x + (i === 0 ? SHORE : i === 1 ? -SHORE : 0), y + (i === 2 ? SHORE : i === 3 ? -SHORE : 0))
+    found.shape = shape
+    const drawn = symbolSize(size) * (1 / 2 + 1 / 6) + DIRECT
+    const symbol = (found.symbol = symbolAt(x, y, shape >= 0 ? drawn : Math.max(drawn, REACH[kind])))
+    return symbol >= 0 ? symbol : shape
   }
   /** Pointer event -> CSS pixels of the box (also right while the box is scaled by a transform). */
   function local(event: PointerEvent): [number, number] {
@@ -398,6 +404,8 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
 
   // ---- marking ---------------------------------------------------------------------------------
+  /** Where the bake put the place's tag for this page: the phone's globe and plate are others than the desktop's. */
+  const tagOf = (place: AtlasPlace) => (options.tag === 'phone' ? (place.tagPhone ?? place.tag) : place.tag)
   function refreshMark() {
     const next = hovered >= 0 ? hovered : asked >= 0 ? asked : pressed
     if (next === marked) return
@@ -408,8 +416,13 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       const place = places[marked]
       tagCode.textContent = place.iso
       tagName.textContent = place.name
-      tag.dataset.side = place.tag.side
-      tag.style.setProperty('--stem', `${place.tag.stem}px`)
+      const baked = tagOf(place)
+      tag.dataset.side = tagSide = baked.side
+      tagHeld = false
+      if (baked.drop) tag.dataset.drop = ''
+      else delete tag.dataset.drop
+      tag.style.setProperty('--stem', `${baked.stem}px`)
+      plateSize[0] = 0 // new words: measure the plate again
       if (place.status === 'home') tag.dataset.home = ''
       else delete tag.dataset.home
       tag.dataset.on = ''
@@ -433,14 +446,12 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
    * take the mark away from it (press France, the globe turns, and Spain is under the pointer now).
    */
   function read(mapMoved: boolean) {
-    let symbol = -1
-    let shape = -1
-    if (pointer && size) {
-      symbol = symbolAt(pointer[0], pointer[1], REACH.mouse)
-      shape = shapeAt(pointer[0], pointer[1])
-    }
+    let under = -1
+    found.shape = -1
+    if (pointer && size) under = pick(pointer[0], pointer[1], 'mouse')
+    const shape = found.shape
     if (!down) {
-      let next = symbol >= 0 ? symbol : shape
+      let next = under
       if (mapMoved && pressed >= 0 && next !== hovered) next = -1
       if (next !== hovered) {
         hovered = next
@@ -450,11 +461,6 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     }
     const dark = shape >= 0 && places[shape].status !== 'home' && level[shape] > 0.5
     tone.style.backgroundColor = dark ? options.colors.ink : ''
-    const on = !down && (symbol >= 0 || shape >= 0)
-    if (on !== 'on' in hit.dataset) {
-      if (on) hit.dataset.on = ''
-      else delete hit.dataset.on
-    }
   }
 
   // ---- draw ------------------------------------------------------------------------------------
@@ -473,9 +479,16 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     if (live) root.dataset.live = ''
     else delete root.dataset.live
   }
+  /**
+   * The tag of the marked place. Its foot stands on the place; its plate is 80 to 160 px wide and
+   * must stay on the globe with all four corners (TAG_ROOM in format.ts): near the edge it opens
+   * towards the middle of the disc, fades and shrinks, and is gone before a corner reaches the limb.
+   */
   function placeTag() {
     if (marked < 0) return
     const place = places[marked]
+    const at = tagOf(place)
+    const drop = at.drop === true
     let x: number
     let y: number
     let edge: number
@@ -485,24 +498,74 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
         return
       }
       const d = symbolSize(size) * (LIMB_FADE.small + (1 - LIMB_FADE.small) * spot[2])
+      const clear = d / 2 + d / 6 + 2 // the stem starts clear of the symbol
       x = spot[0]
-      y = spot[1] - d / 2 - d / 6 - 2 // the stem starts above the symbol
+      y = spot[1] + (drop ? clear : -clear)
       edge = spot[2]
     } else {
-      const at = project(place.tag.at[0], place.tag.at[1], yaw, pitch, size)
-      edge = nearLimb(at[2])
-      x = at[0]
-      y = at[1]
+      const foot = project(at.at[0], at.at[1], yaw, pitch, size)
+      edge = nearLimb(foot[2])
+      x = foot[0]
+      y = foot[1]
     }
     if (edge <= 0) {
+      tag.style.visibility = 'hidden'
+      return
+    }
+    if (!plateSize[0]) {
+      plateSize[0] = plate.offsetWidth
+      plateSize[1] = plate.offsetHeight
+    }
+    // How far out the plate's farthest corner is, as a share of the limb's radius. Judged at the
+    // size the foot alone would give it: the plate only gets smaller from there, and a smaller
+    // plate on the same foot is further in.
+    const middle = size / 2
+    const grown = 0.8 + 0.2 * edge
+    const stem = at.stem
+    const reach = (side: 'left' | 'right') => {
+      const x0 = x - middle + (side === 'right' ? 0 : 1 - plateSize[0]) * grown
+      const x1 = x0 + plateSize[0] * grown
+      const y0 = y - middle + (drop ? stem : -stem) * grown
+      const y1 = y0 + (drop ? plateSize[1] : -plateSize[1]) * grown
+      return Math.hypot(Math.max(Math.abs(x0), Math.abs(x1)), Math.max(Math.abs(y0), Math.abs(y1))) / (middle * CAMERA.limb)
+    }
+    /** Would the plate lie on the shape it names? Then it stays where the bake put it and fades there. */
+    const onItself = (side: 'left' | 'right') => {
+      if (place.draw !== 'shape') return false
+      const x0 = x + (side === 'right' ? 0 : 1 - plateSize[0]) * grown
+      const y0 = y + (drop ? stem : -stem) * grown
+      for (let i = 0; i <= 4; i++)
+        for (let j = 0; j <= 2; j++) {
+          const under = fromScreen(x0 + (plateSize[0] * grown * i) / 4, y0 + ((drop ? plateSize[1] : -plateSize[1]) * grown * j) / 2, size, yaw, pitch)
+          if (under && insidePlace(place, atlas.fillLonLat, under[0], under[1])) return true
+        }
+      return false
+    }
+    const baked = at.side
+    const inward = x < middle ? 'right' : 'left'
+    // The side is decided once, when the baked side runs out of room, and holds until it has room
+    // again: a tag that turned stays turned, one that could not turn fades where it is.
+    let side = baked
+    if (baked === inward) tagHeld = false
+    else if (tagSide === baked && !tagHeld) {
+      if (reach(baked) > TAG_ROOM.turn) {
+        if (onItself(inward)) tagHeld = true
+        else side = inward
+      }
+    } else if (reach(baked) <= TAG_ROOM.back) tagHeld = false
+    else if (!tagHeld) side = inward
+    if (side !== tagSide) tag.dataset.side = tagSide = side
+    const out = Math.max(0, Math.min(1, (TAG_ROOM.gone - reach(side)) / (TAG_ROOM.gone - TAG_ROOM.full)))
+    const left = Math.min(edge, out * out * (3 - 2 * out))
+    if (left <= 0) {
       tag.style.visibility = 'hidden'
       return
     }
     // Whole device pixels, so the letters stay sharp.
     const step = window.devicePixelRatio || 1
     tag.style.visibility = 'visible'
-    tag.style.opacity = edge.toFixed(3)
-    tag.style.transform = `translate(${Math.round(x * step) / step}px, ${Math.round(y * step) / step}px) scale(${(0.8 + 0.2 * edge).toFixed(3)})`
+    tag.style.opacity = left.toFixed(3)
+    tag.style.transform = `translate(${Math.round(x * step) / step}px, ${Math.round(y * step) / step}px) scale(${(0.8 + 0.2 * left).toFixed(3)})`
   }
   function draw() {
     if (!warm || lost || !size || dead) return
@@ -573,7 +636,10 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
         // Somebody arrived: let the sway run out instead of stopping dead.
         mode = 'coast'
       } else {
-        const t = (now - idle.t0) / 1000
+        // Its clock counts drawn time only. On the wall clock the globe would jump, after a sleep
+        // (a hidden tab, the section off screen), to where the sway would have been by then.
+        idle.t += dt
+        const t = idle.t
         const next = idle.base + SWAY.amplitude * Math.sin((2 * Math.PI * t) / SWAY.period) * (1 - Math.exp(-t / SWAY.ease))
         vyaw = (next - yaw) / dt
         yaw = next
@@ -584,7 +650,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
 
     if (mode === 'rest' && canIdle(now)) {
       mode = 'idle'
-      idle = { base: yaw, t0: now }
+      idle = { base: yaw, t: 0 }
       vyaw = vpitch = 0
     }
 
@@ -662,7 +728,8 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
   function onDown(event: PointerEvent) {
     if (down) return // a second finger is not for the globe
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    // Ctrl and a click is the context menu on a Mac: the page never hears that button go up.
+    if (event.pointerType === 'mouse' && (event.button !== 0 || event.ctrlKey)) return
     const touch = event.pointerType !== 'mouse'
     // A press that stops a thrown globe is a catch, not a tap: it must not press the place that happens to be under it.
     const caught = mode === 'coast' && Math.hypot(vyaw, vpitch) > 0.05
@@ -683,6 +750,12 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       return
     }
     if (event.pointerId !== down.id) return
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      // The button went up where the page could not hear it (a menu, another window). Let go
+      // here, with no throw, or the globe would stick to the mouse until the next click.
+      release(event, true)
+      return
+    }
     down.far = Math.max(down.far, Math.hypot(event.clientX - down.x0, event.clientY - down.y0))
     if (!down.armed) {
       // A finger: sideways turns the globe, up and down belongs to the page (touch-action: pan-y).
@@ -710,12 +783,23 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     wake()
   }
   function onUp(event: PointerEvent) {
-    if (!down || event.pointerId !== down.id) return
+    if (down && event.pointerId === down.id) release(event, event.type === 'pointercancel')
+  }
+  /**
+   * The browser took the pointer away from the box (it also says so after every normal release,
+   * when nothing is held any more). Only the box's own capture counts: a finger is first held by
+   * the element it came down on, and that one loses it the moment the box takes over.
+   */
+  function onCaptureLost(event: PointerEvent) {
+    if (event.target === root && down && event.pointerId === down.id) release(event, true)
+  }
+  /** The end of a press. `cancelled`: it did not end with the button or the finger going up here, so it is no tap and no throw. */
+  function release(event: PointerEvent, cancelled: boolean) {
     const was = down
+    if (!was) return
     down = null
     delete root.dataset.drag
     touched(was.touch ? 'touch' : 'mouse')
-    const cancelled = event.type === 'pointercancel'
     const now = performance.now()
     const first = samples[0]
     const latest = samples[samples.length - 1]
@@ -725,8 +809,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     if (!cancelled && was.far < TAP && !was.caught) {
       // A tap, not a drag. On a place it presses it, on the pressed place or on the sea it releases.
       const [x, y] = local(event)
-      const symbol = symbolAt(x, y, was.touch ? REACH.touch : REACH.mouse)
-      const place = symbol >= 0 ? symbol : shapeAt(x, y)
+      const place = pick(x, y, was.touch ? 'touch' : 'mouse')
       mode = 'rest'
       press(place === pressed ? -1 : place, 'tap')
     } else if (Math.abs(pitch) > PITCH_MAX) {
@@ -798,6 +881,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     lineMaterial.uniforms.uRatio.value = ratio
     lineMaterial.uniforms.uWidth.value = [1, 1, size < NARROW ? 0.75 : 1, 1]
     lineMaterial.uniforms.uSymbol.value = symbolSize(size)
+    plateSize[0] = 0
     draw() // in the same step: setting the size empties the canvas
     return true
   }
@@ -843,6 +927,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   root.addEventListener('pointermove', onMove)
   root.addEventListener('pointerup', onUp)
   root.addEventListener('pointercancel', onUp)
+  root.addEventListener('lostpointercapture', onCaptureLost)
   root.addEventListener('pointerenter', onEnter)
   root.addEventListener('pointerleave', onLeave)
   document.addEventListener('keydown', onKey)
@@ -939,6 +1024,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       root.removeEventListener('pointermove', onMove)
       root.removeEventListener('pointerup', onUp)
       root.removeEventListener('pointercancel', onUp)
+      root.removeEventListener('lostpointercapture', onCaptureLost)
       root.removeEventListener('pointerenter', onEnter)
       root.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('keydown', onKey)
@@ -951,7 +1037,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       paletteTexture.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
-      for (const node of [tone, canvas, hit, tag]) node.remove()
+      for (const node of [tone, canvas, tag]) node.remove()
       delete root.dataset.live
       delete root.dataset.drag
       settle(false)

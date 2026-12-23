@@ -43,18 +43,17 @@
 .globe[data-live] .globe-canvas { visibility: visible; }
 .globe[data-live] .globe-still { visibility: hidden; }
 
-/* Two unseen layers for the site's custom cursor (see engine.ts). */
-.globe-tone,
-.globe-hit {
+/* An unseen layer for the site's custom cursor: its background tells the cursor what the canvas
+   shows under it (see engine.ts). */
+.globe-tone {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   opacity: 0;
 }
-.globe-hit { display: none; }
-.globe-hit[data-on] { display: block; }
 
-/* The tag of the marked place: a small plate on a short stem that stands on the place's north edge. */
+/* The tag of the marked place: a small plate on a short stem that stands on the place's north edge,
+   or hangs under a town on a coast (data-drop). The engine keeps all of it inside the limb. */
 .globe-tag {
   position: absolute;
   z-index: 2;
@@ -98,10 +97,20 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
+  /* A paper keyline, so an ink plate next to an ink country does not read as a piece of it. */
+  outline: 1px solid var(--globe-paper, #f2f0eb);
 }
 .globe-tag[data-side='left'] .globe-tag__plate {
   left: auto;
   right: -1px;
+}
+.globe-tag[data-drop] :is(.globe-tag__in, .globe-tag__stem) {
+  top: 0;
+  bottom: auto;
+}
+.globe-tag[data-drop] .globe-tag__plate {
+  top: var(--stem, 14px);
+  bottom: auto;
 }
 .globe-tag__code { opacity: 0.6; }
 .globe-tag[data-home] .globe-tag__stem { background: var(--globe-accent, #ff4a17); }
@@ -125,5 +134,4 @@
 
 /* While only the picture shows (the WebGL context was lost), nothing of the moving globe stands on
    it: the picture is the opening view with nothing marked. */
-.globe:not([data-live]) .globe-tag,
-.globe:not([data-live]) .globe-hit { display: none; }
+.globe:not([data-live]) .globe-tag { display: none; }

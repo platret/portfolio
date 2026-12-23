@@ -1,8 +1,8 @@
 // Fetches public/globe/atlas.bin and unpacks it into arrays the engine hands straight to the GPU.
 // No three, no React. The work is cut into short steps so it never holds the main thread for long.
 
-import { CAMERA, HORIZON, MAGIC, QUANT, VERSION, unpackInt16 } from './format.ts'
-import type { AtlasHeader } from './format.ts'
+import { CAMERA, HORIZON, MAGIC, QUANT, VERSION, unpackInt16, unwrapLon } from './format.ts'
+import type { AtlasHeader, AtlasPlace } from './format.ts'
 import { RAD, toSphere } from './view.ts'
 
 /** What a line instance is: the shader draws each kind its own way (shaders.ts). */
@@ -101,6 +101,12 @@ export async function loadAtlas(url: string, signal?: AbortSignal): Promise<Atla
     const fillPosition = sphere(fillXY)
     const fillLonLat = new Float32Array(fillXY.length)
     for (let i = 0; i < fillXY.length; i++) fillLonLat[i] = fillXY[i] / QUANT
+    // A place across the antimeridian is stored in -180..180 like everything else; for hit testing its
+    // outlines are read in one piece (see AtlasPlace.box).
+    for (const place of header.places) {
+      if (!place.vertices || (place.box[2] <= 180 && place.box[0] >= -180)) continue
+      for (let i = place.vertices[0]; i < place.vertices[0] + place.vertices[1]; i++) fillLonLat[i * 2] = unwrapLon(fillLonLat[i * 2], place.box)
+    }
     const fillPlace = new Float32Array(fillXY.length / 2)
     const local = unpackInt16(part('fillIndex').bytes, part('fillIndex').count, 1)
     const fillIndex = new Uint32Array(local.length)
@@ -168,6 +174,24 @@ export async function loadAtlas(url: string, signal?: AbortSignal): Promise<Atla
   } catch {
     return null
   }
+}
+
+/** Is [lon, lat] inside the place as drawn? `lonLat` is Atlas.fillLonLat. Even-odd over the place's outlines; false for a symbol. */
+export function insidePlace(place: AtlasPlace, lonLat: Float32Array, lon: number, lat: number): boolean {
+  if (!place.vertices || !place.rings) return false
+  const [west, south, east, north] = place.box
+  lon = unwrapLon(lon, place.box)
+  if (lon < west || lon > east || lat < south || lat > north) return false
+  let odd = false
+  for (const [start, count] of place.rings) {
+    const first = place.vertices[0] + start
+    for (let i = first, j = first + count - 1; i < first + count; j = i++) {
+      const yi = lonLat[i * 2 + 1]
+      const yj = lonLat[j * 2 + 1]
+      if (yi > lat !== yj > lat && lon < ((lonLat[j * 2] - lonLat[i * 2]) * (lat - yi)) / (yj - yi) + lonLat[i * 2]) odd = !odd
+    }
+  }
+  return odd
 }
 
 /** yaw and pitch of the view that has [lon, lat] in its middle. */

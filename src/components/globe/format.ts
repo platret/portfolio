@@ -43,10 +43,22 @@ export const symbolSize = (size: number) => Math.max(SYMBOL.floor, size * SYMBOL
  */
 export const LIMB_FADE = { gone: HORIZON + 0.05, full: HORIZON + 0.19, small: 0.6 } as const
 
+/**
+ * A tag is a plate on a stem, far wider than the place's foot it stands on, so the plate has rules
+ * of its own. All in shares of the limb's radius, measured to the plate's farthest corner:
+ * past `turn` a plate that opens outward opens towards the middle of the disc instead (and goes
+ * back to the side the bake chose inside `back`), unless it would then lie on the shape it names;
+ * from `full` on it fades and shrinks, and at `gone`, still inside the limb, there is none.
+ * Nothing of a tag ever hangs over the edge.
+ */
+export const TAG_ROOM = { turn: 0.9, back: 0.86, full: 0.9, gone: 0.985 } as const
+
 export const MAGIC = 'ATLS'
 export const VERSION = 1
 /** Size of the squares the land is cut into, in degrees (see the land section in scripts/globe.ts). */
 export const CELL = 3
+
+export type AtlasTag = { at: [lon: number, lat: number]; side: 'left' | 'right'; stem: number; drop?: boolean }
 
 export type AtlasPlace = {
   iso: string
@@ -58,9 +70,18 @@ export type AtlasPlace = {
   label: [lon: number, lat: number]
   /** Where the view turns to when the place is marked (Zurich for home, else the label point). */
   turn: [lon: number, lat: number]
-  /** Where the tag's stem stands, to which side its plate opens, and how long the stem is in CSS pixels. */
-  tag: { at: [lon: number, lat: number]; side: 'left' | 'right'; stem: number }
-  /** West, south, east, north of what is drawn, in degrees. */
+  /**
+   * Where the tag's stem stands, to which side its plate opens, and how long the stem is in CSS pixels.
+   * `drop`: the tag hangs below its foot instead of standing on it (a town on a coast, with the sea to the south).
+   */
+  tag: AtlasTag
+  /** The same for the phone's globe: it is smaller and its plate is another, so the tag has a spot of its own there. */
+  tagPhone?: AtlasTag
+  /**
+   * West, south, east, north of what is drawn, in degrees. A place that lies across the
+   * antimeridian (Russia, Fiji) is kept in one piece: its east is then beyond 180, or its west
+   * beyond -180, and the stored longitudes are read the same way (unwrapLon below).
+   */
   box: [number, number, number, number]
   /** Shapes only. First vertex and vertex count in the fill buffer. */
   vertices?: [start: number, count: number]
@@ -70,6 +91,13 @@ export type AtlasPlace = {
   rings?: [start: number, count: number][]
   /** Symbols only. Index of another symbol so close that the two are pushed apart on screen. */
   partner?: number
+}
+
+/** A longitude in -180..180 as a place with this box reads it: in one piece with the rest of the place. */
+export function unwrapLon(lon: number, box: readonly number[]): number {
+  if (box[2] > 180 && lon < box[0] - 0.01) return lon + 360
+  if (box[0] < -180 && lon > box[2] + 0.01) return lon - 360
+  return lon
 }
 
 /** name -> [byte offset after the header, byte length, number of values] */
