@@ -67,8 +67,12 @@ export type GlobeHandle = {
   ready: Promise<boolean>
   /** Press a place (the globe turns to it) or release with null. For the list. Sends no PointerMark. */
   mark(iso: string | null): void
-  /** Mark a place without pressing it and without turning (a row under the mouse), or null. Sends no PointerMark. */
-  hover(iso: string | null): void
+  /**
+   * Mark a place without pressing it, or null. A row under the mouse marks only; with `turn` the globe
+   * also turns to it (a row that has the keyboard focus). The sway waits while a place is marked this way.
+   * Sends no PointerMark.
+   */
+  hover(iso: string | null, turn?: boolean): void
   /** Hear what the pointer marks on the globe. Returns the function that stops listening. */
   onPointerMark(listener: (mark: PointerMark) => void): () => void
   setReducedMotion(reduced: boolean): void
@@ -520,7 +524,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
 
   // ---- motion ----------------------------------------------------------------------------------
   const canIdle = (now: number) =>
-    warm && !reduced && onScreen && !document.hidden && !over && !down && !frozen && pressed < 0 && now - lastTouch > IDLE_AFTER[lastKind]
+    warm && !reduced && onScreen && !document.hidden && !over && !down && !frozen && pressed < 0 && asked < 0 && now - lastTouch > IDLE_AFTER[lastKind]
 
   function tick(now: number) {
     frame = 0
@@ -611,7 +615,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   function scheduleIdle() {
     clearTimeout(timer)
     // No timer while the sway cannot start anyway: leaving the disc, a release and coming back on screen ask again.
-    if (reduced || frozen || pressed >= 0 || !onScreen || over || down || document.hidden || dead) return
+    if (reduced || frozen || pressed >= 0 || asked >= 0 || !onScreen || over || down || document.hidden || dead) return
     const wait = Math.max(60, IDLE_AFTER[lastKind] - (performance.now() - lastTouch) + 30)
     timer = window.setTimeout(wake, wait)
   }
@@ -880,9 +884,14 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       if (index >= 0) touched('mouse')
       press(index, null)
     },
-    hover(iso) {
-      asked = iso === null ? -1 : (byIso.get(iso) ?? -1)
+    hover(iso, turn = false) {
+      const next = iso === null ? -1 : (byIso.get(iso) ?? -1)
+      if (next === asked && !turn) return
+      asked = next
+      touched('mouse') // the list was used: the sway waits as it does after the mouse
       refreshMark()
+      if (asked >= 0 && turn) turnTo(places[asked].turn[0], places[asked].turn[1])
+      else if (asked < 0) scheduleIdle()
     },
     onPointerMark(listener) {
       listeners.add(listener)
