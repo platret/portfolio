@@ -402,7 +402,7 @@ html.lenis, html.lenis body {
 .home-line-box { container-type: inline-size; }
 .home-line {
   text-wrap: balance;
-  font-size: clamp(2.5rem, 6.9cqw, 8rem);
+  font-size: max(2.5rem, 6.9cqw);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.05em;

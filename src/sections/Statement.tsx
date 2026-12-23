@@ -113,7 +113,7 @@ export function Statement() {
                 {AFTER_PEN}
               </>
             )}{' '}
-            <span className="text-ink/55">{REST.join(' ')}</span>
+            <span className="text-ink/60">{REST.join(' ')}</span>
           </p>
 
           <dl className="col-span-12 grid grid-cols-2 gap-x-8 gap-y-6 md:col-span-8 md:col-start-5 lg:col-span-9 lg:col-start-4 xl:col-span-3 xl:col-start-auto xl:grid-cols-1">
