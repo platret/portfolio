@@ -14,11 +14,16 @@ export default function About() {
 
   return (
     <div className="phone ground-paper pb-14">
-      <PhoneHead title={site.about.heading[0]} quiet={site.about.heading[1]} />
+      {/* The home page says "I'm Alex" beside a small picture that leads here: the page answers with the same words and the big picture. */}
+      <PhoneHead title={`Hi, I’m ${site.name}.`} />
 
       <div className="px-5">
         <Portrait />
-        <p className="mt-7 text-pretty text-[1.375rem] font-semibold leading-[1.32] tracking-[-0.03em]">
+        {/* What used to be the page name now heads the text it is about, on one line. */}
+        <h2 className={`mt-8 ${HEADING}`}>
+          {site.about.heading[0]} <span className="text-ink/45">{site.about.heading[1]}</span>
+        </h2>
+        <p className="mt-4 text-pretty text-[1.375rem] font-semibold leading-[1.32] tracking-[-0.03em]">
           <RichText text={site.about.text} />
         </p>
         <h2 className="sr-only">What I use</h2>
