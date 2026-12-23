@@ -17,7 +17,7 @@ npm run dev
 
 | Path | Page | Source |
 |---|---|---|
-| `/` | Home: hero, intro and one row per section | `src/pages/Home.tsx` |
+| `/` | Home: hero, one sentence about Alex, the apps band with the newest app's film, competitions and four doors to the other pages | `src/pages/Home.tsx` |
 | `/apps` | Apps index: a dock with every icon, then one colour card per app. `?kind=iphone`, `web`, `games`, `desktop` or `tools` shows one kind | `src/pages/Apps.tsx` |
 | `/apps/<slug>` | One app: links, screenshots, description, highlights, stack, previous and next | `src/pages/AppDetail.tsx` |
 | `/history` | The timeline: a dock of years, the year turning on the left, cards on the right | `src/pages/History.tsx` |
