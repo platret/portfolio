@@ -23,7 +23,7 @@ export default function About() {
         <h2 className={`mt-8 ${HEADING}`}>
           {site.about.heading[0]} <span className="text-ink/45">{site.about.heading[1]}</span>
         </h2>
-        <p className="mt-4 text-pretty text-[1.375rem] font-semibold leading-[1.32] tracking-[-0.03em]">
+        <p className="mt-5 text-pretty text-[1.375rem] font-semibold leading-[1.32] tracking-[-0.03em]">
           <RichText text={site.about.text} />
         </p>
         <h2 className="sr-only">What I use</h2>
