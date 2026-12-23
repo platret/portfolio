@@ -1,33 +1,122 @@
-import ReadingLight from '../components/design/ReadingLight'
+import { useRef, useState } from 'react'
+import { Arrow } from '../components/Arrow'
+import { PortraitBubble, SignName, StackBubble, ZurichButton } from '../components/Bubble'
+import { Pop } from '../components/RichText'
+import type { Sign } from '../content/marks'
+import { site } from '../content/site'
+import { useInView } from '../hooks/useInView'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { asset } from '../lib/paths'
 import { Link } from '../router/router'
 
-/** The about text on paper, read by scrolling: Construct Design's Reading light.
- *  Brackets mark the phrases the highlighter is pulled across. */
-const TEXT =
-  'I care about [how an interface feels], down to the easing curve and the empty state. I also dabble in full-stack: Java backends, native iOS apps, AI agent pipelines and automated workflows. I like [building the whole application] and figuring out how the pieces fit together.'
+const STACK: Sign[] = [{ mark: 'react' }, { mark: 'swift' }, { mark: 'java' }]
+/** The first sentence of the about text is said aloud, the rest follows in a quieter voice. */
+const [CARE, ...REST] = site.about.text.split(/(?<=\.)\s+/)
 
+const PICTURES = [
+  { file: 'alex', width: 830, height: 1296 },
+  { file: 'alex-flowers', width: 842, height: 886 },
+]
+
+/** Alex cut out in front of an orange card, head above its edge: the door to the About page, where
+ *  the same card is tapped through. He comes up from behind the card once, when the page reaches
+ *  him. Under a mouse he ducks and comes back pulling a face. */
+function PortraitDoor() {
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useInView(ref)
+  const reduced = useReducedMotion()
+  const [face, setFace] = useState(false)
+  const at = face && !reduced ? 1 : 0
+  return (
+    <div ref={ref}>
+      <Link
+        to="/about"
+        className="home-portrait group"
+        onPointerEnter={(event) => event.pointerType === 'mouse' && setFace(true)}
+        onPointerLeave={() => setFace(false)}
+      >
+        <span className="portrait__card" />
+        <span className="portrait__stage">
+          {PICTURES.map(({ file, width, height }, i) => (
+            <img
+              key={file}
+              src={asset(`images/${file}.webp`)}
+              alt={i === 0 ? site.portrait.alt : ''}
+              width={width}
+              height={height}
+              loading="lazy"
+              decoding="async"
+              data-on={(seen || reduced) && i === at}
+              className={`portrait__${file}`}
+            />
+          ))}
+        </span>
+        <span className="home-portrait__more">
+          More about me
+          <Arrow className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-1" />
+        </span>
+      </Link>
+    </div>
+  )
+}
+
+/** Who Alex is, the way the phone says it: one sentence with small pictures in it, then his
+ *  picture next to what he cares about and what he works with. Paper, laid on the hero's orange. */
 export function Statement() {
   return (
-    // The sheet: paper with big rounded top corners, laid on the hero's orange.
     <div className="bg-[#ff4a17]">
-      <section aria-labelledby="statement-title" className="ground-paper rounded-t-[1.75rem] px-5 pb-20 pt-16 md:rounded-t-[3rem] md:px-12 md:pb-[16vh] md:pt-[14vh]">
-        <div className="grid gap-12 md:grid-cols-12 md:gap-x-8">
-          <div className="md:col-span-5">
-            <p className="label text-ink/55">About</p>
-            <h2 id="statement-title" className="mt-5 font-display text-[clamp(3.2rem,6.6vw,7.5rem)] leading-[0.86] tracking-[-0.05em]">
-              Frontend,
-              <br />
-              <span className="text-ink/45">mostly.</span>
-            </h2>
-            <Link to="/about" className="label mt-10 inline-flex min-h-11 items-center gap-2 border-b border-ink/25 text-ink transition-[color,border-color] duration-500 hover:border-ink">
-              More about me <span aria-hidden="true">→</span>
+      <section aria-labelledby="statement-title" className="sheet ground-paper px-5 pb-16 pt-14 md:px-12 md:pb-[min(10vh,6rem)] md:pt-[min(10vh,6rem)]">
+        <h2 id="statement-title" className="sr-only">
+          About
+        </h2>
+
+        <p className="home-line font-sans">
+          <span className="bubble-word">
+            I’m {site.name}
+            <Link to="/about" aria-label={`About ${site.name}`} className="hit">
+              <Pop>
+                <PortraitBubble />
+              </Pop>
             </Link>
+            ,
+          </span>{' '}
+          a <span className="bubble-word">full-stack</span>{' '}
+          <span className="bubble-word">
+            developer
+            <Pop order={1}>
+              <StackBubble signs={STACK} />
+            </Pop>
+          </span>{' '}
+          in{' '}
+          <span className="bubble-word">
+            Zurich
+            <ZurichButton />.
+          </span>
+        </p>
+
+        <div className="mt-10 grid grid-cols-12 items-start gap-x-8 gap-y-8 border-t border-ink/15 pt-8 md:mt-[min(5vh,3rem)] xl:items-end">
+          <div className="col-span-5 md:col-span-4 md:row-span-2 lg:col-span-3 xl:row-span-1">
+            <PortraitDoor />
           </div>
 
-          {/* follow: the highlighter is pulled along by the page scroll, so the page never stops under it. */}
-          <div className="h-[min(30rem,72svh)] min-h-[20rem] font-sans md:col-span-6 md:col-start-7 md:self-end">
-            <ReadingLight text={TEXT} label="Alex" note="What I care about" accent="#ff4a17" sound={false} follow />
-          </div>
+          <p className="col-span-12 text-pretty font-sans text-[clamp(1.35rem,2.15vw,2.2rem)] font-medium leading-[1.18] tracking-[-0.025em] md:col-span-8 lg:col-span-9 xl:col-span-6">
+            {CARE} <span className="text-ink/55">{REST.join(' ')}</span>
+          </p>
+
+          <dl className="col-span-12 grid grid-cols-2 gap-x-8 gap-y-6 md:col-span-8 md:col-start-5 lg:col-span-9 lg:col-start-4 xl:col-span-3 xl:col-start-auto xl:grid-cols-1">
+            {site.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="label text-ink/60">{fact.label}</dt>
+                <dd className="mt-3 flex flex-wrap gap-2">
+                  {fact.list.map((item) => (
+                    <span key={item} className="flex min-h-9 items-center rounded-full border border-ink/20 px-3.5 py-1 text-[0.8rem] text-ink/85">
+                      <SignName name={item} />
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </div>

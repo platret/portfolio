@@ -387,6 +387,47 @@ html.lenis, html.lenis body {
   .home-hero .krn-root { --design-h: 82svh; }
 }
 
+/* Home, under the hero: the sentence with small pictures in it, at the size of a desktop headline. */
+.home-line {
+  text-wrap: balance;
+  font-size: clamp(2.5rem, 5.9vw, 6.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+/* On paper the photo of the city gets its white frame, and the stacked logos are parted by paper. */
+.home-line .bubble--wide:not(.bubble--face) { border: 0.07em solid #fff; }
+.home-line .bubble-stack .bubble { box-shadow: 0 0 0 0.07em #f2f0eb; }
+@media (hover: hover) and (pointer: fine) {
+  /* A mouse has no press to hold: the logos fan out a little while the word is pointed at, without covering its letters. */
+  .home-line .bubble-word:hover .bubble-stack > span { translate: calc(var(--i) * 0.08em) 0; }
+  .home-line .bubble-word:hover .bubble-stack .bubble { scale: 1.04; rotate: calc(var(--i) * 8deg); }
+}
+/* Alex in front of his card: the phone's portrait, as a link. Its parts are the .portrait ones below. */
+.home-portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  max-width: max(17rem, 17.5vw);
+}
+.home-portrait__more {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem 0 1rem;
+  border-radius: 99rem;
+  background: #f2f0eb;
+  color: #0b0b0b;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.home-portrait:focus-visible { outline-offset: 4px; border-radius: 1.375rem; }
 /* A section that arrives as a sheet: big rounded top corners laid over the ground before it. */
 .sheet { border-radius: 1.75rem 1.75rem 0 0; }
 @media (min-width: 48rem) { .sheet { border-radius: 3rem 3rem 0 0; } }
