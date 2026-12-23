@@ -160,6 +160,9 @@ void main() {
   vAt = vec2(0.0, corner.y * reach);
   vShape = vec2(halfWidth, 1.0);
   vColor = uColor[style];
+  // A ragged coast seen edge-on piles its lines into a dark band along the limb. The coast fades
+  // over the same last stretch as the town symbols, and the limb stays the one dark line out there.
+  if (style == 1) vColor.a *= smoothstep(${f(LIMB_FADE.gone)}, ${f(LIMB_FADE.full)}, mix(p.z, q.z, corner.x));
   gl_Position = vec4((mix(P, Q, corner.x) + vec2(-along.y, along.x) * vAt.y) / uHalf, 0.0, 1.0);
 }
 `

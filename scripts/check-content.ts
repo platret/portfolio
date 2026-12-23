@@ -264,6 +264,11 @@ const BAKE = 'Run `npm run globe` and commit public/globe/ and src/components/gl
     if (!LABEL_POINTS[place.iso]) errors.push(`travel.ts, ${place.name}: has no label point in src/components/globe/points.ts, so the list cannot show its distance. ${BAKE}`)
   }
   if (!existsSync(pub('globe/still.svg'))) errors.push(`travel.ts: public/globe/still.svg does not exist. ${BAKE}`)
+  else {
+    // The picture carries the list's fingerprint on its first element: the globe must not open on an older list than it turns into.
+    const drawnFrom = /<svg[^>]*\sdata-hash="([0-9a-f]+)"/.exec(readFileSync(pub('globe/still.svg'), 'utf8').slice(0, 400))?.[1]
+    if (drawnFrom !== hash) errors.push(`travel.ts: public/globe/still.svg was drawn from another list of places (it says ${drawnFrom ?? 'nothing'}, travel.ts is ${hash}). ${BAKE}`)
+  }
 }
 
 // Report

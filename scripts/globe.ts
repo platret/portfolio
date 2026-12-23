@@ -22,7 +22,7 @@ import { feature, merge, mesh } from 'topojson-client'
 import type { GeometryCollection, GeometryObject, Topology } from 'topojson-specification'
 import { homeCity, places, travelHash } from '../src/content/travel.ts'
 import type { Place } from '../src/content/travel.ts'
-import { CAMERA, CAP_DEG, CELL, FOCAL, LIMB_FADE, MAGIC, QUANT, SYMBOL, VERSION, packInt16, pxPerRad } from '../src/components/globe/format.ts'
+import { CAMERA, CAP_DEG, CELL, FOCAL, HORIZON as HORIZON_Z, LIMB_FADE, MAGIC, QUANT, SYMBOL, VERSION, packInt16, pxPerRad, symbolSize } from '../src/components/globe/format.ts'
 import type { AtlasHeader, AtlasPlace, AtlasSections } from '../src/components/globe/format.ts'
 import { RAD, nearLimb, nudge, project, toSphere } from '../src/components/globe/view.ts'
 
@@ -45,13 +45,16 @@ const REFERENCE = 700
 
 /**
  * Overseas parts. Natural Earth merges every territory into its country (French Guiana, the Canaries,
- * Svalbard, Bonaire). A place is drawn as its HOME REGION: the mainland (its largest polygon) and
- * every polygon that can be reached from it in hops of at most HOP_KM between coasts. The rule is
- * applied per place, from that place's own mainland, so nothing is tied to Europe:
+ * Svalbard, Bonaire). A place is drawn as its HOME REGION: the mainland (its largest polygon), every
+ * other part that lies on the same piece of land as the mainland, and every polygon that can be
+ * reached from those in hops of at most HOP_KM between coasts. The rule is applied per place, from
+ * that place's own mainland, so nothing is tied to Europe:
  *   Spain keeps the Balearics and drops the Canaries (1,000 km), Portugal drops Madeira and the Azores,
- *   France keeps Corsica and drops Guiana, Reunion, Mayotte and the Antilles, the Netherlands drop the
- *   Caribbean islands, Norway drops Svalbard, Bear Island and Jan Mayen (420 km and more of open sea),
- *   China keeps the mainland, Hainan and the islands off its coast.
+ *   France keeps Corsica and drops Guiana (another continent), Reunion, Mayotte and the Antilles, the
+ *   Netherlands drop the Caribbean islands, Norway drops Svalbard, Bear Island and Jan Mayen (420 km
+ *   and more of open sea), China keeps the mainland, Hainan and the islands off its coast.
+ * The same piece of land: a part that is cut off by another country, not by the sea, belongs to the
+ * place (Alaska and its islands for the United States, Kaliningrad for Russia). Hawaii does not.
  * Taiwan is a shape of its own in Natural Earth (id 158), not part of China's: it stays unvisited
  * land. The bake stops if that ever changes (see the check after the rule runs).
  */
@@ -186,11 +189,32 @@ function labelPoint(main: Poly): Pt {
   return [best.lon, best.lat]
 }
 
-/** The rule in the comment at HOP_KM. Biggest polygon first in `kept`. */
-function homeRegion(polys: Poly[]): { kept: Poly[]; dropped: Poly[] } {
+/** A point inside a polygon: its centroid, or for a crooked shape the middle of a line across it. */
+function pointIn(poly: Poly): Pt {
+  const centroid = centroidOf(poly)
+  if (inPoly(centroid[0], centroid[1], poly)) return centroid
+  const ring = poly[0]
+  const half = ring.length >> 1
+  for (let i = 0; i < half; i++) {
+    const a = ring[i]
+    const b = ring[i + half]
+    const mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    if (inPoly(mid[0], mid[1], poly)) return mid
+  }
+  return ring[0]
+}
+
+/** The rule in the comment at HOP_KM. Biggest polygon first in `kept`. `landOf` says which piece of land a point is on. */
+function homeRegion(polys: Poly[], landOf: (p: Pt) => number): { kept: Poly[]; dropped: Poly[] } {
   const sorted = [...polys].sort((a, b) => areaKm2(b) - areaKm2(a))
   const kept = [sorted[0]]
   let rest = sorted.slice(1)
+  const home = landOf(pointIn(sorted[0]))
+  if (home >= 0 && rest.length) {
+    const far: Poly[] = []
+    for (const poly of rest) (landOf(pointIn(poly)) === home ? kept : far).push(poly)
+    rest = far
+  }
   const near = (a: Poly, b: Poly) => {
     for (const p of a[0]) for (const q of b[0]) if (arcDeg(p, q) * KM_PER_DEG <= HOP_KM) return true
     return false
@@ -294,6 +318,71 @@ const geometryOf = (id: string) => countries.geometries.find((g) => g.id === id)
 
 const say = (line = '') => console.log(line)
 
+// Every country merged: all land, no borders inside, and its coast is exactly the coast of the visited shapes.
+const allLand = merge(world, countries.geometries as never[]).coordinates as Poly[]
+
+/** The piece of land a point lies on (an index into allLand), or -1 for the sea. For the rule at HOP_KM. */
+const landOf = (() => {
+  // Outlines with their longitudes made continuous: Eurasia runs on past 180 in Chukotka.
+  const pieces = allLand.flatMap((poly, index) => {
+    const { ring, turns } = unwrap(poly[0])
+    if (turns !== 0) return [] // Antarctica runs around the pole: nobody's mainland
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (const [lon, lat] of ring) {
+      w = Math.min(w, lon)
+      e = Math.max(e, lon)
+      s = Math.min(s, lat)
+      n = Math.max(n, lat)
+    }
+    return [{ index, ring, w, s, e, n }]
+  })
+  return (p: Pt): number => {
+    for (const piece of pieces) {
+      if (p[1] < piece.s || p[1] > piece.n) continue
+      for (const turn of [0, 360, -360]) {
+        const lon = p[0] + turn
+        if (lon >= piece.w && lon <= piece.e && inRing(lon, p[1], piece.ring)) return piece.index
+      }
+    }
+    return -1
+  }
+})()
+
+/**
+ * A place that lies across the antimeridian (Russia, Fiji, the Aleutians) is cut along lon 180 in
+ * Natural Earth, and its parts are written at both ends of the map. Here they are put next to each
+ * other: every part is moved by whole turns until it is within half a turn of the mainland, so the
+ * longitudes may leave -180..180 (Chukotka ends at 191). Box, label, triangles and the tag are worked
+ * out in that one piece; fillXY stores them back in -180..180 and the engine reads them in one piece
+ * again for hit testing (unwrapLon in format.ts).
+ */
+function inOnePiece(name: string, polys: Poly[]): Poly[] {
+  const middle = (ring: Ring) => {
+    let w = Infinity
+    let e = -Infinity
+    for (const [lon] of ring) {
+      w = Math.min(w, lon)
+      e = Math.max(e, lon)
+    }
+    return (w + e) / 2
+  }
+  let home = 0
+  return polys.map((poly, index) => {
+    const outer = unwrap(poly[0])
+    if (outer.turns !== 0) throw new Error(`${name}: a part of it runs once around a pole, which the bake cannot draw as a place`)
+    if (index === 0) home = middle(outer.ring)
+    const shift = 360 * Math.round((home - middle(outer.ring)) / 360)
+    return poly.map((ring, r) => {
+      const flat = r === 0 ? outer.ring : unwrap(ring).ring
+      // A hole follows its own outline.
+      const own = r === 0 ? 0 : 360 * Math.round((outer.ring[0][0] - flat[0][0]) / 360)
+      return shift + own === 0 ? flat : flat.map((p): Pt => [p[0] + shift + own, p[1]])
+    })
+  })
+}
+/** A longitude that may have left -180..180 (see inOnePiece), back in it. */
+const wrapLon = (lon: number) => (lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon)
+
 // ---------- the places ----------
 
 type Baked = {
@@ -305,7 +394,11 @@ type Baked = {
   draw: 'shape' | 'symbol'
   label: Pt
   turn: Pt
-  tag: { at: Pt; side: 'left' | 'right'; stem: number }
+  tag: { at: Pt; side: 'left' | 'right'; stem: number; drop?: boolean }
+  /** The same for the phone's globe, which is smaller and has another plate. */
+  tagPhone?: { at: Pt; side: 'left' | 'right'; stem: number; drop?: boolean }
+  /** What the two plates lie on in the view the place is marked in, for the report. */
+  covers?: [desktop: string, phone: string]
   box: [number, number, number, number]
   mesh?: { points: Pt[]; rings: [number, number][]; triangles: number[] }
 }
@@ -319,7 +412,9 @@ const polysOf = (geometry: unknown): Poly[] =>
 const baked: Baked[] = places.map((place) => {
   const geometry = geometryOf(place.id)
   if (!geometry) throw new Error(`${place.name} (${place.id}) is not a shape in world-atlas/countries-50m.json`)
-  const { kept, dropped } = homeRegion(polysOf(geometry))
+  const region = homeRegion(polysOf(geometry), landOf)
+  const kept = inOnePiece(place.name, region.kept)
+  const dropped = region.dropped
   const km2 = kept.reduce((sum, poly) => sum + areaKm2(poly), 0)
   const px2 = km2 * PX_PER_KM ** 2
   const draw = px2 < SYMBOL_BELOW_PX2 ? 'symbol' : 'shape'
@@ -334,7 +429,7 @@ const baked: Baked[] = places.map((place) => {
       s = Math.min(s, lat)
       n = Math.max(n, lat)
     }
-  if (e - w > 180) throw new Error(`${place.name}: its home region crosses the antimeridian, which the bake does not handle yet`)
+  if (e - w >= 360) throw new Error(`${place.name}: its home region reaches all the way around the globe, which the bake cannot draw as a place`)
   return { place, kept, dropped, km2, px2, draw, label, turn, tag: { at: label, side: 'right', stem: 14 }, box: [w, s, e, n] }
 })
 
@@ -368,69 +463,199 @@ for (const b of shapes) {
   b.mesh = mesh
 }
 
-// Where the tag stands. Judged in the view the globe turns to when the place is marked, on the
-// reference globe: the stem stands on the place's north edge and the plate opens to one side above
-// it. Every spot along the north edge is tried with every stem length; among those whose stem and
-// plate touch no part of the place, the one nearest to the label point with the shortest stem wins.
-{
-  const STEMS = [14, 22, 32, 44]
-  const PLATE_H = 24
-  const CHAR = 7.9 // Departure Mono at 12 px with 0.08em tracking
-  for (const b of baked) {
-    if (b.draw === 'symbol') continue
-    const yaw = -b.turn[0] * RAD
-    const pitch = b.turn[1] * RAD
-    const at = (p: Pt) => project(p[0], p[1], yaw, pitch, REFERENCE)
-    const cloud = b.kept.flatMap((poly) => densify(poly[0], 0.1)).map(at)
-    const plateW = (b.place.iso.length + 1 + b.place.name.length) * CHAR + 16
-    const main = b.kept[0][0]
-    /** The mainland's north edge at a longitude, or null where the mainland does not reach. */
-    const northAt = (lon: number): Pt | null => {
-      let top = -Infinity
-      for (let i = 0; i < main.length - 1; i++) {
-        const p = main[i]
-        const q = main[i + 1]
-        if (p[0] > lon !== q[0] > lon) top = Math.max(top, p[1] + ((lon - p[0]) * (q[1] - p[1])) / (q[0] - p[0]))
-      }
-      return Number.isFinite(top) ? [lon, top] : null
-    }
-    const free = (ax: number, ay: number, stem: number, side: 'left' | 'right') => {
-      const x0 = side === 'right' ? ax - 2 : ax - plateW - 2
-      const x1 = side === 'right' ? ax + plateW + 2 : ax + 2
-      for (const [x, y] of cloud) {
-        if (x > x0 && x < x1 && y > ay - stem - PLATE_H - 2 && y < ay - stem + 2) return false // under the plate
-        if (Math.abs(x - ax) < 2 && y < ay - 1.5 && y > ay - stem) return false // under the stem
-      }
-      return true
-    }
-    const [lx] = at(b.label)
-    let best: { at: Pt; side: 'left' | 'right'; stem: number; cost: number } | null = null
-    const STEPS = 48
-    for (let i = 0; i <= STEPS; i++) {
-      const anchor = northAt(b.box[0] + ((b.box[2] - b.box[0]) * (i + 0.5)) / (STEPS + 1))
-      if (!anchor) continue
-      const [ax, ay] = at(anchor)
-      for (const stem of STEMS)
-        for (const side of ['right', 'left'] as const) {
-          const cost = Math.abs(ax - lx) + 2.5 * (stem - STEMS[0]) + (side === 'left' ? 1 : 0)
-          if ((!best || cost < best.cost) && free(ax, ay, stem, side)) best = { at: anchor, side, stem, cost }
-        }
-    }
-    // Nothing free (it has not happened): the northernmost point of everything, where nothing can be above.
-    const top = b.kept.flatMap((poly) => poly[0]).reduce((a, p) => (p[1] > a[1] ? p : a))
-    const chosen = best ?? { at: top, side: 'right' as const, stem: STEMS[0] }
-    b.tag = { at: [Math.round(chosen.at[0] * 1000) / 1000, Math.round(chosen.at[1] * 1000) / 1000], side: chosen.side, stem: chosen.stem }
-  }
-}
-
-// Symbols that would sit on top of each other become partners; the one to the west opens its tag to the left.
+// Symbols that would sit on top of each other become partners: they push each other apart on screen.
 const partnerOf = new Map<Baked, Baked>()
 for (const a of symbols) {
   let best: Baked | null = null
   for (const b of symbols) if (b !== a && arcDeg(a.label, b.label) < PARTNER_DEG && (!best || arcDeg(a.label, b.label) < arcDeg(a.label, best.label))) best = b
-  if (best) {
-    partnerOf.set(a, best)
-    a.tag = { at: a.label, side: a.label[0] < best.label[0] ? 'left' : 'right', stem: 14 }
+  if (best) partnerOf.set(a, best)
+}
+
+// Where the tag stands.
+//
+// Judged in the view the globe turns to when the place is marked, once for the desktop plate and once
+// for the phone's: the phone's globe is smaller and its plate is another, so each gets its own spot.
+// A shape's tag stands on its north edge, the plate above the foot
+// and open to one side; a town symbol's tag may also hang below it (a town on a coast has the sea to
+// the south). Every spot along the north edge is tried with every stem length and both sides.
+// A tag is out when its stem or plate touches the place it names, or when the plate would leave the
+// middle of the disc. Among the rest the cheapest wins:
+//   what the plate lies on     the home shape is never covered when anything else is possible;
+//                              a visited neighbour costs by the square of the share of it that
+//                              is hidden (a plate over all of Belgium is far worse than the same
+//                              plate on a corner of Germany), another town symbol by its share,
+//                              and both a little per pixel; the sea and land I have not been to
+//                              cost nothing
+//   distance                   of the foot from the label point, sideways
+//   a longer stem              by its length
+//   a hanging tag, the left side: a little each; two partners open away from each other
+{
+  const STEMS = [14, 22, 32, 44]
+  /** The two globes a tag is judged on, and the plate each shows. Sizes measured in the browser (the phone's sans is an estimate per letter). */
+  const STYLES = [
+    { size: REFERENCE, plate: (p: Place): Pt => [(p.iso.length + p.name.length) * 8.56 + 21, 22] }, // Departure Mono 12 px, code and name
+    { size: 500, plate: (p: Place): Pt => [p.name.length * 8.7 + 18, 28] }, // the sans face at 15 px, the name alone, at its widest letters; 128vw of a 390 px phone
+  ]
+  const CELL_PX = 2
+  /** Points. Hiding a whole neighbour costs as much as a foot 200 px from the label point, or a stem 50 px longer. */
+  const COST = { hidden: 100, symbol: 150, area: 0.02, far: 0.5, stem: 2, drop: 2, left: 1, apart: 12 }
+  /** A plate keeps this far inside the limb (a share of its radius), so the live globe never has to turn or fade it at rest. */
+  const INSIDE = 0.84
+
+  /** Who is drawn where: the visited shapes and the other town symbols in one view, as a grid of CELL_PX squares. 0 is nobody, i + 1 is baked[i]. */
+  function whoIsWhere(yaw: number, pitch: number, size: number, self: Baked) {
+    const n = Math.ceil(size / CELL_PX)
+    const owner = new Int16Array(n * n)
+    const area = new Float64Array(baked.length + 1)
+    baked.forEach((b, index) => {
+      if (!b.mesh) return
+      const at = b.mesh.points.map((p) => project(p[0], p[1], yaw, pitch, size))
+      const tri = b.mesh.triangles
+      for (let t = 0; t < tri.length; t += 3) {
+        const A = at[tri[t]]
+        const B = at[tri[t + 1]]
+        const C = at[tri[t + 2]]
+        if (A[2] < HORIZON_Z || B[2] < HORIZON_Z || C[2] < HORIZON_Z) continue
+        const det = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])
+        if (det === 0) continue
+        const i0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]) / CELL_PX))
+        const i1 = Math.min(n - 1, Math.floor(Math.max(A[0], B[0], C[0]) / CELL_PX))
+        const j0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]) / CELL_PX))
+        const j1 = Math.min(n - 1, Math.floor(Math.max(A[1], B[1], C[1]) / CELL_PX))
+        for (let j = j0; j <= j1; j++)
+          for (let i = i0; i <= i1; i++) {
+            const x = (i + 0.5) * CELL_PX
+            const y = (j + 0.5) * CELL_PX
+            const u = ((x - A[0]) * (C[1] - A[1]) - (y - A[1]) * (C[0] - A[0])) / det
+            const v = ((B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0])) / det
+            if (u >= 0 && v >= 0 && u + v <= 1) owner[j * n + i] = index + 1
+          }
+      }
+    })
+    baked.forEach((b, index) => {
+      if (b.draw !== 'symbol' || b === self) return
+      const at = symbolAt(b, yaw, pitch, size)
+      if (!at) return
+      const r = symbolSize(size) * (1 / 2 + 1 / 6) + 1
+      for (let j = Math.max(0, Math.floor((at[1] - r) / CELL_PX)); j <= Math.min(n - 1, Math.floor((at[1] + r) / CELL_PX)); j++)
+        for (let i = Math.max(0, Math.floor((at[0] - r) / CELL_PX)); i <= Math.min(n - 1, Math.floor((at[0] + r) / CELL_PX)); i++)
+          if (Math.hypot((i + 0.5) * CELL_PX - at[0], (j + 0.5) * CELL_PX - at[1]) <= r) owner[j * n + i] = index + 1
+    })
+    for (let k = 0; k < owner.length; k++) area[owner[k]]++
+    return { n, owner, area }
+  }
+  /** Where a town symbol is drawn, pushed away from its partner as on the live globe, or null behind the limb. */
+  function symbolAt(b: Baked, yaw: number, pitch: number, size: number): Pt | null {
+    const at = project(b.label[0], b.label[1], yaw, pitch, size)
+    if (nearLimb(at[2]) <= 0) return null
+    const partner = partnerOf.get(b)
+    if (partner) {
+      const other = project(partner.label[0], partner.label[1], yaw, pitch, size)
+      if (other[2] > HORIZON_Z) {
+        const [dx, dy] = nudge(at[0], at[1], other[0], other[1], symbolSize(size) * SYMBOL.gap)
+        return [at[0] + dx, at[1] + dy]
+      }
+    }
+    return [at[0], at[1]]
+  }
+
+  const homeIndex = baked.findIndex((b) => b.place.status === 'home')
+  type Tag = Baked['tag']
+  /** The best tag for one place on one of the two globes, and what its plate lies on (for the report). */
+  function tagFor(b: Baked, style: (typeof STYLES)[number]): { tag: Tag; covers: string } {
+    const me = baked.indexOf(b)
+    const yaw = -b.turn[0] * RAD
+    const pitch = b.turn[1] * RAD
+    const size = style.size
+    const [w, h] = style.plate(b.place)
+    const at = (p: Pt) => project(p[0], p[1], yaw, pitch, size)
+    const { n, owner, area } = whoIsWhere(yaw, pitch, size, b)
+    // The outline of the place itself, as points: the grid is too coarse for a thin headland.
+    const cloud = b.kept.flatMap((poly) => densify(poly[0], 0.1)).map(at)
+    const mid = size / 2
+
+    type Try = { foot: Pt; side: 'left' | 'right'; stem: number; drop: boolean }
+    let best: (Try & { at: Pt; cost: number; home: boolean; covered: Map<number, number> }) | null = null
+    /** `base`: what the tag costs before anything is under it. */
+    const offer = (t: Try, anchor: Pt, base: number) => {
+      const [ax, ay] = t.foot
+      const x0 = t.side === 'right' ? ax : ax - w + 1
+      const x1 = x0 + w
+      const y0 = t.drop ? ay + t.stem : ay - t.stem - h
+      const y1 = y0 + h
+      if (Math.hypot(Math.max(Math.abs(x0 - mid), Math.abs(x1 - mid)), Math.max(Math.abs(y0 - mid), Math.abs(y1 - mid))) > INSIDE * mid * CAMERA.limb) return
+      for (const [x, y] of cloud) {
+        if (x > x0 - 2 && x < x1 + 2 && y > y0 - 2 && y < y1 + 2) return // under the plate
+        if (Math.abs(x - ax) < 2 && (t.drop ? y > ay + 1.5 && y < ay + t.stem : y < ay - 1.5 && y > ay - t.stem)) return // under the stem
+      }
+      const cells = new Map<number, number>()
+      for (let j = Math.max(0, Math.floor((y0 - 1) / CELL_PX)); j <= Math.min(n - 1, Math.floor((y1 + 1) / CELL_PX)); j++)
+        for (let i = Math.max(0, Math.floor((x0 - 1) / CELL_PX)); i <= Math.min(n - 1, Math.floor((x1 + 1) / CELL_PX)); i++) {
+          const who = owner[j * n + i]
+          if (who === me + 1) return // the place it names
+          if (who) cells.set(who, (cells.get(who) ?? 0) + 1)
+        }
+      let cost = base + COST.stem * (t.stem - STEMS[0]) + (t.drop ? COST.drop : 0)
+      const covered = new Map<number, number>()
+      for (const [who, count] of cells) {
+        const share = count / area[who]
+        cost += (baked[who - 1].draw === 'symbol' ? COST.symbol * share : COST.hidden * share * share) + COST.area * count * CELL_PX * CELL_PX
+        covered.set(who, share)
+      }
+      const home = covered.has(homeIndex + 1)
+      // A plate on the home shape loses to any plate that is not.
+      if (!best || (home === best.home ? cost < best.cost : !home)) best = { ...t, at: anchor, cost, home, covered }
+    }
+
+    if (b.draw === 'symbol') {
+      const partner = partnerOf.get(b)
+      // Two partners open away from each other when nothing else decides.
+      const shy = partner && b.label[0] < partner.label[0] ? 'right' : 'left'
+      const spot = symbolAt(b, yaw, pitch, size)!
+      const d = symbolSize(size)
+      for (const drop of [false, true])
+        for (const stem of STEMS)
+          for (const side of ['right', 'left'] as const)
+            offer({ foot: [spot[0], spot[1] + (d / 2 + d / 6 + 2) * (drop ? 1 : -1)], side, stem, drop }, b.label, partner ? (side === shy ? COST.apart : 0) : side === 'left' ? COST.left : 0)
+    } else {
+      const main = b.kept[0][0]
+      /** The mainland's north edge at a longitude, or null where the mainland does not reach. */
+      const northAt = (lon: number): Pt | null => {
+        let top = -Infinity
+        for (let i = 0; i < main.length - 1; i++) {
+          const p = main[i]
+          const q = main[i + 1]
+          if (p[0] > lon !== q[0] > lon) top = Math.max(top, p[1] + ((lon - p[0]) * (q[1] - p[1])) / (q[0] - p[0]))
+        }
+        return Number.isFinite(top) ? [lon, top] : null
+      }
+      const [lx] = at(b.label)
+      const STEPS = 48
+      for (let i = 0; i <= STEPS; i++) {
+        const anchor = northAt(b.box[0] + ((b.box[2] - b.box[0]) * (i + 0.5)) / (STEPS + 1))
+        if (!anchor) continue
+        const [ax, ay] = at(anchor)
+        for (const stem of STEMS)
+          for (const side of ['right', 'left'] as const) offer({ foot: [ax, ay], side, stem, drop: false }, anchor, COST.far * Math.abs(ax - lx) + (side === 'left' ? COST.left : 0))
+      }
+    }
+    const round3 = (p: Pt): Pt => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]
+    const found = best as (Try & { at: Pt; covered: Map<number, number> }) | null
+    if (!found) {
+      // Nothing free (it has not happened): the northernmost point of everything, where nothing can be above.
+      const top = b.draw === 'symbol' ? b.label : b.kept.flatMap((poly) => poly[0]).reduce((a, p) => (p[1] > a[1] ? p : a))
+      return { tag: { at: round3(top), side: 'right', stem: STEMS[0] }, covers: 'no free spot' }
+    }
+    const tag: Tag = { at: round3(found.at), side: found.side, stem: found.stem }
+    if (found.drop) tag.drop = true
+    const covers = [...found.covered].map(([who, share]) => `${baked[who - 1].place.iso} ${Math.max(1, Math.round(share * 100))}%`).join(', ')
+    return { tag, covers }
+  }
+  for (const b of baked) {
+    const [desktop, phone] = STYLES.map((style) => tagFor(b, style))
+    b.tag = desktop.tag
+    b.tagPhone = phone.tag
+    b.covers = [desktop.covers, phone.covers]
   }
 }
 
@@ -440,9 +665,6 @@ const inner = (
 ).map((line) => densify(line, MAX_LINE_DEG))
 
 // ---------- the land ----------
-
-// Every country merged: all land, no borders inside, and its coast is exactly the coast of the visited shapes.
-const allLand = merge(world, countries.geometries as never[]).coordinates as Poly[]
 
 // How far is a point from the nearest visited place? Brute force against a sample of their outlines.
 const samples: number[][] = []
@@ -713,13 +935,14 @@ const headerPlaces: AtlasPlace[] = baked.map((b) => {
     label: b.label,
     turn: b.turn,
     tag: b.tag,
+    tagPhone: b.tagPhone,
     box: b.box.map((v) => Math.round(v * 1000) / 1000) as [number, number, number, number],
   }
   if (b.mesh) {
     out.vertices = [fillXY.length / 2, b.mesh.points.length]
     out.indices = [fillIndex.length, b.mesh.triangles.length]
     out.rings = b.mesh.rings
-    for (const p of b.mesh.points) fillXY.push(q(p[0]), q(p[1]))
+    for (const p of b.mesh.points) fillXY.push(q(wrapLon(p[0])), q(p[1]))
     fillIndex.push(...b.mesh.triangles)
   }
   const partner = partnerOf.get(b)
@@ -872,14 +1095,33 @@ const symbolSvg = symbols
   })
   .join('')
 
+// Near the limb the coast fades, as on the live globe (LINE_VERTEX in shaders.ts): there it is a
+// matter of depth, and on the picture depth is distance from the middle, so a round mask does it.
+const coastFade = (() => {
+  const STOPS = 8
+  const stops: string[] = []
+  for (let k = 0; k <= STOPS; k++) {
+    const z = LIMB_FADE.full + ((LIMB_FADE.gone - LIMB_FADE.full) * k) / STOPS
+    const radius = (Math.sqrt(1 - z * z) * FOCAL) / (CAMERA.distance - z) / CAMERA.limb // as a share of the limb's
+    const grey = Math.round(nearLimb(z) * 255)
+    stops.push(`<stop offset="${radius.toFixed(4)}" stop-color="rgb(${grey},${grey},${grey})"/>`)
+  }
+  return (
+    `<radialGradient id="f" gradientUnits="userSpaceOnUse" cx="${BOX / 2}" cy="${BOX / 2}" r="${(BOX / 2) * CAMERA.limb}">${stops.join('')}</radialGradient>` +
+    `<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${BOX}" height="${BOX}"><rect width="${BOX}" height="${BOX}" fill="url(#f)"/></mask>`
+  )
+})()
+
+// data-hash: `npm run check` compares it with the list, so a picture left over from an older list is caught.
 const still = [
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}" fill="none" stroke-linejoin="round">`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}" fill="none" stroke-linejoin="round" data-hash="${hash}">`,
   `<style>path,.e{vector-effect:non-scaling-stroke}.b{stroke-width:1px}@media (max-width:519.98px){.b{stroke-width:.75px}}</style>`,
+  `<defs>${coastFade}</defs>`,
   `<path stroke="${INK}" stroke-opacity=".14" d="${pathData(multiLine(grid), 6)}"/>`,
   `<path fill="${INK}" fill-opacity=".06" fill-rule="evenodd" d="${pathData(multiPolygon(land), 5)}"/>`,
   `<path fill="${INK}" fill-rule="evenodd" d="${pathData(multiPolygon(visitedShapes), 2)}"/>`,
   `<path fill="${ORANGE}" fill-rule="evenodd" d="${pathData(multiPolygon(homeShapes), 2)}"/>`,
-  `<path stroke="${INK}" stroke-opacity=".55" d="${pathData(multiLine(coastLines), 2)}"/>`,
+  `<path mask="url(#m)" stroke="${INK}" stroke-opacity=".55" d="${pathData(multiLine(coastLines), 2)}"/>`,
   `<path class="b" stroke="${PAPER}" d="${pathData(multiLine(inner), 2)}"/>`,
   `<circle class="e" cx="${BOX / 2}" cy="${BOX / 2}" r="${(BOX / 2) * CAMERA.limb}" stroke="${INK}"/>`,
   symbolSvg,
@@ -919,11 +1161,13 @@ const row = (label: string, rawBytes: number, zip: number, note = '') =>
 
 say(`Globe baked from ${places.length} places, hash ${hash}`)
 say()
-say('place                  km2      px2  draw    kept dropped  points triangles  label point       tag')
+say('place                  km2      px2  draw    kept dropped  points triangles  label point')
 for (const b of baked) {
   say(
-    `${b.place.name.padEnd(16)} ${Math.round(b.km2).toLocaleString('en-US').padStart(9)} ${b.px2.toFixed(1).padStart(8)}  ${b.draw.padEnd(6)} ${String(b.kept.length).padStart(5)} ${String(b.dropped.length).padStart(7)} ${String(b.mesh?.points.length ?? 0).padStart(7)} ${String((b.mesh?.triangles.length ?? 0) / 3).padStart(9)}  ${`[${b.label}]`.padEnd(17)} ${b.draw === 'symbol' ? `symbol, ${b.tag.side}${partnerOf.has(b) ? `, pushed apart from ${partnerOf.get(b)!.place.name}` : ''}` : `[${b.tag.at}] ${b.tag.side}, stem ${b.tag.stem}`}`,
+    `${b.place.name.padEnd(16)} ${Math.round(b.km2).toLocaleString('en-US').padStart(9)} ${b.px2.toFixed(1).padStart(8)}  ${b.draw.padEnd(6)} ${String(b.kept.length).padStart(5)} ${String(b.dropped.length).padStart(7)} ${String(b.mesh?.points.length ?? 0).padStart(7)} ${String((b.mesh?.triangles.length ?? 0) / 3).padStart(9)}  ${`[${b.label}]`.padEnd(17)} ${b.draw === 'symbol' ? `symbol${partnerOf.has(b) ? `, pushed apart from ${partnerOf.get(b)!.place.name}` : ''}` : ''}`,
   )
+  for (const [where, tag, covers] of [['desktop', b.tag, b.covers?.[0]], ['phone', b.tagPhone, b.covers?.[1]]] as const)
+    if (tag) say(`${''.padEnd(16)} tag, ${where.padEnd(7)}: ${tag.drop ? 'below' : 'above'} ${tag.side.padEnd(5)} stem ${tag.stem}${b.draw === 'shape' ? ` at [${tag.at}]` : ''}${covers ? `, plate on ${covers}` : ''}`)
   if (b.dropped.length)
     say(`${''.padEnd(16)} dropped (lon, lat): ${b.dropped.map((poly) => `(${centroidOf(poly).map((v) => v.toFixed(1))})`).join(' ')}`)
 }
