@@ -46,10 +46,10 @@ function Preview({ app, film, on }: { app: App; film: AppFilm; on: boolean }) {
 }
 
 /** The apps on the home page, in one band on ink: the newest app and its launch film, and a row for
- *  each of the others. Pointing at a row puts that app on the screen until the pointer leaves.
- *  The rows stand beside the film only where that works: from 1280 px with a mouse (the `beside:`
- *  variant in index.css). Everywhere else they are a grid under it, and each says what its app is
- *  in a line of its own (.home-row__line).
+ *  each of the others. Moving a mouse over a row, or focusing it, puts that app on the screen until
+ *  the pointer or the focus leaves. The rows stand beside the film only where that works: from
+ *  1280 px with a mouse (the `beside:` variant in index.css). Everywhere else they are a grid under
+ *  it, and each says what its app is in a line of its own (.home-row__line).
  *  Which app is the newest is SPOTLIGHT in apps.ts; `npm run check` makes sure it has a film. */
 export function HomeApps() {
   const spot = appBySlug(SPOTLIGHT)
@@ -68,8 +68,9 @@ export function HomeApps() {
     setSeen((list) => (list.includes(slug) ? list : [...list, slug]))
     setOn(true)
   }
+  // On a move, not on entering: a page that scrolls under a resting mouse must not change the screen.
   const point = (slug: string) => (event: PointerEvent) => {
-    if (event.pointerType === 'mouse') show(slug)
+    if (event.pointerType === 'mouse' && !(on && last === slug)) show(slug)
   }
   const hide = () => setOn(false)
   const dim = (slug: string) => on && last !== slug
@@ -129,7 +130,7 @@ export function HomeApps() {
         <div className="flex flex-col md:col-span-12 beside:col-span-3">
           <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={hide}>
             {rows.map((app) => (
-              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerEnter={point(app.slug)} onFocus={() => show(app.slug)} onBlur={hide}>
+              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerMove={point(app.slug)} onFocus={() => show(app.slug)} onBlur={hide}>
                 <Link
                   to={`/apps/${app.slug}`}
                   className="group flex h-full min-h-[3.75rem] flex-col py-2.5 transition-opacity duration-500 beside:justify-center"
