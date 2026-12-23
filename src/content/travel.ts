@@ -47,6 +47,19 @@ export const places: Place[] = [
   { iso: 'MO', id: '446', name: 'Macau', status: 'visited', kind: 'region', of: 'China' },
 ]
 
+/** The words of the section, for both About pages and the plain-text page. The numbers are counted where they are printed. */
+export const travelText = {
+  label: "Where I've been",
+  /** After the counted number: "20 countries," and then, quieter, "so far." */
+  heading: ['countries,', 'so far.'],
+  lead: [`I live in ${homeCity.name}.`, 'Everything else here was a trip.'],
+  /** The right cell of the home row, and the head of the kilometre column. */
+  home: 'Home',
+  distance: `km from ${homeCity.name}`,
+  key: { home: 'Home', visited: 'Been there', symbol: 'Too small to draw' },
+  hint: 'Drag to turn',
+} as const
+
 /** The numbers the section prints. Counted, never typed. */
 export function travelCounts(list: readonly Place[] = places) {
   const regions = list.filter((place) => place.kind === 'region').length

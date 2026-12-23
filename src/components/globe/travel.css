@@ -1,0 +1,226 @@
+/* Where I've been: the list of places and the key under the globe.
+   Imported by src/sections/Travel.tsx and src/phone/Travel.tsx, not by src/index.css.
+   Colours are written out: inside .ground-paper the site's colour variables are swapped.
+   The quiet tones are ink at 60% or more on paper, which is 5:1 for small text. */
+
+/* ---- the key and the hint under the globe ---- */
+
+.travel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center; /* a key entry's baseline is its square's foot, not its text's */
+  justify-content: space-between;
+  gap: 0.375rem 1.5rem;
+  container-type: inline-size;
+}
+.travel-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+}
+.travel-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.travel-key i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: #0b0b0b;
+}
+.travel-key i[data-kind='home'] { background: #ff4a17; }
+/* The town symbol, as the globe draws it: a ring with a dot. */
+.travel-key i[data-kind='symbol'],
+.travel-row__symbol {
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0 1.5px, transparent 2px);
+}
+.travel-key i[data-kind='symbol'] { color: #0b0b0b; }
+
+/* "Drag to turn" is only true while the live globe is there (not for the still picture). */
+.travel-hint {
+  margin-left: auto;
+  visibility: hidden;
+}
+.travel-map:has(.globe[data-live]) .travel-hint { visibility: visible; }
+/* Under a small globe (the 1024 px page) the key and the hint do not fit on one line:
+   the hint then takes the second line on purpose, under the key's first word. */
+@container (max-width: 30rem) {
+  .travel-hint {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ---- the index on the desktop page: two columns of rows on hairlines ---- */
+
+.travel-index { position: relative; }
+
+.travel-rows {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), auto);
+  column-gap: 1.25rem;
+}
+.travel-rows li { border-top: 1px solid rgb(11 11 11 / 0.15); }
+.travel-rows li[data-end] { border-bottom: 1px solid rgb(11 11 11 / 0.15); }
+
+.travel-row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.25rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 0.375rem 0 0.25rem;
+  color: #0b0b0b;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
+  white-space: nowrap;
+  /* The row fills its cell, so the ring goes inside it. */
+  outline-offset: -2px;
+  transition: background-color 0.12s linear, color 0.12s linear;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A finger needs more than a mouse (tablets get this page too). */
+@media (pointer: coarse) {
+  .travel-row { min-height: 2.75rem; }
+}
+
+.travel-row__code,
+.travel-row__km {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: rgb(11 11 11 / 0.64);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+.travel-row__code { justify-self: start; }
+.travel-row__name {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+/* A region's country: Hong Kong and Macau are not countries of their own. It gives way first in a narrow column. */
+.travel-row__of {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  color: rgb(11 11 11 / 0.62);
+}
+.travel-row__symbol {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  color: rgb(11 11 11 / 0.7);
+}
+
+/* Home: the one orange in the list, as on the globe. Ink on orange is 5.8:1; orange type on paper would be 2.9:1. */
+.travel-row[data-home] .travel-row__code {
+  padding: 0.0625rem 0.1875rem 0;
+  margin-left: -0.1875rem;
+  background: #ff4a17;
+  color: #0b0b0b;
+}
+.travel-row[data-home] .travel-row__km { color: #0b0b0b; }
+
+/* Pointed at, in the list or on the globe. */
+.travel-row[data-on] { background: rgb(11 11 11 / 0.07); }
+@media (hover: hover) {
+  .travel-row:hover { background: rgb(11 11 11 / 0.07); }
+}
+
+/* Pressed: the row is the solid ink the place keeps on the globe; home keeps its orange. */
+.travel-row[aria-pressed='true'] {
+  background: #0b0b0b;
+  color: #f2f0eb;
+  outline-color: #f2f0eb;
+}
+.travel-row[aria-pressed='true'] :is(.travel-row__code, .travel-row__km, .travel-row__of, .travel-row__symbol) { color: rgb(242 240 235 / 0.72); }
+.travel-row[data-home][aria-pressed='true'] {
+  background: #ff4a17;
+  color: #0b0b0b;
+  outline-color: #0b0b0b;
+}
+.travel-row[data-home][aria-pressed='true'] :is(.travel-row__code, .travel-row__km) { color: #0b0b0b; }
+
+/* What the keys do, shown only while the keyboard is in the list. It hangs below, so nothing moves. */
+.travel-keys {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.75rem;
+  color: rgb(11 11 11 / 0.6);
+  visibility: hidden;
+}
+.travel-index:has(.travel-row:focus-visible) .travel-keys { visibility: visible; }
+
+/* ---- the phone page: pills in the sans face ---- */
+
+.travel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.travel-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: rgb(11 11 11 / 0.07);
+  color: #0b0b0b;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  outline-offset: 2px;
+  transition: background-color 0.12s linear, color 0.12s linear, scale 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.16s ease;
+}
+.travel-pill__of { color: rgb(11 11 11 / 0.65); }
+.travel-pill .travel-row__symbol { color: rgb(11 11 11 / 0.7); }
+.travel-pill[data-home] { background: #ff4a17; }
+.travel-pill[data-home] .travel-pill__of { color: #0b0b0b; }
+.travel-pill[data-on] { background: rgb(11 11 11 / 0.16); }
+.travel-pill[aria-pressed='true'] {
+  background: #0b0b0b;
+  color: #f2f0eb;
+}
+.travel-pill[aria-pressed='true'] :is(.travel-pill__of, .travel-row__symbol) { color: rgb(242 240 235 / 0.72); }
+/* Home, pressed: it stays the orange it is on the globe and takes an ink ring. */
+.travel-pill[data-home][aria-pressed='true'] {
+  background: #ff4a17;
+  color: #0b0b0b;
+  box-shadow: inset 0 0 0 2px #0b0b0b;
+}
+.travel-pill[data-home][aria-pressed='true'] .travel-pill__of { color: #0b0b0b; }
+
+/* The globe on the phone is wider than the screen and runs off both sides, so Europe is bigger.
+   Top and bottom of the limb stay whole. The strip cuts what hangs over, so the page does not scroll sideways. */
+.travel-bleed {
+  margin-inline: -1.25rem;
+  overflow: hidden;
+  overflow: clip;
+}
+.travel-bleed .globe {
+  width: 128vw;
+  margin-left: -14vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel-row,
+  .travel-pill { transition: none; }
+}
