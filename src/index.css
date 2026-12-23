@@ -19,6 +19,14 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Home, the apps: the rows stand beside the film, where pointing at one shows it on the screen.
+   That takes the width and a mouse; a wide touch screen keeps the grid under the film. */
+@custom-variant beside {
+  @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
 :root {
   --header-h: 3.5rem;
   --gutter: 1.25rem;
@@ -443,6 +451,32 @@ html.lenis, html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .home-preview,
   .home-preview__app { transition: none; }
+}
+
+/* Home, the app rows: what the app is, in a line under its name. Where the rows stand beside the
+   film (the `beside` variant above), pointing at a row shows that on the screen instead, so the
+   line is left to screen readers there (the same box as .sr-only). */
+.home-row__line {
+  display: block;
+  margin-top: 0.625rem;
+  padding-bottom: 0.375rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  text-wrap: pretty;
+  color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+}
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .home-row__line {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* A section that arrives as a sheet: big rounded top corners laid over the ground before it. */

@@ -47,6 +47,9 @@ function Preview({ app, film, on }: { app: App; film: AppFilm; on: boolean }) {
 
 /** The apps on the home page, in one band on ink: the newest app and its launch film, and a row for
  *  each of the others. Pointing at a row puts that app on the screen until the pointer leaves.
+ *  The rows stand beside the film only where that works: from 1280 px with a mouse (the `beside:`
+ *  variant in index.css). Everywhere else they are a grid under it, and each says what its app is
+ *  in a line of its own (.home-row__line).
  *  Which app is the newest is SPOTLIGHT in apps.ts; `npm run check` makes sure it has a film. */
 export function HomeApps() {
   const spot = appBySlug(SPOTLIGHT)
@@ -73,8 +76,8 @@ export function HomeApps() {
 
   return (
     <section aria-labelledby="apps-title" className="px-5 py-16 md:px-12 md:py-20 lg:py-[min(11vh,6.5rem)]">
-      <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 xl:gap-y-0">
-        <div className="grid gap-x-8 gap-y-8 md:col-span-12 md:grid-cols-2 md:items-end lg:col-span-5 lg:flex lg:flex-col lg:items-start lg:justify-between xl:col-span-3">
+      <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 beside:gap-y-0">
+        <div className="flex flex-col items-start justify-between gap-y-8 md:col-span-5 beside:col-span-3">
           <h2 id="apps-title" className="font-display text-[clamp(3rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]">
             {countWord(apps.length)} apps.
           </h2>
@@ -112,7 +115,7 @@ export function HomeApps() {
         </div>
 
         {spot?.film && (
-          <div ref={screen} onPlayCapture={hide} className="relative md:col-span-12 lg:col-span-7 xl:col-span-6">
+          <div ref={screen} onPlayCapture={hide} className="relative md:col-span-7 beside:col-span-6">
             <Film film={spot.film} name={spot.name} />
             <div aria-hidden="true" className="home-preview" data-on={on}>
               {seen.map((slug) => {
@@ -123,32 +126,38 @@ export function HomeApps() {
           </div>
         )}
 
-        <div className="flex flex-col md:col-span-12 xl:col-span-3">
-          <ul className="grid gap-x-8 md:grid-cols-3 xl:flex xl:flex-1 xl:flex-col" onPointerLeave={hide}>
+        <div className="flex flex-col md:col-span-12 beside:col-span-3">
+          <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={hide}>
             {rows.map((app) => (
-              <li key={app.slug} className="border-t border-paper/15 xl:flex-1" onPointerEnter={point(app.slug)} onFocus={() => show(app.slug)} onBlur={hide}>
+              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerEnter={point(app.slug)} onFocus={() => show(app.slug)} onBlur={hide}>
                 <Link
                   to={`/apps/${app.slug}`}
-                  className="group flex h-full min-h-[3.75rem] items-center gap-3.5 py-2.5 transition-opacity duration-500"
+                  className="group flex h-full min-h-[3.75rem] flex-col py-2.5 transition-opacity duration-500 beside:justify-center"
                   style={{ opacity: dim(app.slug) ? 0.45 : 1 }}
                 >
-                  <AppIcon app={app} size={40} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-sans text-[1.15rem] font-semibold leading-[1.15] tracking-[-0.03em]">
-                      {app.name}
-                      <span className="sr-only">, </span>
+                  <span className="flex items-center gap-3.5">
+                    <AppIcon app={app} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-sans text-[1.15rem] font-semibold leading-[1.15] tracking-[-0.03em]">
+                        {app.name}
+                        <span className="sr-only">, </span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-[0.7rem] text-paper/55">
+                        {KIND_LABEL[app.kind]}
+                        <span className="sr-only">. </span>
+                      </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[0.7rem] text-paper/55">{KIND_LABEL[app.kind]}</span>
-                    <span className="sr-only">. {app.tagline}</span>
+                    <span aria-hidden="true" className="label text-paper/45 transition-[translate,color] duration-500 ease-out-expo group-hover:translate-x-1.5 group-hover:text-paper">
+                      →
+                    </span>
                   </span>
-                  <span aria-hidden="true" className="label text-paper/45 transition-[translate,color] duration-500 ease-out-expo group-hover:translate-x-1.5 group-hover:text-paper">
-                    →
-                  </span>
+                  {/* One element: a line to read where the screen cannot show the app, and only spoken where it can. */}
+                  <span className="home-row__line">{app.tagline}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link to="/apps" className="label flex min-h-11 items-center justify-between gap-2 border-t border-paper/15 text-paper/60 transition-colors duration-500 hover:text-paper xl:min-h-[3.25rem]">
+          <Link to="/apps" className="label flex min-h-11 items-center justify-between gap-2 border-t border-paper/15 text-paper/60 transition-colors duration-500 hover:text-paper beside:min-h-[3.25rem]">
             All {apps.length} apps <span aria-hidden="true">→</span>
           </Link>
         </div>
