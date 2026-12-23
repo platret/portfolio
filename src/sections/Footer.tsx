@@ -1,3 +1,4 @@
+import { Bubble } from '../components/Bubble'
 import CopyField from '../components/design/CopyField'
 import PowderLight from '../components/design/PowderLight'
 import { LatestCommit } from '../components/LatestCommit'
@@ -31,11 +32,16 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               Open in mail <span aria-hidden="true">↗</span>
             </a>
           </div>
-          <ul className="flex flex-wrap gap-x-6 text-[0.7rem] md:text-xs">
+          <ul className="flex flex-wrap gap-x-7 text-[0.7rem] md:text-xs">
             {site.links.map((link) => (
               <li key={link.label}>
                 <a href={link.href} target="_blank" rel="noreferrer" className={LINK}>
-                  {link.label}
+                  <span className="sign-name">
+                    <span aria-hidden="true" className="sign-name__logo">
+                      <Bubble sign={{ mark: link.mark }} />
+                    </span>
+                    {link.label}
+                  </span>
                 </a>
               </li>
             ))}

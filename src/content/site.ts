@@ -1,3 +1,5 @@
+import type { MarkId } from './marks.ts'
+
 export type NowItem = {
   label: string
   value: string
@@ -55,9 +57,10 @@ export const site = {
     { label: 'Languages', list: ['TypeScript', 'Java', 'Swift'] },
     { label: 'Tools', list: ['React', 'Spring Boot', 'SwiftUI'] },
   ] as Fact[],
+  /** `mark` is the logo that stands in front of the name in the footer (src/content/marks.ts). */
   links: [
-    { label: 'GitHub', href: GITHUB_URL },
-    { label: 'LinkedIn', href: LINKEDIN_URL },
-    { label: 'X', href: X_URL },
-  ],
+    { label: 'GitHub', href: GITHUB_URL, mark: 'github' },
+    { label: 'LinkedIn', href: LINKEDIN_URL, mark: 'linkedin' },
+    { label: 'X', href: X_URL, mark: 'x' },
+  ] satisfies { label: string; href: string; mark: MarkId }[],
 }

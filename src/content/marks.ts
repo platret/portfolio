@@ -1,6 +1,7 @@
 // Pure data: no imports from the bundler, the DOM or React.
 // The logos and photos that stand next to a word in the running text, and the words they belong to.
-// Files in public/images/marks. Logos: Devicon (MIT); Claude and CSS from svgl; the Swiss flag from flag-icons (MIT).
+// Files in public/images/marks. Logos: Devicon (MIT); Claude and CSS from svgl; LinkedIn and X from Simple Icons (CC0);
+// the Swiss flag from flag-icons (MIT).
 // The marks belong to their owners. Photos, all CC0:
 //   iphone  commons.wikimedia.org/wiki/File:Cosmic_Orange_iPhone_17_Pro_Max.jpg, Ahmad Ali Karim
 //   mac     flickr.com/photos/90649494@N05/24268617074, ohrie (the screen filled with orange)
@@ -30,6 +31,8 @@ export const marks = {
   chrome: { ground: '#ffffff' },
   cloudflare: { ground: '#ffffff' },
   github: { ground: '#ffffff' },
+  linkedin: { ground: '#0a66c2' },
+  x: { ground: '#0b0b0b' },
   homebrew: { ground: '#ffffff' },
   tailwind: { ground: '#0b1120' },
   node: { ground: '#ffffff' },
