@@ -10,7 +10,8 @@ import { useFitText } from '../hooks/useFitText'
 const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 md:min-h-0'
 
 /** The closing scene of every page: the hero's orange returns with the one action, the email.
- *  Construct Design's Copy field copies it with a press. `compact` trims the top space on inner pages. */
+ *  Construct Design's Copy field copies it with a press (it never presses itself: `autoplay` is off).
+ *  `compact` trims the top space on inner pages. */
 export function Footer({ compact = false }: { compact?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLAnchorElement>(null)
@@ -30,7 +31,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       </h2>
 
       <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-14">
-        <CopyField command={site.email} prompt="→" tone="#ff4a17" label="Copy email address" sound={false} />
+        <CopyField command={site.email} prompt="→" tone="#ff4a17" label="Copy email address" sound={false} autoplay={false} />
         <a href={`mailto:${site.email}`} className="label inline-flex min-h-11 items-center gap-2 border-b border-ink/30 transition-[color,border-color] duration-500 hover:border-ink" data-contact-link>
           Open in mail <span aria-hidden="true">↗</span>
         </a>
