@@ -4,7 +4,7 @@ import PowderLight from '../components/design/PowderLight'
 import { LatestCommit } from '../components/LatestCommit'
 import { site } from '../content/site'
 
-const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 md:min-h-6'
+const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 pointer-fine:min-h-6'
 
 /** The closing scene of every page: the hero's orange returns with the one action, the email, and a sun
  *  going down behind the last lines. Construct Design's Copy field copies the address with a press (it never
@@ -13,15 +13,15 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   return (
     <footer id="contact" className={`site-footer ground-orange relative overflow-hidden pt-16 ${compact ? 'md:pt-[min(12vh,9vw)]' : 'md:pt-[min(18vh,12vw)]'}`}>
       <div className="px-5 md:px-12">
-        <div className="label mb-10 flex items-end justify-between text-ink/70 md:mb-14">
+        <div className="label mb-10 flex items-end justify-between text-ink/80 md:mb-14">
           <span>Contact</span>
           <span>Say hi</span>
         </div>
 
         {/* One line across the page from 1024px, so nothing stands empty beside it. Two lines below that. */}
-        <h2 className="font-display text-[clamp(3.2rem,9vw,9rem)] leading-[0.86] tracking-[-0.05em] lg:whitespace-nowrap lg:text-[clamp(5rem,9.4vw,11rem)]">
+        <h2 className="font-display text-[clamp(3.2rem,9vw,9rem)] leading-[0.86] tracking-[-0.05em] lg:whitespace-nowrap lg:text-[9.4vw]">
           Got an idea? <br className="lg:hidden" />
-          <span className="text-ink/55">Write me.</span>
+          <span className="text-ink/60">Write me.</span>
         </h2>
 
         {/* Every way to reach me on one row: the address to copy or open on the left, the profiles on the right. */}
@@ -38,7 +38,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
                 <a href={link.href} target="_blank" rel="noreferrer" className={LINK}>
                   <span className="sign-name">
                     <span aria-hidden="true" className="sign-name__logo">
-                      <Bubble sign={{ mark: link.mark }} />
+                      <Bubble sign={{ mark: link.mark }} lazy />
                     </span>
                     {link.label}
                   </span>
@@ -54,7 +54,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       <PowderLight tone="#f2f0eb" ground="#ff4a17" grain={0.6} speed={0.8}>
         <div className="px-5 pb-[clamp(8rem,min(24vh,22vw),14rem)] md:px-12">
           <LatestCommit look="wide" />
-          <div className="flex items-baseline justify-between gap-6 border-t border-ink/20 pt-5 text-[0.7rem] text-ink/70 md:text-xs">
+          <div className="flex items-baseline justify-between gap-6 border-t border-ink/20 pt-5 text-[0.7rem] text-ink/80 md:text-xs">
             <span>© 2026 {site.name}</span>
             <span>{site.location}</span>
           </div>

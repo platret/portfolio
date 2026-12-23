@@ -8,11 +8,11 @@ import { signOf } from '../lib/signs'
 // The small pictures that stand in a line of text, sized in em so they fit any type size.
 // They are decoration: the word beside them says the same, so screen readers skip them.
 
-function MarkBubble({ id }: { id: MarkId }) {
+function MarkBubble({ id, lazy = false }: { id: MarkId; lazy?: boolean }) {
   const mark: Mark = marks[id]
   return (
     <span className="bubble" style={{ background: mark.ground }}>
-      <img src={asset(`images/marks/${id}.svg`)} alt="" width={48} height={48} decoding="async" className={mark.ground ? 'size-[76%]' : 'size-full'} />
+      <img src={asset(`images/marks/${id}.svg`)} alt="" width={48} height={48} loading={lazy ? 'lazy' : undefined} decoding="async" className={mark.ground ? 'size-[76%]' : 'size-full'} />
     </span>
   )
 }
@@ -21,9 +21,9 @@ function Photo({ id, className }: { id: PhotoId; className?: string }) {
   return <img src={asset(`images/marks/${id}.webp`)} alt="" {...photos[id]} decoding="async" className={className} />
 }
 
-/** The picture that goes with a word. */
-export function Bubble({ sign }: { sign: Sign }) {
-  if ('mark' in sign) return <MarkBubble id={sign.mark} />
+/** The picture that goes with a word. `lazy` is for marks far down the page, such as the footer's. */
+export function Bubble({ sign, lazy = false }: { sign: Sign; lazy?: boolean }) {
+  if ('mark' in sign) return <MarkBubble id={sign.mark} lazy={lazy} />
   if ('app' in sign) {
     const app = appBySlug(sign.app)
     return app?.icon ? (

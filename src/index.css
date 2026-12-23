@@ -502,6 +502,8 @@ html.lenis, html.lenis body {
 
 /* The footer's sun: its light fades in from the top of its band, so it is never cut off by a straight
    edge when the pointer carries it up to the last lines. */
+/* In the footer the logos stand free, not in a pill, so they keep to the column's edge. */
+.site-footer .sign-name__logo { margin-left: 0; }
 .site-footer .pl-canvas {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
   mask-image: linear-gradient(to bottom, transparent, #000 45%);
