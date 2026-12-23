@@ -428,6 +428,23 @@ html.lenis, html.lenis body {
   letter-spacing: -0.02em;
 }
 .home-portrait:focus-visible { outline-offset: 4px; border-radius: 1.375rem; }
+/* Home, the apps: what a row puts on the screen in place of the film. It lies over the whole figure. */
+.home-preview,
+.home-preview__app {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease-out;
+}
+.home-preview { background: #0a0a0a; }
+.home-preview[data-on="true"],
+.home-preview__app[data-on="true"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .home-preview,
+  .home-preview__app { transition: none; }
+}
+
 /* A section that arrives as a sheet: big rounded top corners laid over the ground before it. */
 .sheet { border-radius: 1.75rem 1.75rem 0 0; }
 @media (min-width: 48rem) { .sheet { border-radius: 3rem 3rem 0 0; } }

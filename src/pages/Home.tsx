@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import { prefetch } from '../router/router'
-import { AppRail } from '../sections/AppRail'
 import { Figures } from '../sections/Figures'
 import { Hero } from '../sections/Hero'
+import { HomeApps } from '../sections/HomeApps'
 import { HomeDoors } from '../sections/HomeDoors'
-import { Launch } from '../sections/Launch'
 import { Statement } from '../sections/Statement'
 
 export default function Home() {
@@ -19,13 +18,12 @@ export default function Home() {
     return () => clearTimeout(timer)
   }, [])
 
-  // Orange scene, paper statement, ink launch film and apps, paper results, ink index, orange close (the footer).
+  // Orange scene, paper statement, the apps and the newest one's film on ink, paper results, ink index, orange close (the footer).
   return (
     <>
       <Hero />
       <Statement />
-      <Launch />
-      <AppRail />
+      <HomeApps />
       <Figures />
       <HomeDoors />
     </>
