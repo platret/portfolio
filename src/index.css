@@ -395,10 +395,14 @@ html.lenis, html.lenis body {
   .home-hero .krn-root { --design-h: 82svh; }
 }
 
-/* Home, under the hero: the sentence with small pictures in it, at the size of a desktop headline. */
+/* Home, under the hero: the sentence with small pictures in it, at the size of a desktop headline.
+   It breaks after "full-stack" and nowhere better, and its second line is 13.82em long: at 6.9% of
+   the box that line fills 95% of the width, the first one 72%. The rest is room for a font that
+   sets a little wider. */
+.home-line-box { container-type: inline-size; }
 .home-line {
   text-wrap: balance;
-  font-size: clamp(2.5rem, 5.9vw, 6.75rem);
+  font-size: clamp(2.5rem, 6.9cqw, 8rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.05em;

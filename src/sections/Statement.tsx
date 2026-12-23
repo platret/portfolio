@@ -70,29 +70,32 @@ export function Statement() {
           About
         </h2>
 
-        <p className="home-line font-sans">
-          <span className="bubble-word">
-            I’m {site.name}
-            <Link to="/about" aria-label={`About ${site.name}`} className="hit">
-              <Pop>
-                <PortraitBubble />
+        {/* The box is what the sentence is sized by: its second line fills the width at every size. */}
+        <div className="home-line-box">
+          <p className="home-line font-sans">
+            <span className="bubble-word">
+              I’m {site.name}
+              <Link to="/about" aria-label={`About ${site.name}`} className="hit">
+                <Pop>
+                  <PortraitBubble />
+                </Pop>
+              </Link>
+              ,
+            </span>{' '}
+            a <span className="bubble-word">full-stack</span>{' '}
+            <span className="bubble-word">
+              developer
+              <Pop order={1}>
+                <StackBubble signs={STACK} />
               </Pop>
-            </Link>
-            ,
-          </span>{' '}
-          a <span className="bubble-word">full-stack</span>{' '}
-          <span className="bubble-word">
-            developer
-            <Pop order={1}>
-              <StackBubble signs={STACK} />
-            </Pop>
-          </span>{' '}
-          in{' '}
-          <span className="bubble-word">
-            Zurich
-            <ZurichButton />.
-          </span>
-        </p>
+            </span>{' '}
+            in{' '}
+            <span className="bubble-word">
+              Zurich
+              <ZurichButton />.
+            </span>
+          </p>
+        </div>
 
         <div className="mt-10 grid grid-cols-12 items-start gap-x-8 gap-y-8 border-t border-ink/15 pt-8 md:mt-[min(5vh,3rem)] xl:items-end">
           <div className="col-span-5 md:col-span-4 md:row-span-2 lg:col-span-3 xl:row-span-1">
