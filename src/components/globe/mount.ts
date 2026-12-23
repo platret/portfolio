@@ -16,6 +16,17 @@ export type MountedGlobe = {
   destroy(): void
 }
 
+/** True when the browser hands out a WebGL 2 context, which is what three draws with. The test context is given back at once. */
+function canDraw(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return gl !== null
+  } catch {
+    return false
+  }
+}
+
 /**
  * Loads the engine and the baked data side by side and starts the globe in `root`.
  * `atlasUrl` is asset('globe/atlas.bin'). Call it from one effect and call destroy() in its cleanup:
@@ -27,6 +38,9 @@ export function mountGlobe(root: HTMLElement, atlasUrl: string, options: GlobeOp
   const stop = new AbortController()
   const ready = (async () => {
     try {
+      // No WebGL 2, no globe: asked here, three is not downloaded for nothing and does not write its
+      // own errors to the console. The still picture is the whole globe then.
+      if (!canDraw()) return null
       const [engine, atlas] = await Promise.all([import('./engine.ts'), loadAtlas(atlasUrl, stop.signal)])
       if (dead || !atlas) return null
       handle = engine.createGlobe(root, atlas, options)
