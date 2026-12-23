@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Arrow } from '../components/Arrow'
 import { PortraitBubble, SignName, StackBubble, ZurichButton } from '../components/Bubble'
 import { Pop } from '../components/RichText'
@@ -13,43 +13,28 @@ const STACK: Sign[] = [{ mark: 'react' }, { mark: 'swift' }, { mark: 'java' }]
 /** The first sentence of the about text is said aloud, the rest follows in a quieter voice. */
 const [CARE, ...REST] = site.about.text.split(/(?<=\.)\s+/)
 
-const PICTURES = [
-  { file: 'alex', width: 830, height: 1296 },
-  { file: 'alex-flowers', width: 842, height: 886 },
-]
-
 /** Alex cut out in front of an orange card, head above its edge: the door to the About page, where
  *  the same card is tapped through. He comes up from behind the card once, when the page reaches
- *  him. Under a mouse he ducks and comes back pulling a face. */
+ *  him. */
 function PortraitDoor() {
   const ref = useRef<HTMLDivElement>(null)
   const seen = useInView(ref)
   const reduced = useReducedMotion()
-  const [face, setFace] = useState(false)
-  const at = face && !reduced ? 1 : 0
   return (
     <div ref={ref}>
-      <Link
-        to="/about"
-        className="home-portrait group"
-        onPointerEnter={(event) => event.pointerType === 'mouse' && setFace(true)}
-        onPointerLeave={() => setFace(false)}
-      >
+      <Link to="/about" className="home-portrait group">
         <span className="portrait__card" />
         <span className="portrait__stage">
-          {PICTURES.map(({ file, width, height }, i) => (
-            <img
-              key={file}
-              src={asset(`images/${file}.webp`)}
-              alt={i === 0 ? site.portrait.alt : ''}
-              width={width}
-              height={height}
-              loading="lazy"
-              decoding="async"
-              data-on={(seen || reduced) && i === at}
-              className={`portrait__${file}`}
-            />
-          ))}
+          <img
+            src={asset('images/alex.webp')}
+            alt={site.portrait.alt}
+            width={830}
+            height={1296}
+            loading="lazy"
+            decoding="async"
+            data-on={seen || reduced}
+            className="portrait__alex"
+          />
         </span>
         <span className="home-portrait__more">
           More about me
