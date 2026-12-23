@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppStage } from '../components/apps/AppStage'
 import { Film } from '../components/apps/Film'
@@ -75,6 +75,14 @@ export function HomeApps() {
   const hide = () => setOn(false)
   const dim = (slug: string) => on && last !== slug
 
+  // Escape puts the film back, wherever the focus is.
+  useEffect(() => {
+    if (!on) return
+    const key = (event: KeyboardEvent) => event.key === 'Escape' && setOn(false)
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [on])
+
   return (
     <section aria-labelledby="apps-title" className="px-5 py-16 md:px-12 md:py-20 lg:py-[min(11vh,6.5rem)]">
       <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 beside:gap-y-0">
@@ -130,16 +138,18 @@ export function HomeApps() {
         <div className="flex flex-col md:col-span-12 beside:col-span-3">
           <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={hide}>
             {rows.map((app) => (
-              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerMove={point(app.slug)} onFocus={() => show(app.slug)} onBlur={hide}>
+              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerMove={point(app.slug)} onFocus={(event) => event.target.matches(':focus-visible') && show(app.slug)} onBlur={hide}>
                 <Link
                   to={`/apps/${app.slug}`}
-                  className="group flex h-full min-h-[3.75rem] flex-col py-2.5 transition-opacity duration-500 beside:justify-center"
-                  style={{ opacity: dim(app.slug) ? 0.45 : 1 }}
+                  className="group flex h-full min-h-[3.75rem] flex-col py-2.5 beside:justify-center"
                 >
                   <span className="flex items-center gap-3.5">
-                    <AppIcon app={app} size={40} />
+                    {/* The rows that are not on the screen step back: icon and name only, so the small lines stay readable. */}
+                    <AppIcon app={app} size={40} className={`w-10 transition-opacity duration-500 ${dim(app.slug) ? 'opacity-45' : ''}`} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-sans text-[1.15rem] font-semibold leading-[1.15] tracking-[-0.03em]">
+                      <span
+                        className={`block truncate font-sans text-[1.15rem] font-semibold leading-[1.15] tracking-[-0.03em] transition-opacity duration-500 ${dim(app.slug) ? 'opacity-60' : ''}`}
+                      >
                         {app.name}
                         <span className="sr-only">, </span>
                       </span>
