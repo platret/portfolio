@@ -3,6 +3,10 @@
    Colours are written out: inside .ground-paper the site's colour variables are swapped.
    The quiet tones are ink at 60% or more on paper, which is 5:1 for small text. */
 
+/* The globe with its key. A press in the list scrolls it back into view below the header
+   (useTravel.ts reads this margin). On the phone page the variable is the notch's height. */
+.travel-map { scroll-margin-top: var(--header-h, 0px); }
+
 /* ---- the key and the hint under the globe ---- */
 
 .travel-foot {
@@ -105,17 +109,22 @@
   text-transform: uppercase;
 }
 .travel-row__code { justify-self: start; }
+/* The kilometres keep their distance from the name, also in the narrowest column. */
+.travel-row__km { margin-left: 0.5rem; }
+/* One line high, and what does not fit on it wraps out of sight: in a narrow column the quiet
+   note goes whole, never as "Chi…" (a screen reader still hears "Hong Kong, China"). */
 .travel-row__name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.3125rem;
+  gap: 0 0.3125rem;
   min-width: 0;
-}
-/* A region's country: Hong Kong and Macau are not countries of their own. It gives way first in a narrow column. */
-.travel-row__of {
-  min-width: 0;
+  height: 1.2em;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+/* A region's country: Hong Kong and Macau are not countries of their own. */
+.travel-row__of {
+  flex: none;
   font-size: 0.8125rem;
   color: rgb(11 11 11 / 0.62);
 }
@@ -209,15 +218,18 @@
 .travel-pill[data-home][aria-pressed='true'] .travel-pill__of { color: #0b0b0b; }
 
 /* The globe on the phone is wider than the screen and runs off both sides, so Europe is bigger.
-   Top and bottom of the limb stay whole. The strip cuts what hangs over, so the page does not scroll sideways. */
+   Top and bottom of the limb stay whole: on a low screen (a phone on its side) the height sets the
+   size, and the disc stands whole in the middle. The strip cuts what hangs over, so the page does
+   not scroll sideways. */
 .travel-bleed {
+  --globe-w: min(128vw, 92svh);
   margin-inline: -1.25rem;
   overflow: hidden;
   overflow: clip;
 }
 .travel-bleed .globe {
-  width: 128vw;
-  margin-left: -14vw;
+  width: var(--globe-w);
+  margin-left: calc((100vw - var(--globe-w)) / 2);
 }
 
 @media (prefers-reduced-motion: reduce) {
