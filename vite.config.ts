@@ -17,6 +17,9 @@ export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss(), seo()],
   build: {
+    // three is one library in one chunk of about 540 kB (133 kB gzipped) that only the globe asks
+    // for, after the page is up. It cannot be made smaller by splitting, so the warning starts above it.
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         codeSplitting: { groups: VENDOR.map(([name, test]) => ({ name, test })) },
