@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Arrow } from '../components/Arrow'
 import { PortraitBubble, SignName, StackBubble, ZurichButton } from '../components/Bubble'
 import { Pop } from '../components/RichText'
@@ -12,6 +12,22 @@ import { Link } from '../router/router'
 const STACK: Sign[] = [{ mark: 'react' }, { mark: 'swift' }, { mark: 'java' }]
 /** The first sentence of the about text is said aloud, the rest follows in a quieter voice. */
 const [CARE, ...REST] = site.about.text.split(/(?<=\.)\s+/)
+
+/** The words in the about text that the orange marker is pulled under. */
+const PEN = 'how an interface feels'
+const [BEFORE_PEN, AFTER_PEN] = CARE.split(PEN)
+
+/** A stroke of the orange marker under a few words. It is drawn once, when the page reaches it;
+ *  with reduced motion it is simply there (index.css, .home-mark). */
+function Marker({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const seen = useInView(ref, '0px 0px -22% 0px')
+  return (
+    <span ref={ref} className="home-mark" data-on={seen}>
+      {children}
+    </span>
+  )
+}
 
 /** Alex cut out in front of an orange card, head above its edge: the door to the About page, where
  *  the same card is tapped through. He comes up from behind the card once, when the page reaches
@@ -88,7 +104,16 @@ export function Statement() {
           </div>
 
           <p className="col-span-12 text-pretty font-sans text-[clamp(1.35rem,2.15vw,2.2rem)] font-medium leading-[1.18] tracking-[-0.025em] md:col-span-8 lg:col-span-9 xl:col-span-6">
-            {CARE} <span className="text-ink/55">{REST.join(' ')}</span>
+            {AFTER_PEN === undefined ? (
+              CARE
+            ) : (
+              <>
+                {BEFORE_PEN}
+                <Marker>{PEN}</Marker>
+                {AFTER_PEN}
+              </>
+            )}{' '}
+            <span className="text-ink/55">{REST.join(' ')}</span>
           </p>
 
           <dl className="col-span-12 grid grid-cols-2 gap-x-8 gap-y-6 md:col-span-8 md:col-start-5 lg:col-span-9 lg:col-start-4 xl:col-span-3 xl:col-start-auto xl:grid-cols-1">

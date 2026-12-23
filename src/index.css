@@ -440,6 +440,19 @@ html.lenis, html.lenis body {
   letter-spacing: -0.02em;
 }
 .home-portrait:focus-visible { outline-offset: 4px; border-radius: 1.375rem; }
+/* The orange marker under a few words of the about text: a strip over the lower half of the
+   letters that grows from the left, once (Statement.tsx sets data-on when the page reaches it). */
+.home-mark {
+  margin: 0 -0.06em;
+  padding: 0 0.06em;
+  white-space: nowrap;
+  background: linear-gradient(#ff4a17, #ff4a17) no-repeat 0 74% / 0% 48%;
+  transition: background-size 0.7s cubic-bezier(0.2, 0, 0, 1) 0.2s;
+}
+.home-mark[data-on="true"] { background-size: 100% 48%; }
+@media (prefers-reduced-motion: reduce) {
+  .home-mark { background-size: 100% 48%; transition: none; }
+}
 /* Home, the apps: what a row puts on the screen in place of the film. It lies over the whole figure. */
 .home-preview,
 .home-preview__app {
