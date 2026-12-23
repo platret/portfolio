@@ -191,7 +191,7 @@ const pages = new Set<string>(['/', ...nav.map((item) => item.to)])
 const anchors: Record<string, Set<string>> = {
   '/': new Set(['intro']),
   '/competitions': new Set<string>([...competitionIds, programme.id]),
-  '/about': new Set(['now']),
+  '/about': new Set(['now', 'travel']),
 }
 
 function checkLink(owner: string, to: string | undefined) {
