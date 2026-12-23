@@ -74,7 +74,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/sections`: the larger blocks the pages are made of
 - `src/components`: header, page head, section dock, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
 - `src/components/apps`: icon tile, dock, card, screen stage, kind filter, link ledger, screenshot strip, phone frame, previous and next
-- `src/hooks`: Lenis, media queries, count-up, in-view, fit-text, the easter eggs
+- `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
