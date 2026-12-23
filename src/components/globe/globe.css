@@ -1,0 +1,129 @@
+/* The globe. Imported by the globe component, not by src/index.css.
+   Colours are written out: inside .ground-paper the site's colour variables are swapped.
+
+   The markup the engine expects (engine.ts adds the canvas and the tag itself):
+     <div class="globe">                      the square box; the engine gets this element
+       <img class="globe-still" src="…/globe/still.svg" alt="" />
+     </div>
+   The box needs a width from its parent; it is always a square. */
+
+.globe {
+  position: relative;
+  aspect-ratio: 1;
+  /* Only the disc takes the pointer: the corners of the square belong to the page. */
+  border-radius: 50%;
+  /* A sideways swipe turns the globe, an up and down swipe scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The picture of the opening view. It is there from the first paint and stays when there is no WebGL. */
+.globe-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The engine sets data-live on the box when a frame is on the canvas, and takes it off when the
+   WebGL context is lost: the picture and the canvas swap in the same frame, drawn by the same camera. */
+.globe-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+.globe[data-live] .globe-canvas { visibility: visible; }
+.globe[data-live] .globe-still { visibility: hidden; }
+
+/* Two unseen layers for the site's custom cursor (see engine.ts). */
+.globe-tone,
+.globe-hit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+.globe-hit { display: none; }
+.globe-hit[data-on] { display: block; }
+
+/* The tag of the marked place: a small plate on a short stem that stands on the place's north edge. */
+.globe-tag {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.globe-tag__in {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+.globe-tag[data-on] .globe-tag__in { opacity: 1; }
+.globe-tag__stem {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--stem, 14px);
+  background: var(--globe-ink, #0b0b0b);
+}
+.globe-tag__plate {
+  position: absolute;
+  left: 0;
+  bottom: var(--stem, 14px);
+  display: flex;
+  gap: 0.5em;
+  padding: 0.2rem 0.45rem 0.15rem;
+  background: var(--globe-ink, #0b0b0b);
+  color: var(--globe-paper, #f2f0eb);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.globe-tag[data-side='left'] .globe-tag__plate {
+  left: auto;
+  right: -1px;
+}
+.globe-tag__code { opacity: 0.6; }
+.globe-tag[data-home] .globe-tag__stem { background: var(--globe-accent, #ff4a17); }
+.globe-tag[data-home] .globe-tag__plate {
+  background: var(--globe-accent, #ff4a17);
+  color: var(--globe-ink, #0b0b0b);
+}
+.globe-tag[data-home] .globe-tag__code { opacity: 1; }
+
+/* On the phone: the sans face, no small capitals, no code. */
+.globe-tag[data-style='phone'] .globe-tag__plate {
+  padding: 0.25rem 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.globe-tag[data-style='phone'] .globe-tag__code { display: none; }
+
+/* While only the picture shows (the WebGL context was lost), nothing of the moving globe stands on
+   it: the picture is the opening view with nothing marked. */
+.globe:not([data-live]) .globe-tag,
+.globe:not([data-live]) .globe-hit { display: none; }
