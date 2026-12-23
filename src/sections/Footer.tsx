@@ -1,11 +1,7 @@
-import { useRef } from 'react'
-import { m } from 'framer-motion'
 import BitDunes from '../components/design/BitDunes'
 import CopyField from '../components/design/CopyField'
 import { LatestCommit } from '../components/LatestCommit'
 import { site } from '../content/site'
-import { EASE_OUT, DUR } from '../lib/motion'
-import { useFitText } from '../hooks/useFitText'
 
 const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 md:min-h-0'
 
@@ -13,10 +9,6 @@ const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] 
  *  Construct Design's Copy field copies it with a press (it never presses itself: `autoplay` is off).
  *  `compact` trims the top space on inner pages. */
 export function Footer({ compact = false }: { compact?: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLAnchorElement>(null)
-  useFitText(containerRef, textRef, site.email)
-
   return (
     <footer id="contact" className={`ground-orange relative overflow-hidden px-5 pb-6 pt-16 md:px-12 md:pb-10 ${compact ? 'md:pt-[12vh]' : 'md:pt-[18vh]'}`}>
       <div className="label mb-10 flex items-end justify-between text-ink/70 md:mb-14">
@@ -35,25 +27,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         <a href={`mailto:${site.email}`} className="label inline-flex min-h-11 items-center gap-2 border-b border-ink/30 transition-[color,border-color] duration-500 hover:border-ink" data-contact-link>
           Open in mail <span aria-hidden="true">↗</span>
         </a>
-      </div>
-
-      <div ref={containerRef} className="mt-16 w-full md:mt-24" aria-hidden="true">
-        <m.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-          transition={{ duration: DUR.slow, ease: EASE_OUT }}
-        >
-          <a
-            ref={textRef}
-            href={`mailto:${site.email}`}
-            tabIndex={-1}
-            className="flex w-max origin-left items-center whitespace-nowrap font-display leading-[0.85] tracking-[-0.05em] transition-transform duration-[800ms] ease-out-expo motion-safe:hover:translate-x-[1vw] motion-safe:hover:-skew-x-6"
-            data-cursor="hover"
-          >
-            {site.email}
-          </a>
-        </m.div>
       </div>
 
       <LatestCommit look="wide" />
