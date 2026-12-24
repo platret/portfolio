@@ -127,7 +127,7 @@
 @layer base {
   /* One focus ring for everything. Utilities such as -outline-offset-2 still win where a row fills its container. */
   :where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ring, var(--color-accent));
     outline-offset: 3px;
   }
 
@@ -846,10 +846,14 @@ img[data-margin="true"] { scale: 1.26; }
 }
 
 .phone {
+  /* The focus ring is ink, since the orange one vanished on the orange home page. What lies inside a
+     black block gets it in paper; a black button on its own keeps the ink ring, on the ground around it. */
+  --ring: #0b0b0b;
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   font-weight: 500;
   letter-spacing: -0.01em;
+  & .bg-ink > * { --ring: #f2f0eb; }
 }
 
 /* No tiny mono capitals on a phone. */

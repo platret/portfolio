@@ -191,7 +191,7 @@ const css = `
 .rcd-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;flex:none;width:100%;height:60px;margin:0;padding:13px 18px;border:0;border-radius:10px;background:#0f1113;color:inherit;font:inherit;line-height:1.2;letter-spacing:normal;text-transform:none;text-align:left;cursor:pointer;overflow:hidden;appearance:none;-webkit-appearance:none;
   transition:height .6s cubic-bezier(.3,.9,.2,1),flex-grow .6s cubic-bezier(.3,.9,.2,1),background .4s;-webkit-tap-highlight-color:transparent}
 .rcd-card.rcd-open{height:148px;background:#15181b}
-.rcd-card:focus-visible{outline:2px solid #9cc3ff;outline-offset:2px}
+.rcd-card:focus-visible{outline:2px solid #0b0b0b;outline-offset:2px}
 .rcd-card:active{scale:.985}
 .rcd-years{flex:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;line-height:14px;color:rgba(255,255,255,.46);font-variant-numeric:tabular-nums}
 .rcd-name{flex:none;max-width:calc(100% - 34px);margin-top:3px;font-size:17px;line-height:20px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .6s cubic-bezier(.3,.9,.2,1),margin .6s cubic-bezier(.3,.9,.2,1)}
