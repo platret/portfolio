@@ -12,7 +12,7 @@ const H2 = 'font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracki
 /** The index stands in two columns: the first takes the odd row. */
 const PER_COLUMN = Math.ceil(ROWS.length / 2)
 
-/** The entrance of the About page's content columns. The label and the heading stand still. */
+/** The entrance of the globe. Everything there is to read stands still. */
 const enter = {
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
@@ -71,7 +71,7 @@ export function Travel() {
           </div>
         </m.div>
 
-        <m.div {...enter} className="travel-index lg:col-span-6 lg:row-start-2 lg:mt-12 lg:self-end xl:col-span-5">
+        <div className="travel-index lg:col-span-6 lg:row-start-2 lg:mt-12 lg:self-end xl:col-span-5">
           <p className="travel-head label flex justify-between gap-4 pb-2.5 text-ink/60">
             <span className="tabular-nums">
               {COUNTS.countries} countries, {COUNTS.regions} regions
@@ -103,7 +103,7 @@ export function Travel() {
           <p className="travel-keys label" aria-hidden="true">
             Arrow keys move. Enter marks. Esc releases.
           </p>
-        </m.div>
+        </div>
       </div>
     </section>
   )
