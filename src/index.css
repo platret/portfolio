@@ -131,6 +131,11 @@
     outline-offset: 3px;
   }
 
+  /* What the keyboard reaches comes to rest below the fixed header, not under it. */
+  :where(a, button, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-top: calc(var(--header-h) + 0.75rem);
+  }
+
   /* Anchor targets land below the fixed header. Lenis reads this value too. */
   :where([id]) {
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
