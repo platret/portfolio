@@ -13,6 +13,8 @@ type Props = {
   poster?: string
   /** Where the pause button sits. 'top' for a picture whose lower edge is cut off. */
   corner?: 'top' | 'bottom'
+  /** A link over the loop already says what it shows, so a screen reader is not told twice. */
+  described?: boolean
 }
 
 const BUTTON =
@@ -22,7 +24,7 @@ const CORNER = { top: 'right-3 top-3', bottom: 'bottom-3 right-3 md:bottom-4 md:
 /** A short muted loop in place of a screenshot. It loads nothing until it is near the screen,
  *  plays only while at least half of it is in view, and has a pause button (anything that moves
  *  for more than five seconds needs one). Reduced motion gets the still screenshot. */
-export function ShotVideo({ shot, width, height, still, poster = shot.file, corner = 'bottom' }: Props) {
+export function ShotVideo({ shot, width, height, still, poster = shot.file, corner = 'bottom', described = false }: Props) {
   const reduced = useReducedMotion()
   const ref = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
@@ -57,7 +59,8 @@ export function ShotVideo({ shot, width, height, still, poster = shot.file, corn
         loop
         playsInline
         preload="none"
-        aria-label={shot.alt}
+        aria-label={described ? undefined : shot.alt}
+        aria-hidden={described || undefined}
         className="block h-auto w-full"
         style={{ aspectRatio: `${width} / ${height}` }}
       />

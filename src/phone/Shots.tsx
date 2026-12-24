@@ -52,7 +52,7 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
                     <a {...viewer.link(i)} href={asset(shot.file)} target="_blank" rel="noreferrer" className="absolute inset-0 z-[1]">
                       <span className="sr-only">Open the full-size screenshot: {shot.alt}</span>
                     </a>
-                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} corner="top" />
+                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} corner="top" described />
                   </div>
                 ) : (
                   <a {...viewer.link(i)} href={asset(shot.file)} target="_blank" rel="noreferrer" className="block">
