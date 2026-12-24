@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { apps, KIND_LABEL } from '../content/apps'
-import { nav } from '../content/nav'
+import { nav, pressPage } from '../content/nav'
 import { site } from '../content/site'
 import { orderedApps } from '../lib/apps'
 import { useIsTouch } from '../hooks/useIsTouch'
@@ -27,6 +27,7 @@ function buildCommands(): Command[] {
   const pages: Command[] = [
     go('home', 'Home', () => void navigate('/'), 'start hero'),
     ...nav.map((item) => go(item.id, item.label, () => void navigate(item.to), item.blurb)),
+    go('press', pressPage.label, () => void navigate(pressPage.to), 'media logo icon screenshots download article'),
     go('contact', 'Contact', goToContact, 'email say hi'),
   ]
 
