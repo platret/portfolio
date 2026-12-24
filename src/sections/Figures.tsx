@@ -15,7 +15,14 @@ function Row({ figure, index, active, instant }: { figure: Figure; index: number
   const body = (
     <>
       <span className="font-display text-[clamp(5rem,17vw,16rem)] leading-[0.8] tracking-[-0.06em] tabular-nums md:col-span-7" style={{ transitionDelay: `${index * 80}ms` }}>
-        {n}
+        {/* With letters after it, the number keeps the places of all its digits from the start, so the letters stay where they are. */}
+        {figure.suffix
+          ? [...String(n).padStart(String(figure.value).length, '0')].map((digit, i, all) => (
+              <span key={i} className={i < all.length - String(n).length ? 'invisible' : undefined}>
+                {digit}
+              </span>
+            ))
+          : n}
         <span className="text-[#e03c0c]">{figure.suffix}</span>
       </span>
       <span className="mt-5 block md:col-span-5 md:mt-0 md:pb-[1.2vw]">
