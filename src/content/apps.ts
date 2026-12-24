@@ -53,10 +53,10 @@ export type App = {
   /** A download, a release with a build in it, or a store page. Needs installLabel.
    *  A release that only holds the source is not an install: link the repository instead. */
   installUrl?: string
-  /** The words shown in the Install row: 'Download DMG from GitHub Releases'. */
+  /** The words shown in the Install row, few enough for one line: 'Download DMG'. What it needs to run stands in `platforms`. */
   installLabel?: string
   /** The Homebrew command that installs it, on one line and word for word as the app's public README gives it
-   *  (several lines joined with ' && '). A copy field on the app page from 1024 px. Needs installUrl. */
+   *  (several lines joined with ' && '). A copy field on the app page from 1280 px. Needs installUrl. */
   installCommand?: string
   /** True when the code exists but is private. Shows 'Private repository' instead of a link. */
   isPrivateRepo: boolean
@@ -85,7 +85,7 @@ export type App = {
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
   film?: AppFilm
   /** Pages of the app's own site that answer a question of their own: how to start, what changed, a demo.
-   *  Each is a row right after the website. Two at most, so the links still fit beside the name. `demo` marks the app
+   *  Each is a row after the website and the download. Two at most, so the links still fit beside the name. `demo` marks the app
    *  itself running in the browser: on a phone it is then a button too, before the website. */
   pages?: { label: string; value: string; url: string; demo?: boolean }[]
   /** Other places the app is listed, such as app directories. Shown as rows under the links. */
@@ -393,7 +393,7 @@ export const apps: App[] = [
       { label: 'Changelog', value: 'What’s new', url: 'https://backstage.alexplatret.com/changelog/' },
     ],
     installUrl: 'https://github.com/platret/backstage/releases/latest',
-    installLabel: 'Download DMG from GitHub Releases (macOS 14+)',
+    installLabel: 'Download DMG',
     installCommand: 'brew trust platret/tap && brew install --cask platret/tap/backstage',
     isPrivateRepo: false,
     icon: 'images/apps/backstage/icon.png',
@@ -479,7 +479,7 @@ export const apps: App[] = [
       { label: 'Changelog', value: 'What’s new', url: 'https://tabbit.alexplatret.com/changelog/' },
     ],
     installUrl: 'https://github.com/platret/tabbit/releases/latest',
-    installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
+    installLabel: 'Download DMG',
     installCommand: 'brew tap platret/tap && brew trust platret/tap && brew install --cask tabbit',
     isPrivateRepo: false,
     icon: 'images/apps/tabbit/icon.png',
@@ -562,7 +562,7 @@ export const apps: App[] = [
       'Switchboard is my control centre for Claude agents. A small host runs on my Mac with my own Claude Code login, and I give it project folders and agents with names and roles. Every command, edit and web request an agent wants to make waits for my answer, on the Mac or on the phone, and the first answer wins.\n\nI built the host, the web app and native apps for Mac and iPhone that all stay in sync. The Mac app installs from a disk image, brings its own host and walks you through setup on first launch. It is not notarized, so the first launch needs right-click, Open. The screenshots show demo projects and demo agents.',
     year: '2026',
     kind: 'tool',
-    platforms: ['macOS', 'iPhone', 'Web'],
+    platforms: ['macOS 14+ (Apple silicon)', 'iPhone', 'Web'],
     stack: ['TypeScript', 'Node', 'Claude Agent SDK', 'SQLite', 'WebSocket', 'React', 'Tailwind', 'SwiftUI'],
     status: 'Mac app download and source on GitHub, v2.1.0',
     highlights: [
@@ -573,7 +573,7 @@ export const apps: App[] = [
     ],
     repoUrl: 'https://github.com/platret/switchboard',
     installUrl: 'https://github.com/platret/switchboard/releases/tag/v2.1.0',
-    installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
+    installLabel: 'Download DMG',
     isPrivateRepo: false,
     icon: 'images/apps/switchboard/icon.png',
     card: { tint: '#98a6ff' },
@@ -670,7 +670,7 @@ export const apps: App[] = [
     repoUrl: 'https://github.com/platret/Smartii',
     liveUrl: 'https://platret.github.io/Smartii/',
     installUrl: 'https://github.com/platret/Smartii/releases/latest',
-    installLabel: 'Extension zip from GitHub Releases',
+    installLabel: 'Download extension zip',
     isPrivateRepo: false,
     icon: 'images/apps/smartii/icon-184.png',
     iconMargin: true,
