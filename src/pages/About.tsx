@@ -38,7 +38,7 @@ export default function About() {
           frame="#ff4a17"
           paper="lined"
           portrait={asset(site.portrait.src)}
-          street={asset('images/apps/sponsuno/01-home.jpg')}
+          street={asset('images/apps/sponsuno/copies/01-home-1080.webp')}
           desk={asset('images/rochade/mein-umzug.jpg')}
           captions={["that's me", 'Sponsuno, 2026', 'ROCHADE, in 24h']}
           tags={[
