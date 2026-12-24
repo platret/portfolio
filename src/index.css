@@ -1082,7 +1082,9 @@ img[data-margin="true"] { scale: 1.26; }
 .phone-filter ul {
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding-inline: var(--gutter);
+  /* Room for a pill's focus ring above and below, as in .phone-shots. */
+  padding: 0.375rem var(--gutter);
+  margin-block: -0.375rem;
   scrollbar-width: none;
 }
 .phone-filter ul::-webkit-scrollbar { display: none; }
