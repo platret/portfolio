@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import files from 'virtual:press'
 import type { App, AppShot } from '../../content/apps'
 import { fileFacts, kitCaption, kitShots, press, priceOf, type PressFile } from '../../content/press'
+import { useIsMobile } from '../../hooks/useIsTouch'
 import { linkLabel, repoLabel, shotSize } from '../../lib/apps'
 import { asset } from '../../lib/paths'
 import { Link } from '../../router/router'
@@ -27,6 +28,32 @@ function factsOf(app: App): Fact[] {
     ...(app.basedOn ? [{ label: 'Based on', value: app.basedOn.label, href: app.basedOn.url }] : []),
     { label: 'More', value: `The ${app.name} page`, to: `/apps/${app.slug}` },
   ]
+}
+
+function Facts({ app }: { app: App }) {
+  return (
+    <dl className="press-facts">
+      {factsOf(app).map((fact) => (
+        <div key={fact.label + fact.value}>
+          <dt>{fact.label}</dt>
+          <dd>
+            {fact.href ? (
+              <a href={fact.href} target="_blank" rel="noreferrer" data-cursor="hover" className="press-link hit">
+                {fact.value}
+                <span className="sr-only">, opens in a new tab</span>
+              </a>
+            ) : fact.to ? (
+              <Link to={fact.to} data-cursor="hover" className="press-link hit">
+                {fact.value}
+              </Link>
+            ) : (
+              fact.value
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
 }
 
 function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile }) {
@@ -59,8 +86,10 @@ function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile })
   )
 }
 
-/** One app's kit: its card with the zip and the facts on the left, texts and files on the right, `children` under them. */
+/** One app's kit: its card with the zip and the facts on the left, texts and files on the right, `children` under them.
+ *  On a phone the texts come straight after the card, and the facts after them. */
 export function PressApp({ app, children }: { app: App; children?: ReactNode }) {
+  const phone = useIsMobile()
   const kit = files.kits[app.slug]
   const text = press[app.slug]
   const shots = kitShots(app)
@@ -84,33 +113,14 @@ export function PressApp({ app, children }: { app: App; children?: ReactNode }) 
             <Arrow to="down" className="h-5 w-5" />
           </a>
         </div>
-        <dl className="press-facts">
-          {factsOf(app).map((fact) => (
-            <div key={fact.label + fact.value}>
-              <dt>{fact.label}</dt>
-              <dd>
-                {fact.href ? (
-                  <a href={fact.href} target="_blank" rel="noreferrer" data-cursor="hover" className="press-link hit">
-                    {fact.value}
-                    <span className="sr-only">, opens in a new tab</span>
-                  </a>
-                ) : fact.to ? (
-                  <Link to={fact.to} data-cursor="hover" className="press-link hit">
-                    {fact.value}
-                  </Link>
-                ) : (
-                  fact.value
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {!phone && <Facts app={app} />}
       </div>
 
       <div className="press-app__main">
         <CopyText title="One line" app={app.name} text={app.tagline} large />
         <CopyText title="Short text" app={app.name} text={text.short} large />
         <CopyText title="Long text" app={app.name} text={text.long} />
+        {phone && <Facts app={app} />}
         <div>
           <h3 className="label">
             {shots.length === 1 ? 'Screenshot' : 'Screenshots'}

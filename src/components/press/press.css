@@ -70,7 +70,8 @@
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 1rem;
-  padding-block: 0.625rem;
+  /* A link's area (.hit) is 45px high. A row is 46px, so two links one under the other never overlap. */
+  padding-block: 0.75rem;
   border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 .press-facts > div:first-child { border-top: 0; }
@@ -209,8 +210,9 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   .press-app__side { grid-column: span 4; grid-template-columns: minmax(0, 1fr); align-self: start; gap: 1.25rem; }
   .press-app__main { grid-column: 6 / -1; margin-top: 0; }
 }
-/* The card stays beside the texts and files it belongs to, where the window is tall enough for all of it. */
-@media (min-width: 64rem) and (min-height: 54rem) {
+/* The card stays beside the texts and files it belongs to, where the window is tall enough for all of it: the longest
+   (Tabbit) is 812px from 1280px of width and 860px below, under 80px of header. */
+@media (min-width: 64rem) and (min-height: 59rem), (min-width: 80rem) and (min-height: 56rem) {
   .press-app__side { position: sticky; top: calc(var(--header-h) + 1rem); }
 }
 
