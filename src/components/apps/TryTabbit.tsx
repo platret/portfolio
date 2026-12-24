@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { TryLine } from '../../content/apps'
 import './try-tabbit.css'
 
@@ -27,8 +27,9 @@ const nextWord = (ghost: string) => ghost.match(/^\s*\S+\s*/)?.[0] ?? ghost
  * in grey. Tab takes a word, the backtick all of them, Escape sends them away, and typing something
  * else makes them step aside. The suggestions are written by hand in src/content/apps.ts.
  *
- * Tab is only caught while the field has the focus and grey words are waiting. After Escape, after the
- * last word, with Shift, and everywhere else it moves on as always. Nothing here takes the focus by itself.
+ * Tab is only caught while the field has the focus and grey words are waiting or about to come: in the
+ * pause after a sentence it brings the next one at once. After Escape, after the last sentence, with
+ * Shift, and everywhere else it moves on as always. Nothing here takes the focus by itself.
  *
  * The field's own letters are see-through: the layer under it (.try__ink) draws them together with
  * the grey words and the caret, and both break their lines at the same places.
@@ -59,23 +60,27 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
   const done = text === full
   const finished = done && at === lines.length - 1
   const ghost = !dismissed && !composing && full.startsWith(text) ? full.slice(text.length) : ''
+  /** A finished sentence stands for a moment before the next one comes. */
+  const pausing = done && !finished && !dismissed
   /** Nothing is waiting and nothing will come by itself. */
-  const resting = !composing && !ghost && (!done || finished)
+  const resting = !composing && !ghost && !pausing
+
+  const advance = useCallback(() => {
+    const next = lines[at + 1]
+    setAt(at + 1)
+    setText(next.typed)
+    setTaken(null)
+    setSaid(`${next.typed.trim()}. Suggestion: ${next.ghost}`)
+  }, [at, lines])
 
   useEffect(() => () => window.clearTimeout(lift.current), [])
 
-  // The next sentence follows by itself, except after the last one.
+  // The next sentence follows by itself, except after the last one and after Escape.
   useEffect(() => {
-    if (!done || finished) return
-    const timer = window.setTimeout(() => {
-      const next = lines[at + 1]
-      setAt(at + 1)
-      setText(next.typed)
-      setTaken(null)
-      setSaid(`${next.typed.trim()}. Suggestion: ${next.ghost}`)
-    }, HOLD)
+    if (!pausing) return
+    const timer = window.setTimeout(advance, HOLD)
     return () => window.clearTimeout(timer)
-  }, [done, finished, at, lines])
+  }, [pausing, advance])
 
   // Words that were not typed leave the caret behind; it belongs after them.
   useLayoutEffect(() => {
@@ -120,22 +125,28 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
     if (event.key === 'Enter') return event.preventDefault()
     if (event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 'Tab' && !event.shiftKey) {
-      if (ghost) {
-        event.preventDefault()
-        held.current = true
-        window.clearTimeout(lift.current)
-        setDown('word')
-        take('word')
-      } else if (event.repeat && held.current) event.preventDefault()
-    } else if (event.key === '`' && ghost) {
+      // Held down since before the field had the focus, it is on its way through the page.
+      if (event.repeat && !held.current) return
+      if (event.repeat && !ghost) return event.preventDefault()
+      if (!ghost && !pausing) return
       event.preventDefault()
+      held.current = true
+      window.clearTimeout(lift.current)
+      setDown('word')
+      if (ghost) take('word')
+      else advance()
+    } else if (event.key === '`' && (ghost || done)) {
+      // Held down it counts once, and behind a finished sentence it is not a letter.
+      event.preventDefault()
+      if (event.repeat || (!ghost && !pausing)) return
       window.clearTimeout(lift.current)
       setDown('all')
-      take('all')
-    } else if (event.key === 'Escape' && ghost) {
+      if (ghost) take('all')
+      else advance()
+    } else if (event.key === 'Escape' && (ghost || pausing)) {
       event.preventDefault()
       setDismissed(true)
-      setSaid('Suggestion dismissed. Tab moves on.')
+      setSaid(ghost ? 'Suggestion dismissed. Tab moves on.' : 'Stopped. Tab moves on.')
     }
   }
 
@@ -154,8 +165,14 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
   /** On a Swiss or German keyboard the backtick waits for a second key, so it arrives as composed text. */
   function onCompositionEnd(value: string) {
     setComposing(false)
-    const before = value.endsWith('`') ? value.slice(0, -1) : null
-    if (before === null || dismissed || before.length >= full.length || !full.startsWith(before)) return
+    const before = value.replace(/`+$/, '')
+    if (before === value || dismissed || !full.startsWith(before)) return
+    if (before === full) {
+      setText(full)
+      if (at === lines.length - 1) return
+      press('all')
+      return advance()
+    }
     press('all')
     setTaken(before.length)
     setText(full)
@@ -284,7 +301,7 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
 
       {!tap && (
         <p id="try-keys" className="sr-only">
-          {ghost ? `Suggestion: ${ghost} Tab takes one word, the backtick takes all of it. Escape dismisses it, then Tab moves on.` : 'No suggestion. Tab moves on.'}
+          {ghost ? `Suggestion: ${ghost} Tab takes one word, the backtick takes all of it. Escape dismisses it, then Tab moves on.` : pausing ? 'The sentence is complete. Tab brings the next one. Escape stops, then Tab moves on.' : 'No suggestion. Tab moves on.'}
         </p>
       )}
       <p role="status" className="sr-only">
