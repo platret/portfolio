@@ -1132,7 +1132,7 @@ img[data-margin="true"] { scale: 1.26; }
 /* On the app's own colour the captions take the colour written there. */
 .phone-shots--tint p { color: inherit; opacity: 0.8; }
 
-.medal--phone { --medal: 8rem; }
+.medal--phone { --medal: min(8rem, 40vw); }
 
 /* An icon fills its tile there, and stands on light grounds without a plate behind it. */
 .phone .app-icon { background: none; }

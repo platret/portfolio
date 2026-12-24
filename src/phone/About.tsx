@@ -38,7 +38,7 @@ export default function About() {
           <ul className="mt-7 border-b border-ink/15">
             {roles.map((job) => (
               <li key={job.role} className="border-t border-ink/15 py-5">
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex items-baseline justify-between gap-x-4 max-[16rem]:flex-wrap">
                   <h3 className={NAME}>{job.role}</h3>
                   <p className={`flex-none text-[0.9375rem] ${QUIET}`}>{job.years}</p>
                 </div>

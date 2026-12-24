@@ -51,7 +51,7 @@ export default function Competitions() {
       <div className="mt-10 space-y-24 px-5">
         <article id={win.id} aria-labelledby={`${win.id}-title`}>
           <div className="relative w-fit">
-            <p aria-hidden="true" className={`${BIG} -ml-[0.04em] text-[clamp(10rem,56vw,15rem)]`}>
+            <p aria-hidden="true" className={`${BIG} -ml-[0.04em] text-[min(56vw,15rem)]`}>
               {win.short}
             </p>
             <div className="absolute -bottom-9 left-full -translate-x-[42%]">
@@ -92,7 +92,7 @@ export default function Competitions() {
         </article>
 
         <article id="zentralhack" aria-labelledby="zentralhack-title">
-          <p aria-hidden="true" className={`${BIG} -ml-[0.03em] text-[clamp(8.5rem,46vw,13rem)]`}>
+          <p aria-hidden="true" className={`${BIG} -ml-[0.03em] text-[min(46vw,13rem)]`}>
             24<span className="text-[#e03c0c]">h</span>
           </p>
           <img
@@ -139,7 +139,7 @@ export default function Competitions() {
         </article>
 
         <article id={final.id} aria-labelledby={`${final.id}-title`}>
-          <p aria-hidden="true" className={`${BIG} -ml-[0.03em] text-[clamp(6.5rem,35vw,10rem)] text-[#e03c0c]`}>
+          <p aria-hidden="true" className={`${BIG} -ml-[0.03em] text-[min(35vw,10rem)] text-[#e03c0c]`}>
             {final.short}
           </p>
           <h2 id={`${final.id}-title`} className={`mt-7 ${HEADING}`}>

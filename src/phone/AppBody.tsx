@@ -16,7 +16,8 @@ import { QUIET, TEXT } from './ui'
 const TryTabbit = lazy(() => import('../components/apps/TryTabbit').catch(() => ({ default: () => null })))
 
 const SMALL_HEAD = 'text-[1.375rem] font-bold leading-[1.15] tracking-[-0.04em]'
-const FACT = 'grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-t border-ink/15 py-3.5 text-[1rem] leading-[1.45]'
+// Under 16rem, a small phone with larger text, the value goes under its name.
+const FACT = 'grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 border-t border-ink/15 py-3.5 text-[1rem] leading-[1.45] max-[16rem]:grid-cols-1'
 
 /** Icon, name and kind side by side. `name` is the heading: an h1 on the page, the dialog's title in the sheet. */
 export function AppTop({ app, name, quiet = QUIET }: { app: App; name: ReactNode; quiet?: string }) {
@@ -24,7 +25,7 @@ export function AppTop({ app, name, quiet = QUIET }: { app: App; name: ReactNode
     <div className="flex items-center gap-4">
       <AppIcon app={app} size={96} className="w-[clamp(4.75rem,24vw,6rem)]" eager />
       <div className="min-w-0">
-        <div className="font-display text-[clamp(1.65rem,8.8vw,2.35rem)] leading-[1] tracking-[-0.055em]">{name}</div>
+        <div className="font-display text-[min(8.8vw,2.35rem)] leading-[1] tracking-[-0.055em]">{name}</div>
         <p className={`mt-1.5 text-[1rem] ${quiet}`}>
           {KIND_LABEL[app.kind]}, {app.year}
         </p>

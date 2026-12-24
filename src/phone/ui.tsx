@@ -5,10 +5,10 @@ import { Link } from '../router/router'
 
 /** The page name. */
 export const TITLE = 'font-display text-[clamp(2.9rem,14.4vw,4rem)] leading-[0.9] tracking-[-0.06em] outline-none'
-/** The name of a section. */
-export const HEADING = 'font-display text-[clamp(2.1rem,10.6vw,2.9rem)] leading-[0.95] tracking-[-0.055em]'
+/** The name of a section. No smallest size in rem: with larger text in the browser a long word would leave the screen. */
+export const HEADING = 'font-display text-[min(10.6vw,2.9rem)] leading-[0.95] tracking-[-0.055em]'
 /** The name of one thing in a list. */
-export const NAME = 'text-[1.5rem] font-bold leading-[1.1] tracking-[-0.045em]'
+export const NAME = 'text-[min(1.5rem,9vw)] font-bold leading-[1.1] tracking-[-0.045em]'
 export const TEXT = 'text-pretty text-[1.0625rem] leading-[1.55] tracking-[-0.01em]'
 export const QUIET = 'text-ink/65'
 

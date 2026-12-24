@@ -13,7 +13,7 @@ function Step({ item }: { item: HistoryItem }) {
   return (
     <li id={stepId(item)} className={item.upcoming ? 'rounded-[1.375rem] border-2 border-dashed border-ink/30 p-5' : 'border-t border-ink/15 pt-5'}>
       <p className={`mb-1.5 text-[0.9375rem] ${QUIET}`}>{kindLine(item)}</p>
-      <div className="flex items-start justify-between gap-5">
+      <div className="flex items-start justify-between gap-5 max-[16rem]:flex-wrap">
         <h3 className={`text-balance ${NAME}`}>{item.title}</h3>
         {item.figure && (
           <p aria-hidden="true" className="flex-none font-display text-[2.5rem] leading-[0.8] tracking-[-0.06em] text-[#e03c0c]">

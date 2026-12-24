@@ -24,7 +24,7 @@ export default function Press() {
               <li key={app.slug}>
                 <Link to={`${pressPage.to}#${app.slug}`} className="press press--icon block text-center">
                   <AppIcon app={app} size={72} className="mx-auto w-[min(100%,4.25rem)]" eager />
-                  <span className="mt-1.5 block text-[0.8125rem] font-semibold tracking-[-0.03em]">{app.name}</span>
+                  <span className="mt-1.5 block text-[min(0.8125rem,4.0625vw)] font-semibold tracking-[-0.03em]">{app.name}</span>
                 </Link>
               </li>
             ))}

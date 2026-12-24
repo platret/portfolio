@@ -195,7 +195,8 @@
   border-radius: 999px;
   background: rgb(11 11 11 / 0.07);
   color: #0b0b0b;
-  font-size: 1rem;
+  /* One line, so larger text in the browser stops where the longest name still fits the screen. */
+  font-size: min(1rem, 5vw);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -207,7 +208,7 @@
 .travel-pill__km { color: rgb(11 11 11 / 0.65); }
 /* A size down, so a pill still reads as its name first. */
 .travel-pill__km {
-  font-size: 0.875rem;
+  font-size: min(0.875rem, 4.375vw);
   font-variant-numeric: tabular-nums;
 }
 .travel-pill .travel-row__symbol { color: rgb(11 11 11 / 0.7); }

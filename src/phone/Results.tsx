@@ -25,7 +25,7 @@ export function Results() {
         return (
           <li key={item.id} className="border-t border-ink/15">
             <Link to={`/competitions#${item.id}`} className="press press--big block pb-6 pt-4">
-              <span className="block font-display text-[clamp(3rem,15.5vw,4.25rem)] leading-[0.9] tracking-[-0.065em]">
+              <span className="block font-display text-[min(15.5vw,4.25rem)] leading-[0.9] tracking-[-0.065em]">
                 {number}
                 <span className="text-[#e03c0c]">{rest}</span>
               </span>
