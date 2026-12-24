@@ -163,7 +163,7 @@ export function HomeApps() {
         )}
 
         <div className="flex flex-col md:col-span-12 beside:col-span-3">
-          <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={leave}>
+          <ul className="grid gap-x-8 md:grid-cols-2 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={leave}>
             {rows.map((app) => (
               <li
                 key={app.slug}
