@@ -18,7 +18,7 @@ export function AppCard({ app, wide, eager }: { app: App; wide: boolean; eager: 
     >
       <div className="p-5 pb-0 md:p-8 md:pb-0">
         <div className="flex items-start gap-4">
-          <AppIcon app={app} size={72} className="w-14 md:w-[4.5rem]" eager={eager} />
+          <AppIcon app={app} size={72} className="w-14 md:w-[4.5rem]" eager={eager} place="card" />
           <div className="min-w-0 flex-1 pt-0.5 md:pt-1.5">
             <h3 className="text-[1.75rem] font-bold leading-none tracking-[-0.045em] md:text-[2.4rem]">
               {/* The link's ::after covers the card, so the card is one target with one name. */}

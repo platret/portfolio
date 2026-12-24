@@ -1,6 +1,8 @@
 import type { App } from '../../content/apps'
 import { monogramOf } from '../../lib/apps'
 import { asset } from '../../lib/paths'
+import type { IconPlace } from '../../router/iconTravel'
+import './app-icon.css'
 
 type Props = {
   app: App
@@ -10,13 +12,20 @@ type Props = {
   className?: string
   /** Load at once instead of when it scrolls near the screen. */
   eager?: boolean
+  /** Marks an icon that travels between a list and the app's page (router/iconTravel.ts). */
+  place?: IconPlace
 }
 
 /** The app's icon, or a plate with its initial when it has none.
  *  Decorative everywhere: the app's name is always next to it. */
-export function AppIcon({ app, size, className, eager = false }: Props) {
+export function AppIcon({ app, size, className, eager = false, place }: Props) {
   return (
-    <span className={`app-icon ${className ?? ''}`} style={className ? undefined : { width: size }}>
+    <span
+      className={`app-icon ${className ?? ''}`}
+      style={className ? undefined : { width: size }}
+      data-app={place && app.slug}
+      data-place={place}
+    >
       {app.icon ? (
         <img src={asset(app.icon)} data-margin={app.iconMargin} alt="" width={size} height={size} decoding="async" loading={eager ? 'eager' : 'lazy'} />
       ) : (

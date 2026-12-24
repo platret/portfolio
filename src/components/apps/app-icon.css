@@ -1,0 +1,21 @@
+/* An app's icon on its way between a list and its page (src/router/iconTravel.ts).
+   The page itself has no name, so it is never turned into a picture: it changes, fades in, scrolls
+   and takes clicks as always, and only the icon lies above it. */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(app-icon) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* The same picture at two sizes: the new one covers the old at once, so nothing shines through halfway. */
+::view-transition-new(app-icon) {
+  animation: none;
+  mix-blend-mode: normal;
+}

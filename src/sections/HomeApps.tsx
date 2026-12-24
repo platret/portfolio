@@ -179,7 +179,7 @@ export function HomeApps() {
                 >
                   <span className="flex items-center gap-3.5">
                     {/* The rows that are not on the screen step back: icon and name only, so the small lines stay readable. */}
-                    <AppIcon app={app} size={40} className={`w-10 transition-opacity duration-500 ${dim(app.slug) ? 'opacity-45' : ''}`} />
+                    <AppIcon app={app} size={40} className={`w-10 transition-opacity duration-500 ${dim(app.slug) ? 'opacity-45' : ''}`} place="row" />
                     <span className="min-w-0 flex-1">
                       <span
                         className={`block truncate font-sans text-[1.15rem] font-semibold leading-[1.15] tracking-[-0.03em] transition-opacity duration-500 ${dim(app.slug) ? 'opacity-60' : ''}`}

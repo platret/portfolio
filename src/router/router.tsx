@@ -7,6 +7,7 @@ import { BASE, href } from '../lib/paths'
 import { focusTarget, jumpTo, scroll, scrollToId, scrollToTop, topOf } from '../lib/scroll'
 import { ROUTE_EVENT } from '../lib/ui'
 import LoadError from '../pages/LoadError'
+import { changePage, pressedIcon } from './iconTravel'
 import { decode, match, type PageComponent, type Params, type RouteDef } from './routes'
 
 // A small router that owns the moment a page changes: load the chunk first, then swap,
@@ -62,8 +63,16 @@ function setPending(value: boolean) {
 
 const phone = window.matchMedia(PHONE)
 
+/** Desktop pages whose chunk has arrived. An app's icon only travels to a page that is there at once. */
+const arrived = new Set<RouteDef>()
+
 /** The page for this screen: the phone layout when there is one, else the page itself. */
-const pageOf = (route: RouteDef) => (phone.matches && route.phone ? route.phone() : route.load())
+function pageOf(route: RouteDef) {
+  if (phone.matches && route.phone) return route.phone()
+  const page = route.load()
+  if (page instanceof Promise) page.then(() => arrived.add(route), () => {})
+  return page
+}
 
 const newKey = () => (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`)
 
@@ -288,7 +297,8 @@ async function onPop() {
   setPending(false)
 }
 
-export async function navigate(to: string, opts: { replace?: boolean; scroll?: boolean } = {}): Promise<void> {
+/** `from` is the link that was pressed: an app's icon next to it travels to the app's page. */
+export async function navigate(to: string, opts: { replace?: boolean; scroll?: boolean; from?: Element } = {}): Promise<void> {
   const { pathname, search, hash } = parse(to)
   const url = href(pathname) + search + hash
   const next = match(pathname)
@@ -349,6 +359,7 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
 
   const id = ++navigation
   const { route, params } = next
+  const travels = route.id === 'app' && arrived.has(route)
   let Component: PageComponent
   try {
     Component = await load(route, id)
@@ -360,24 +371,30 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
   }
   if (id !== navigation) return
 
-  rememberScroll()
-  const key = opts.replace ? state.key : newKey()
-  if (opts.replace) history.replaceState({ key }, '', url)
-  else history.pushState({ key }, '', url)
+  await changePage(
+    () => {
+      rememberScroll()
+      const key = opts.replace ? state.key : newKey()
+      if (opts.replace) history.replaceState({ key }, '', url)
+      else history.pushState({ key }, '', url)
 
-  setState({
-    route,
-    params,
-    pathname,
-    search: new URLSearchParams(search),
-    hash,
-    Component,
-    key,
-    action: opts.replace ? 'replace' : 'push',
-    commit: state.commit + 1,
-    sheet: null,
-  })
-  setPending(false)
+      setState({
+        route,
+        params,
+        pathname,
+        search: new URLSearchParams(search),
+        hash,
+        Component,
+        key,
+        action: opts.replace ? 'replace' : 'push',
+        commit: state.commit + 1,
+        sheet: null,
+      })
+      setPending(false)
+    },
+    travels ? pressedIcon(opts.from, params.slug) : undefined,
+    () => id === navigation,
+  )
 }
 
 /** Fetch a page's chunk ahead of the click. */
@@ -416,7 +433,7 @@ export function Link({ to, replace, scroll: keepScroll, onClick, onPointerEnter,
     onClick?.(event)
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || rest.target) return
     event.preventDefault()
-    void navigate(to, { replace, scroll: keepScroll })
+    void navigate(to, { replace, scroll: keepScroll, from: event.currentTarget })
   }
 
   return (

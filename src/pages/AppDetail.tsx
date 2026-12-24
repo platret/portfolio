@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { m } from 'framer-motion'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppPager } from '../components/apps/AppPager'
@@ -15,6 +16,7 @@ import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { appBySlug, shelfOf } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
+import { iconIsLanding } from '../router/iconTravel'
 import { Link } from '../router/router'
 import type { Params } from '../router/routes'
 
@@ -37,6 +39,8 @@ function strips(shots: AppShot[]): Strip[] {
 
 /** One app: where to open it, what it looks like, what it does and what it is built with. */
 export default function AppDetail({ params }: { params: Params }) {
+  // An icon that travels here from a list is already in sight: no entrance of its own.
+  const [landing] = useState(iconIsLanding)
   const app = appBySlug(params.slug)
   // The route's valid() has already sent unknown slugs to the Not found page.
   if (!app) return null
@@ -60,8 +64,8 @@ export default function AppDetail({ params }: { params: Params }) {
       >
         <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
-            <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
-              <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager />
+            <m.div initial={landing ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
+              <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
             </m.div>
             <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${HEAD_TITLE}`} />
             <m.p

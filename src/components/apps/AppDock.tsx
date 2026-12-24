@@ -38,7 +38,7 @@ export function AppDock() {
             <li key={app.slug}>
               <Link to={`/apps/${app.slug}`} className="group block p-1 md:p-1.5">
                 <span className="app-dock__icon block">
-                  <AppIcon app={app} size={96} className="w-full" eager />
+                  <AppIcon app={app} size={96} className="w-full" eager place="dock" />
                 </span>
                 <span className="sr-only md:not-sr-only md:mt-2 md:block md:text-center md:font-sans md:text-[0.8rem] md:text-[#f2f0eb]/75 md:group-hover:text-white">
                   {app.name}
