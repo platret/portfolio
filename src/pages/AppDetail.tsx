@@ -15,6 +15,7 @@ import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { pressPage } from '../content/nav'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { appBySlug, pagesInFacts, shelfOf } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { iconIsLanding } from '../router/iconTravel'
@@ -23,6 +24,9 @@ import type { Params } from '../router/routes'
 
 const LABEL = 'label text-paper/60'
 const FACT = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-4 text-[0.75rem] md:text-sm'
+const FACT_LINK = 'hit inline-block border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper active:opacity-60'
+// What the app is and where it opens is there to read right after the name starts to rise.
+const AFTER_NAME = { duration: 0.4, ease: EASE_OUT, delay: 0.1 }
 
 // Only Tabbit's page has it. If it cannot be loaded, the page is as it was without it.
 const TryTabbit = lazy(() => import('../components/apps/TryTabbit').catch(() => ({ default: () => null })))
@@ -45,6 +49,7 @@ function strips(shots: AppShot[]): Strip[] {
 export default function AppDetail({ params }: { params: Params }) {
   // An icon that travels here from a list is already in sight: no entrance of its own.
   const [landing] = useState(iconIsLanding)
+  const reduced = useReducedMotion()
   const app = appBySlug(params.slug)
   // The route's valid() has already sent unknown slugs to the Not found page.
   if (!app) return null
@@ -56,6 +61,7 @@ export default function AppDetail({ params }: { params: Params }) {
   const nameSize = app.name.length > 9 ? 'md:text-[min(8.4vw,12.5rem)]' : ''
   // With the command the head is taller. It is set closer then, so the film or the line to try still shows on the first screen.
   const close = app.installCommand !== undefined
+  const fade = { initial: reduced ? false : { opacity: 0 }, animate: { opacity: 1 }, transition: AFTER_NAME } as const
 
   return (
     <article aria-labelledby="app-name">
@@ -72,31 +78,27 @@ export default function AppDetail({ params }: { params: Params }) {
       >
         <div className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end ${close ? 'xl:mt-[3vh]' : ''}`}>
           <div className="md:col-span-8">
-            <m.div initial={landing ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
+            <m.div initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
             </m.div>
             <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${close ? 'xl:mt-6' : ''} ${HEAD_TITLE} ${nameSize}`} />
             <m.p
-              className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/75"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
+              className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/80"
+              {...fade}
             >
               {app.tagline}
             </m.p>
             {app.installCommand && (
               // The field is as wide as its command, and a command is read before it is run: only where the whole of it fits.
               <m.div
-                className="mt-6 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
+                className="mt-6 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btn]:after:absolute [&_.cpf-btn]:after:-inset-0.5 [&_.cpf-btn]:after:content-[''] [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
+                {...fade}
               >
                 <CopyField command={app.installCommand} tone="#ff4a17" label="Copy the Homebrew command" sound={false} autoplay={false} />
               </m.div>
             )}
           </div>
-          <m.div className="md:col-span-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}>
+          <m.div className="md:col-span-4" {...fade}>
             <LinkLedger app={app} />
           </m.div>
         </div>
@@ -126,21 +128,21 @@ export default function AppDetail({ params }: { params: Params }) {
             <h2 id="about-app" className="label text-ink/60">
               About {app.name}
             </h2>
-            <div className="mt-6 max-w-[58ch] space-y-5 text-[0.95rem] leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
+            <div className="mt-6 max-w-[58ch] space-y-5 text-base leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
               <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
             </div>
             {app.story && (
-              // Side by side only where each part still gets a readable line: this column is half the page.
-              <dl className="mt-12 grid gap-8 xl:grid-cols-2">
+              // One under the other: side by side in half a page, a line would hold no more than five words.
+              <dl className="mt-12 grid max-w-[52ch] gap-8 font-sans text-base leading-[1.6] text-ink/80">
                 <div>
                   <dt className="label text-ink">What I built</dt>
-                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
+                  <dd className="mt-2 text-pretty">
                     <RichText text={app.story.built} skip={app.slug} />
                   </dd>
                 </div>
                 <div>
                   <dt className="label text-ink">One deliberate choice</dt>
-                  <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
+                  <dd className="mt-2 text-pretty">
                     <RichText text={app.story.choice} skip={app.slug} />
                     {app.story.code && (
                       <a
@@ -148,7 +150,7 @@ export default function AppDetail({ params }: { params: Params }) {
                         target="_blank"
                         rel="noreferrer"
                         data-cursor="hover"
-                        className="hit mt-4 flex w-fit items-center whitespace-nowrap gap-1.5 border-b border-ink/40 text-ink transition-[border-color] duration-[600ms] ease-out-expo hover:border-ink"
+                        className="hit mt-4 flex w-fit items-center whitespace-nowrap gap-1.5 border-b border-ink/40 font-mono text-sm text-ink transition-[border-color] duration-[600ms] ease-out-expo hover:border-ink active:opacity-60"
                       >
                         {app.story.code.label}
                         <Arrow to="out" className="h-3.5 w-3.5" />
@@ -200,7 +202,7 @@ export default function AppDetail({ params }: { params: Params }) {
                       target="_blank"
                       rel="noreferrer"
                       data-cursor="hover"
-                      className="border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper"
+                      className={FACT_LINK}
                     >
                       {page.value}
                       <span className="sr-only">, opens in a new tab</span>
@@ -215,7 +217,7 @@ export default function AppDetail({ params }: { params: Params }) {
                     <Link
                       to={`/competitions#${competition.id}`}
                       data-cursor="hover"
-                      className="border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper"
+                      className={FACT_LINK}
                     >
                       {competition.name}
                     </Link>
@@ -228,7 +230,7 @@ export default function AppDetail({ params }: { params: Params }) {
                   <Link
                     to={`${pressPage.to}#${app.slug}`}
                     data-cursor="hover"
-                    className="border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper"
+                    className={FACT_LINK}
                   >
                     {pressPage.label}
                   </Link>

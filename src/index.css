@@ -419,6 +419,12 @@ img[data-margin="true"] { scale: 1.26; }
     scroll-padding-left: 0;
   }
 
+  /* A picture without a window bar, among windows that have one (BrowserFrame, 2.5rem): that much taller,
+     so all frames of the strip end on the same line above and below. */
+  .strip--bars .shot--bare {
+    width: calc((var(--shot-h) + 2.5rem) * var(--shot-aspect, 1.6));
+  }
+
   .shot--wide.shot--alone {
     width: min(68rem, calc(100vw - var(--gutter) * 2));
   }

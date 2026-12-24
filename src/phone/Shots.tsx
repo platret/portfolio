@@ -28,7 +28,7 @@ function Row({ app, shots, label, first }: { app: App; shots: AppShot[]; label: 
               alt={shot.alt}
               width={width}
               height={height}
-              loading={i < 2 ? 'eager' : 'lazy'}
+              loading={first && i === 0 ? 'eager' : 'lazy'}
               fetchPriority={first && i === 0 ? 'high' : undefined}
               decoding="async"
               className="block h-auto w-full object-cover object-top"
@@ -43,7 +43,8 @@ function Row({ app, shots, label, first }: { app: App; shots: AppShot[]; label: 
               onFocus={(event) => {
                 if (ref.current && event.target.matches(':focus-visible')) bringIntoStrip(ref.current, event.currentTarget)
               }}
-              className={phone ? 'w-[min(58vw,15rem)]' : 'w-[84vw]'}
+              // A wide picture leaves the gutter, the gap and 3rem of the next one.
+              className={phone ? 'w-[min(58vw,15rem)]' : shots.length > 1 ? 'w-[min(84vw,100vw-5.125rem)]' : 'w-[84vw]'}
             >
               {/* The box cuts off what lies outside it, so it draws the ring of the link inside. */}
               <div className={`overflow-hidden bg-[#141614] outline-offset-3 has-[a:focus-visible]:outline-2 shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>

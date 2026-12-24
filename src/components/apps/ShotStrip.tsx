@@ -16,7 +16,7 @@ type Props = {
   shots: AppShot[]
   /** Shown above the strip when the app has both families: 'Phone', 'Browser', 'Desktop'. */
   label?: string
-  /** The first strip on a page loads its first two images at once. */
+  /** The first strip on a page loads its first image at once. The others come when they are near. */
   priority?: boolean
   /** The strip sits in a column of the page grid instead of spanning the page. */
   column?: boolean
@@ -25,7 +25,11 @@ type Props = {
 // aria-disabled instead of disabled: a disabled button drops keyboard focus to <body>
 // the moment the strip reaches its end. Its colours are dimmed and not the whole button, which would dim the focus ring too.
 const BUTTON =
-  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/15 text-sm text-paper/70 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper/40 hover:text-paper aria-disabled:border-paper/5 aria-disabled:text-paper/20 aria-disabled:hover:border-paper/5 aria-disabled:hover:text-paper/20'
+  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/15 text-sm text-paper/70 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper/40 hover:text-paper active:bg-paper/10 aria-disabled:border-paper/5 aria-disabled:text-paper/20 aria-disabled:hover:border-paper/5 aria-disabled:hover:text-paper/20 aria-disabled:active:bg-transparent'
+
+/** On the link around a framed picture: its edge answers the pointer and the press. The picture itself stands still. */
+const FRAME =
+  '[&>div]:transition-[border-color] [&>div]:duration-[600ms] [&>div]:ease-out-expo hover:[&>div]:border-paper/40 active:[&>div]:border-paper/80 active:[&>div]:duration-0'
 
 /** A transparent pixel. Frames far to the right of the visible part of a strip wait with this
  *  until a sideways scroll brings them near; the box keeps its size from width, height and aspect-ratio. */
@@ -138,7 +142,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
           keeps the row even when it is empty, because nothing above it leaves room for the buttons. */}
       {(label || column) && (
         <div className={`mb-5 min-h-11 items-center ${label ? 'flex' : 'hidden md:flex'}`}>
-          {label && <p className="text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:text-xs">{label}</p>}
+          {label && <p className="label text-paper/50">{label}</p>}
         </div>
       )}
       {buttons && (
@@ -159,7 +163,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
         aria-label={`${app.name} screenshots, ${shots.length} ${shots.length === 1 ? 'image' : 'images'}`}
         data-lenis-prevent-horizontal
         data-cursor="hover"
-        className={`strip -outline-offset-2 ${column ? 'strip--column' : ''}`}
+        className={`strip -outline-offset-2 ${column ? 'strip--column' : ''} ${shots.some((shot) => shot.frame !== 'none') ? 'strip--bars' : ''}`}
         style={{ '--strip-ratio': ratio, ...(fitHeight ? { '--shot-h-fit': `${fitHeight}px` } : {}) } as CSSProperties}
       >
         {shots.map((shot, i) => {
@@ -175,8 +179,8 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
               alt={shot.alt}
               width={width}
               height={height}
-              loading={priority && i < 2 ? 'eager' : 'lazy'}
-              decoding={priority && i < 2 ? undefined : 'async'}
+              loading={first ? 'eager' : 'lazy'}
+              decoding={first ? undefined : 'async'}
               fetchPriority={first ? 'high' : undefined}
               className="block h-auto w-full"
               style={{ aspectRatio: `${width} / ${height}` }}
@@ -198,14 +202,14 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
           return (
             <figure key={shot.file} data-index={i}>
               {shot.frame === 'phone' ? (
-                <a {...link} className="shot--phone relative block rounded-[13.5%/6.2%] -outline-offset-2">
+                <a {...link} className={`shot--phone relative block rounded-[13.5%/6.2%] -outline-offset-2 ${FRAME}`}>
                   {prefix}
                   <PhoneFrame>{image}</PhoneFrame>
                 </a>
               ) : shot.video && !reduced ? (
                 // A loop is not inside a link: the pause button lives in it, and a link may not hold a button. A link lies over it instead.
                 // With reduced motion it is a still like the others, and opens like them.
-                <div className={`shot--wide relative block ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
+                <div className={`shot--wide relative block ${FRAME} ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
                   <BrowserFrame domain={shot.domain ?? (app.liveUrl ? linkLabel(app.liveUrl) : undefined)}>
                     <div data-shot={i} className="relative">
                       {/* Over the loop and under its Pause button, so a click opens it like the pictures beside it. */}
@@ -219,7 +223,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
               ) : (
                 <a
                   {...link}
-                  className={`shot--wide relative block -outline-offset-2 ${alone ? 'shot--alone' : ''}`}
+                  className={`shot--wide relative block -outline-offset-2 ${FRAME} ${shot.frame === 'none' ? 'shot--bare' : ''} ${alone ? 'shot--alone' : ''}`}
                   style={{ '--shot-aspect': width / height } as CSSProperties}
                 >
                   {prefix}
@@ -234,8 +238,8 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
               )}
               {shot.caption ? (
                 // Zero width, so a caption never widens its frame's column.
-                <figcaption className="mt-4 w-0 min-w-full text-[0.7rem] leading-[1.7] text-paper/60">
-                  <span className="block max-w-[40ch]">{shot.caption}</span>
+                <figcaption className="mt-4 w-0 min-w-full text-xs leading-[1.6] text-paper/65">
+                  <span className="block max-w-[60ch] text-pretty">{shot.caption}</span>
                 </figcaption>
               ) : (
                 <span aria-hidden="true" />
