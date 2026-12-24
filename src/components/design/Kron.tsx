@@ -28,8 +28,8 @@
  * The pointer takes the form over (it follows the hand, low over the page);
  * a press spins it. Left alone it flies its own loop from the first frame.
  *
- * One file, React only. The typeface (Inter Tight) comes from Google Fonts,
- * loaded in the CSS. The type is fitted to the box in JS once the font is in.
+ * One file, React only. The typeface (Inter Tight) is loaded by src/index.css.
+ * The type is fitted to the box in JS once the font is in.
  *
  *   <Kron />
  *   <Kron rows={["Noa Berg", "Type", "& Sound", "Direction"]} ground="#1f4bff" pace={1.3} />
@@ -77,7 +77,7 @@ type Props = {
 
 const TRACK = -0.045; // em
 const LEAD = 0.8; // em, one row
-const FACE = '"Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const FACE = '"Inter Tight", "Inter Tight Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FRAG = `precision highp float;
@@ -165,7 +165,6 @@ void main(){
 }`;
 
 const css = `
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap");
 .krn-root{container-type:inline-size;width:100%;height:var(--design-h,100svh);min-height:640px;position:relative;overflow:hidden;isolation:isolate;background:var(--krn-g);color:var(--krn-ink);font-family:${FACE};-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 .krn-nav{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:baseline;padding:1.15cqi 1.6cqi 0;font-size:max(13px,1.14cqi);font-weight:600;letter-spacing:-.012em;z-index:1}
 .krn-name{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}

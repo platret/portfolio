@@ -22,9 +22,9 @@
  * let go, the frame is stretched, the labels lift one after another, the
  * smiley winks. It stops for six seconds after any real touch.
  *
- * One file, React only. The typefaces come from Google Fonts (loaded in the
- * CSS); the name itself is drawn from a small pixel alphabet in this file, so
- * it can stretch without blurring.
+ * One file, React only. The typefaces are loaded by src/index.css; the name
+ * itself is drawn from a small pixel alphabet in this file, so it can stretch
+ * without blurring.
  *
  *   <Juno />
  *   <Juno name="MIRA" frame="#2f6bff" paper="grid" />
@@ -761,8 +761,6 @@ const TORN_L = "0em 0%, .26em 9%, .04em 21%, .3em 34%, .08em 47%, .28em 60%, .02
 const TORN_R = "calc(100% - .05em) 100%, calc(100% - .28em) 88%, calc(100% - .03em) 75%, calc(100% - .3em) 62%, calc(100% - .07em) 49%, calc(100% - .27em) 36%, calc(100% - .02em) 23%, calc(100% - .26em) 10%, calc(100% - .06em) 0%";
 
 const css = `
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Reenie+Beanie&family=Silkscreen:wght@400;700&display=swap");
-
 .jno-root {
   --jno-ink: #17181a;
   --jno-paper: #f1f2ee;
