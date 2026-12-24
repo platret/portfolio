@@ -36,6 +36,8 @@ export function AppTop({ app, name, quiet = QUIET }: { app: App; name: ReactNode
 /** Everything about one app under its name. The same in the sheet and on the app's own page. */
 export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
   const competition = competitions.find((item) => item.id === app.competition)
+  // In the sheet the app's name is an h2 of the page behind it, on its own page it is the h1.
+  const Head = shots ? 'h3' : 'h2'
 
   return (
     <>
@@ -64,7 +66,7 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
           <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
         </div>
 
-        <h3 className={`mt-12 ${SMALL_HEAD}`}>What it does</h3>
+        <Head className={`mt-12 ${SMALL_HEAD}`}>What it does</Head>
         <ul className="mt-4">
           {app.highlights.map((line) => (
             <li key={line} className="border-t border-ink/15 py-3.5 text-pretty text-[1.0625rem] leading-[1.45] tracking-[-0.01em]">
@@ -76,13 +78,13 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
         {app.story && (
           <div className="mt-10 space-y-8">
             <div>
-              <h3 className={SMALL_HEAD}>What I built</h3>
+              <Head className={SMALL_HEAD}>What I built</Head>
               <p className={`mt-2.5 ${TEXT}`}>
                 <RichText text={app.story.built} skip={app.slug} />
               </p>
             </div>
             <div>
-              <h3 className={SMALL_HEAD}>One deliberate choice</h3>
+              <Head className={SMALL_HEAD}>One deliberate choice</Head>
               <p className={`mt-2.5 ${TEXT}`}>
                 <RichText text={app.story.choice} skip={app.slug} />
               </p>
@@ -98,7 +100,7 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
           </div>
         )}
 
-        <h3 className={`mt-12 ${SMALL_HEAD}`}>Built with</h3>
+        <Head className={`mt-12 ${SMALL_HEAD}`}>Built with</Head>
         <StackList items={app.stack} />
 
         <dl className="mt-10 border-b border-ink/15">

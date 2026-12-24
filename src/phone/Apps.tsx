@@ -33,7 +33,7 @@ export default function Apps() {
       <ul ref={list} className="mt-7 space-y-14 px-4">
         {shown.map((app, i) => (
           <li key={app.slug}>
-            <AppEntry app={app} eager={i === 0} />
+            <AppEntry app={app} eager={i === 0} level={2} />
           </li>
         ))}
       </ul>

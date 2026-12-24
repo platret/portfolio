@@ -7,8 +7,8 @@ import { Link } from '../router/router'
 import { NAME, OutButton, QUIET, TEXT } from './ui'
 
 /** One app in a list, always the same way: its picture, its icon and name, one line, its buttons.
- *  The picture and the name open the app's sheet. `eager` is for the one on the first screen. */
-export function AppEntry({ app, eager = false }: { app: App; eager?: boolean }) {
+ *  The picture and the name open the app's sheet. `eager` is for the one on the first screen, `level` the name's rank among the headings around it. */
+export function AppEntry({ app, eager = false, level = 3 }: { app: App; eager?: boolean; level?: 2 | 3 }) {
   return (
     <article>
       <Link to={`/apps/${app.slug}`} className="press press--big group block">
@@ -18,7 +18,7 @@ export function AppEntry({ app, eager = false }: { app: App; eager?: boolean }) 
         <span className="mt-4 flex items-center gap-3.5 px-1">
           <AppIcon app={app} size={56} className="w-[3.25rem]" />
           <span className="min-w-0">
-            <span role="heading" aria-level={3} className={`block ${NAME}`}>
+            <span role="heading" aria-level={level} className={`block ${NAME}`}>
               {app.name}
             </span>
             <span className={`mt-0.5 block text-[0.9375rem] ${QUIET}`}>{KIND_LABEL[app.kind]}</span>
