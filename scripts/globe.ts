@@ -498,21 +498,25 @@ for (const a of symbols) {
 // its size in pixels while the globe grows and shrinks with the window, so a spot is judged on every
 // globe size the page can show, not on one: China's tag was clear of China on a 700 px globe and lay
 // on Manchuria on a 450 px one.
-// A shape's tag stands on its north edge, the plate above the foot and open to one side; a town
-// symbol's tag may also hang below it (a town on a coast has the sea to the south). Every spot along
-// the north edge is tried with every stem length and both sides.
+// A shape's tag stands on its north edge, the plate above the foot and open to one side, or hangs from
+// its south edge: north of Switzerland every spot is a neighbour, south of it lies the sea. A town
+// symbol's tag stands on it or hangs below it. Every spot along both edges is tried with every stem
+// length and both sides.
 // A tag is out when, on any of the sizes, its stem or plate touches the place it names, or the plate
 // would leave the middle of the disc or the part of it the phone shows. Among the rest the cheapest wins:
 //   what the plate lies on     the home shape is never covered when anything else is possible.
 //                              A visited neighbour costs by the square of the share of it that is
 //                              hidden (a plate over all of Belgium is far worse than the same plate
-//                              on a corner of Germany), and so does each of its larger islands by
+//                              on a corner of Germany), and a good deal more from a sixth of it on
+//                              (`most`): a plate over three quarters of Czechia is never the answer
+//                              when a longer stem reaches open water. So does each larger island by
 //                              itself (all of Hainan is hidden, not 1% of China). A plate that cuts
 //                              a neighbour in two costs extra (Norway beside Sweden, Italy's boot).
 //                              Another town symbol costs by its share, and all of it a little per
 //                              pixel. The sea and land I have not been to cost nothing.
 //   distance                   of the foot from the label point, sideways
 //   a longer stem              a little by its length: a long stem to the open sea beats a short one onto a neighbour
+//   what the stem crosses      the home shape or a town symbol: it would read as theirs
 //   a hanging tag, the left side: a little each; two partners open away from each other
 // The best spot whose plate opens to the other side is kept too (`alt`): the live globe moves the tag
 // there when the first has no room, near the edge of the disc or of the screen (placeTag in engine.ts).
@@ -537,8 +541,10 @@ for (const a of symbols) {
     { sizes: [331, 396, 461, 500, 550, 736], judged: [461, 500, 550], weight: [1, 1, 1], plate: (p) => [p.name.length * 8.7 + 18, 28], seen: (size) => (size >= 461 ? size / PHONE_BLEED / 2 : Infinity) }, // the sans face at 15 px, the name alone, at its widest letters
   ]
   const CELL_PX = 2
-  /** Points. Hiding a whole neighbour costs as much as a foot 200 px from the label point, or a stem 125 px longer. */
-  const COST = { hidden: 100, cut: 30, symbol: 150, area: 0.015, far: 0.5, stem: 0.8, drop: 2, left: 1, apart: 40 }
+  /** Points. Hiding a whole neighbour costs as much as a foot 200 px from the label point, or a stem 165 px longer. */
+  const COST = { hidden: 100, most: 400, cut: 30, symbol: 150, area: 0.015, far: 0.5, stem: 0.6, crosses: 60, drop: 2, dropShape: 8, left: 1, fewer: 30, apart: 40 }
+  /** The share of a neighbour from which on hiding more of it costs `most` as well. */
+  const MOST = 1 / 6
   /** An island counts as a whole thing from this size on (px2 on the reference globe); a smaller one by its share of that. A mainland never counts less than SMALL. */
   const ISLAND_PX2 = 300
   const SMALL = 0.4
@@ -661,7 +667,7 @@ for (const a of symbols) {
       return { ax, ay, x0, y0, x1: x0 + w, y1: y0 + h }
     }
     const judge = (t: Try): Found | null => {
-      let cost = t.base + COST.stem * (t.stem - TAG_STEMS[0]) + (t.drop ? COST.drop : 0)
+      let cost = t.base + COST.stem * (t.stem - TAG_STEMS[0]) + (t.drop ? (b.draw === 'symbol' ? COST.drop : COST.dropShape) : 0)
       let home = false
       const covered = new Map<number, number>()
       for (const v of views) {
@@ -692,7 +698,14 @@ for (const a of symbols) {
             if (units[who].place === me) return null // the place it names
             if (who) cells.set(who, (cells.get(who) ?? 0) + 1)
           }
-        if (!cells.size) continue
+        let here = 0
+        // What the stem runs over on its way to the plate.
+        const crossed = new Set<number>()
+        for (let y = 2; y < t.stem; y += CELL_PX) {
+          const [i, j] = [Math.floor(ax / CELL_PX), Math.floor((ay + (t.drop ? y : -y)) / CELL_PX)]
+          if (i >= 0 && j >= 0 && i < n && j < n) crossed.add(owner[j * n + i])
+        }
+        for (const who of crossed) if (units[who].symbol || units[who].place === homeIndex) here += COST.crosses
         // Cut in two: walking once around the plate, a neighbour that comes up twice runs through under it.
         const around: number[] = []
         const cell = (i: number, j: number) => (i < 0 || j < 0 || i >= n || j >= n ? 0 : owner[j * n + i])
@@ -704,11 +717,10 @@ for (const a of symbols) {
         around.forEach((who, k) => {
           if (who && who !== around[(k + around.length - 1) % around.length]) runs.set(who, (runs.get(who) ?? 0) + 1)
         })
-        let here = 0
         for (const [who, count] of cells) {
           const unit = units[who]
           const share = count / area[who]
-          here += unit.symbol ? COST.symbol * share : COST.hidden * unit.weight * share * share
+          here += unit.symbol ? COST.symbol * share : COST.hidden * unit.weight * share * share + COST.most * unit.weight * Math.max(0, share - MOST)
           if (!unit.symbol && (runs.get(who) ?? 0) > 1) here += COST.cut * unit.weight
           here += COST.area * count * CELL_PX * CELL_PX
           if (unit.place === homeIndex) home = true
@@ -730,26 +742,25 @@ for (const a of symbols) {
           for (const side of ['right', 'left'] as const) tries.push({ anchor: b.label, side, stem, drop, base: partner ? (side === shy ? COST.apart : 0) : side === 'left' ? COST.left : 0 })
     } else {
       const main = b.kept[0][0]
-      /** The mainland's north edge at a longitude, or null where the mainland does not reach. */
-      const northAt = (lon: number): Pt | null => {
-        let top = -Infinity
+      /** The mainland's north and south edge at a longitude; nothing where the mainland does not reach. */
+      const edgesAt = (lon: number): { anchor: Pt; drop: boolean }[] => {
+        const lats: number[] = []
         for (let i = 0; i < main.length - 1; i++) {
           const p = main[i]
           const q = main[i + 1]
-          if (p[0] > lon !== q[0] > lon) top = Math.max(top, p[1] + ((lon - p[0]) * (q[1] - p[1])) / (q[0] - p[0]))
+          if (p[0] > lon !== q[0] > lon) lats.push(p[1] + ((lon - p[0]) * (q[1] - p[1])) / (q[0] - p[0]))
         }
-        return Number.isFinite(top) ? [lon, top] : null
+        return lats.length ? [{ anchor: [lon, Math.max(...lats)], drop: false }, { anchor: [lon, Math.min(...lats)], drop: true }] : []
       }
       const at = (p: Pt) => project(p[0], p[1], yaw, pitch, REFERENCE)
       const [lx] = at(b.label)
       const STEPS = 48
-      for (let i = 0; i <= STEPS; i++) {
-        const anchor = northAt(b.box[0] + ((b.box[2] - b.box[0]) * (i + 0.5)) / (STEPS + 1))
-        if (!anchor) continue
-        const [ax] = at(anchor)
-        for (const stem of TAG_STEMS)
-          for (const side of ['right', 'left'] as const) tries.push({ anchor, side, stem, drop: false, base: COST.far * Math.abs(ax - lx) + (side === 'left' ? COST.left : 0) })
-      }
+      for (let i = 0; i <= STEPS; i++)
+        for (const { anchor, drop } of edgesAt(b.box[0] + ((b.box[2] - b.box[0]) * (i + 0.5)) / (STEPS + 1))) {
+          const [ax] = at(anchor)
+          for (const stem of TAG_STEMS)
+            for (const side of ['right', 'left'] as const) tries.push({ anchor, side, stem, drop, base: COST.far * Math.abs(ax - lx) + (side === 'left' ? COST.left : 0) })
+        }
     }
     // A plate on the home shape loses to any plate that is not.
     const better = (a: Found, than: Found | null) => !than || (a.home === than.home ? a.cost < than.cost : !a.home)
@@ -775,17 +786,21 @@ for (const a of symbols) {
   }
   for (const b of baked) {
     const both = STYLES.map((style): { tag: AtlasTag; covers: string } => {
-      // On every size if that can be had; else on the three it is judged on; else on the one in the middle.
+      // On every size if that can be had; else on the three it is judged on; else on the one in the
+      // middle. Fewer sizes are also taken when that hides much less of a neighbour: where the first
+      // spot has no room, the live globe moves the tag.
       const tries = [style.sizes, style.judged, [style.judged[1]]]
-      for (const sizes of tries) {
-        const found = tagsFor(b, style, sizes)
-        if (!found) continue
+      const [all, judged] = tries.slice(0, 2).map((sizes) => tagsFor(b, style, sizes))
+      const fewer = judged && (!all || judged.first.cost + COST.fewer < all.first.cost) && !(judged.first.home && !all?.first.home)
+      const sizes = fewer ? tries[1] : all ? tries[0] : tries[2]
+      const found = fewer ? judged : (all ?? tagsFor(b, style, sizes))
+      if (found) {
         const tag: AtlasTag = spotOf(found.first)
         // The other side: clear on as many sizes as can be had (Norway bends east, a plate opening to the right has to stand at the North Cape).
         let other = found.second
-        for (const fewer of tries.slice(tries.indexOf(sizes) + 1)) {
+        for (const less of tries.slice(tries.indexOf(sizes) + 1)) {
           if (other) break
-          const again = tagsFor(b, style, fewer)
+          const again = tagsFor(b, style, less)
           other = [again?.first, again?.second].find((spot) => spot && spot.side !== found.first.side) ?? null
         }
         if (other) tag.alt = spotOf(other)

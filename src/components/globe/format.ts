@@ -53,7 +53,7 @@ export const LIMB_FADE = { gone: HORIZON + 0.05, full: HORIZON + 0.19, small: 0.
  */
 export const TAG_ROOM = { turn: 0.9, back: 0.86, full: 0.9, gone: 0.985 } as const
 /** The stem lengths a tag can have, in CSS pixels. The bake picks one; the live globe may take a longer one to lift a plate off a shape. */
-export const TAG_STEMS = [14, 22, 32, 44] as const
+export const TAG_STEMS = [14, 22, 32, 44, 58, 72] as const
 
 export const MAGIC = 'ATLS'
 export const VERSION = 1
@@ -79,7 +79,7 @@ export type AtlasPlace = {
   turn: [lon: number, lat: number]
   /**
    * Where the tag's stem stands, to which side its plate opens, and how long the stem is in CSS pixels.
-   * `drop`: the tag hangs below its foot instead of standing on it (a town on a coast, with the sea to the south).
+   * `drop`: the tag hangs below its foot instead of standing on it (Switzerland and Monaco, with the sea to the south).
    */
   tag: AtlasTag
   /** The same for the phone's globe: it is smaller and its plate is another, so the tag has a spot of its own there. */
