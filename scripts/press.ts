@@ -58,7 +58,7 @@ function kitText(app: App): string {
     `SHORT TEXT\n${press[app.slug].short}`,
     `LONG TEXT\n${press[app.slug].long}`,
     `SCREENSHOTS\n${files.shots.map((shot) => `${shot.name}: ${shot.label}`).join('\n')}`,
-    `USE\n${pressUse.free} ${pressUse.care}`,
+    `USE\n${pressUse.purpose} ${pressUse.care}`,
     `This kit: ${SITE_ORIGIN}${pressPage.to}#${app.slug}`,
   ].join('\n\n') + '\n'
 }

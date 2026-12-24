@@ -87,7 +87,7 @@ export const markFiles: { label: string; file: string; name: string }[] = [
 
 /** How the material may be used. It stands on the page and in every zip. */
 export const pressUse = {
-  free: 'Everything in this press kit is free to use when you write about the apps.',
+  purpose: 'These texts, icons and pictures are here for articles about the apps.',
   care: 'Please leave the logos and icons as they are: same shape, same colours, nothing added.',
 }
 

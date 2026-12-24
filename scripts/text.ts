@@ -145,8 +145,8 @@ const pressKitPage: Page = (base) => {
     }),
     h2('The mark'),
     list(mark.map((file) => download(base, file))),
-    h2('Free to use'),
-    p(`${pressUse.free} ${pressUse.care}`),
+    h2('Using it'),
+    p(`${pressUse.purpose} ${pressUse.care}`),
   ]
 }
 

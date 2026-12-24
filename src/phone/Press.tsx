@@ -49,7 +49,7 @@ export default function Press() {
         </section>
         <section aria-labelledby="use" className="mt-16">
           <h2 id="use" className={HEADING}>
-            Free to use.
+            Using it.
           </h2>
           <PressUse />
         </section>

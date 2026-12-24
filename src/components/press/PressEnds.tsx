@@ -57,7 +57,7 @@ export function PressMark() {
 export function PressUse() {
   return (
     <div className="press-use">
-      <p>{pressUse.free}</p>
+      <p>{pressUse.purpose}</p>
       <p>{pressUse.care}</p>
       <p>
         Something missing?{' '}

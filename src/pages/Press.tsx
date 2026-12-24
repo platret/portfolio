@@ -51,7 +51,7 @@ export default function Press() {
           </section>
           <section aria-labelledby="use" className="lg:col-span-5 lg:col-start-8">
             <h2 id="use" className={H2}>
-              Free to use.
+              Using it.
             </h2>
             <PressUse />
           </section>
