@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { AppIcon } from '../components/apps/AppIcon'
 import { Film } from '../components/apps/Film'
 import { Bubble } from '../components/Bubble'
@@ -10,6 +10,9 @@ import { Link } from '../router/router'
 import { AppButtons } from './AppEntry'
 import { Shots } from './Shots'
 import { QUIET, TEXT } from './ui'
+
+// Only Tabbit has it. If it cannot be loaded, the page is as it was without it.
+const TryTabbit = lazy(() => import('../components/apps/TryTabbit').catch(() => ({ default: () => null })))
 
 const SMALL_HEAD = 'text-[1.375rem] font-bold leading-[1.15] tracking-[-0.04em]'
 const FACT = 'grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-t border-ink/15 py-3.5 text-[1rem] leading-[1.45]'
@@ -37,6 +40,14 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
     <>
       <p className="px-5 text-pretty text-[1.25rem] font-semibold leading-[1.3] tracking-[-0.025em]">{app.tagline}</p>
       <AppButtons app={app} all className="mt-5 px-5" />
+
+      {app.tryLines && (
+        <div className="mt-10 px-5">
+          <Suspense fallback={<div className="h-[calc(35.9vw+9.45rem)]" />}>
+            <TryTabbit lines={app.tryLines} tap />
+          </Suspense>
+        </div>
+      )}
 
       {shots && app.screenshots.length > 0 && (
         <div className="mt-8">
