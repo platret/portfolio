@@ -4,14 +4,16 @@
 //
 // The email address is left out on purpose: in plain HTML it would be easy to harvest for spam.
 
-import { apps, type App } from '../src/content/apps.ts'
+import { apps, SHOWCASE, type App } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
 import { chapters, history, kindLine } from '../src/content/history.ts'
-import { nav } from '../src/content/nav.ts'
+import { nav, pressPage } from '../src/content/nav.ts'
+import { fileFacts, press, pressMaker, pressUse, priceOf, type PressFile } from '../src/content/press.ts'
 import { RESULTS } from '../src/content/results.ts'
 import { roles, site } from '../src/content/site.ts'
 import { rowLabel, travelCounts, travelRows, travelText } from '../src/content/travel.ts'
 import { LABEL_POINTS } from '../src/components/globe/points.ts'
+import { pressFiles } from './press.ts'
 
 export const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -38,7 +40,7 @@ const homePage: Page = (base) => [
 
 const appsPage: Page = (base) => [h1('Apps'), appList(base)]
 
-const appPage = (app: App): Page => () => {
+const appPage = (app: App): Page => (base) => {
   const links = [
     app.liveUrl && link(app.liveUrl, `${app.name} website`),
     ...(app.pages ?? []).map((page) => `${escape(page.label)}: ${link(page.url, page.value)}`),
@@ -46,6 +48,7 @@ const appPage = (app: App): Page => () => {
     app.repoUrl && link(app.repoUrl, 'Source code'),
     ...(app.listings ?? []).map((listing) => link(listing.url, listing.label)),
     app.basedOn && `Based on ${link(app.basedOn.url, app.basedOn.label)}`,
+    link(`${base}${pressPage.to}#${app.slug}`, pressPage.label),
   ].filter((item) => typeof item === 'string')
   return [
     h1(app.name),
@@ -104,6 +107,49 @@ const aboutPage: Page = (base) => [
   list(travelRows(LABEL_POINTS).map((row) => escape(rowLabel(row)))),
 ]
 
+const download = (base: string, file: PressFile) => `<a href="${escape(`${base}/${file.file}`)}" download="${escape(file.name)}">${escape(file.label)}</a> (${escape(fileFacts(file))})`
+
+/** The whole kit works as plain HTML too: every text to select, every file to download. Only the copy buttons are missing. */
+const pressKitPage: Page = (base) => {
+  const { kits, mark } = pressFiles()
+  return [
+    h1(pressPage.label),
+    p(pressPage.description.replace('{n}', String(apps.length))),
+    p(pressMaker.join(' ')),
+    ...[...apps].sort((a, b) => SHOWCASE.indexOf(a.slug) - SHOWCASE.indexOf(b.slug)).flatMap((app) => {
+      const kit = kits[app.slug]
+      const price = priceOf(app)
+      const facts = [
+        `Status: ${escape(app.status)}`,
+        `Platforms: ${escape(app.platforms.join(', '))}`,
+        price && `Price: ${escape(price)}`,
+        app.liveUrl && link(app.liveUrl, 'Website'),
+        app.installUrl && link(app.installUrl, app.installLabel ?? 'Download'),
+        app.repoUrl && link(app.repoUrl, 'Source code'),
+        ...(app.listings ?? []).map((listing) => link(listing.url, listing.label)),
+        app.basedOn && `Based on ${link(app.basedOn.url, app.basedOn.label)}`,
+        link(`${base}/apps/${app.slug}`, `The ${app.name} page`),
+      ].filter((item) => typeof item === 'string')
+      return [
+        `<h2 id="${app.slug}">${escape(app.name)}</h2>`,
+        p(app.tagline),
+        `<p>${download(base, { ...kit.zip, label: `Download everything about ${app.name}` })}</p>`,
+        list(facts),
+        h3('Short text'),
+        p(press[app.slug].short),
+        h3('Long text'),
+        p(press[app.slug].long),
+        h3('Files'),
+        list([...kit.icons, kit.card, ...(kit.film ? [kit.film] : []), ...kit.shots].map((file) => download(base, file))),
+      ]
+    }),
+    h2('The mark'),
+    list(mark.map((file) => download(base, file))),
+    h2('Free to use'),
+    p(`${pressUse.free} ${pressUse.care}`),
+  ]
+}
+
 const missingPage: Page = (base) => [h1('Nothing here.'), `<p>There is no page at this address. ${link(`${base}/`, 'Go to the home page')}</p>`]
 
 const pages: Record<string, Page> = {
@@ -112,6 +158,7 @@ const pages: Record<string, Page> = {
   '/history': historyPage,
   '/competitions': competitionsPage,
   '/about': aboutPage,
+  [pressPage.to]: pressKitPage,
   ...Object.fromEntries(apps.map((app) => [`/apps/${app.slug}`, appPage(app)])),
 }
 
@@ -120,6 +167,6 @@ export function pageText(path: string | null, base: string): string {
   const page = path === null ? missingPage : pages[path]
   if (!page) throw new Error(`text.ts has no text for ${path}. Add the page to \`pages\`.`)
   const menu = [link(`${base}/`, 'Home'), ...nav.map((item) => link(base + item.to, item.label))].join(' ')
-  const elsewhere = site.links.map((item) => link(item.href, item.label)).join(' ')
+  const elsewhere = [...site.links.map((item) => link(item.href, item.label)), link(base + pressPage.to, pressPage.label)].join(' ')
   return `<div class="plain"><nav>${menu}</nav><main>${page(base).join('')}</main><footer><p>${elsewhere}</p></footer></div>`
 }

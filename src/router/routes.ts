@@ -1,12 +1,12 @@
 import type { ComponentType } from 'react'
 import { apps } from '../content/apps'
-import { home, nav, pageTitle, type NavId, type NavItem } from '../content/nav'
+import { home, nav, pageTitle, pressPage, type NavId, type NavItem } from '../content/nav'
 import { appBySlug, shelfById, shelfTitle } from '../lib/apps'
 import NotFound from '../pages/NotFound'
 
 export type Params = Record<string, string>
 export type PageComponent = ComponentType<{ params: Params }>
-export type RouteId = 'home' | 'apps' | 'app' | 'history' | 'competitions' | 'about' | 'notfound'
+export type RouteId = 'home' | 'apps' | 'app' | 'history' | 'competitions' | 'about' | 'press' | 'notfound'
 export type RouteHead = { title: string; description?: string; noindex?: boolean }
 
 export type RouteDef = {
@@ -98,6 +98,13 @@ export const routes: RouteDef[] = [
     load: () => import('../pages/About').then((m) => m.default),
     phone: () => import('../phone/About').then((m) => m.default),
     head: navHead('about'),
+  },
+  {
+    id: 'press',
+    pattern: pressPage.to,
+    load: () => import('../pages/Press').then((m) => m.default),
+    phone: () => import('../phone/Press').then((m) => m.default),
+    head: () => ({ title: pressPage.title, description: pressPage.description.replace('{n}', String(apps.length)) }),
   },
 ]
 

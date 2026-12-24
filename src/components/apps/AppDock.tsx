@@ -9,8 +9,8 @@ const GROW = 0.38
 
 /** Every app as its real icon in a Mac-style dock, set across the edge of the orange: one press opens the app.
  *  Icons swell towards a mouse, as they do in the real one. The sizes are written straight to the
- *  elements, so nothing re-renders while the pointer moves. */
-export function AppDock() {
+ *  elements, so nothing re-renders while the pointer moves. `to` leads somewhere else than the apps' own pages. */
+export function AppDock({ to, label = 'All apps' }: { to?: (slug: string) => string; label?: string }) {
   const list = useRef<HTMLUListElement>(null)
 
   const swell = (event: PointerEvent) => {
@@ -32,11 +32,11 @@ export function AppDock() {
 
   return (
     <div className="relative z-10 flex h-0 justify-center px-3">
-      <nav aria-label="All apps" className="dock h-max -translate-y-1/2 rounded-[1.5rem] p-2 md:rounded-[2rem] md:px-4 md:pb-3 md:pt-4">
+      <nav aria-label={label} className="dock h-max -translate-y-1/2 rounded-[1.5rem] p-2 md:rounded-[2rem] md:px-4 md:pb-3 md:pt-4">
         <ul ref={list} className="app-dock flex items-end" onPointerMove={swell} onPointerLeave={settle}>
           {showcaseApps.map((app) => (
             <li key={app.slug}>
-              <Link to={`/apps/${app.slug}`} className="group block p-1 md:p-1.5">
+              <Link to={to ? to(app.slug) : `/apps/${app.slug}`} className="group block p-1 md:p-1.5">
                 <span className="app-dock__icon block">
                   <AppIcon app={app} size={96} className="w-full" eager place="dock" />
                 </span>

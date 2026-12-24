@@ -1,5 +1,5 @@
-import { home, SITE_ORIGIN } from '../content/nav'
-import { ogAppPath, ogSitePath, ogUrl } from '../content/og'
+import { home, pressPage, SITE_ORIGIN } from '../content/nav'
+import { ogAppPath, ogPressPath, ogSitePath, ogUrl } from '../content/og'
 import { appBySlug } from './apps'
 
 export type Head = { title: string; description?: string; noindex?: boolean }
@@ -33,10 +33,10 @@ export function setHead(head: Head, pathname: string) {
   named('property', 'og:description', description)
   named('property', 'og:url', url)
 
-  // The share card: an app page has its own, every other page the site's. The built HTML already
+  // The share card: an app page and the press kit have their own, every other page the site's. The built HTML already
   // carries the right one for crawlers (scripts/seo.ts); this keeps it right after navigating.
   const slug = /^\/apps\/([^/]+)$/.exec(pathname)?.[1]
-  const image = ogUrl(SITE_ORIGIN, slug && appBySlug(slug) ? ogAppPath(slug) : ogSitePath)
+  const image = ogUrl(SITE_ORIGIN, slug && appBySlug(slug) ? ogAppPath(slug) : pathname === pressPage.to ? ogPressPath : ogSitePath)
   named('property', 'og:image', image)
   named('name', 'twitter:image', image)
 

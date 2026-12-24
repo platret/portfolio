@@ -1,0 +1,208 @@
+/* The press kit (/press), the same on the desktop page and the phone's. Small first, wide from 64rem:
+   between the two an app's card and its facts stand side by side above its texts. */
+
+.press-quiet { color: color-mix(in srgb, currentColor 65%, transparent); }
+.press-link { border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent); transition: border-color 0.3s linear; }
+.press-link:hover { border-color: currentColor; }
+
+.press-maker {
+  max-width: 46rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.3rem, 1.9vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.press-maker__links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.press-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 99rem;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* One app. */
+.press-app { padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.press-app__side { display: grid; gap: 1.25rem; }
+.press-app__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; margin-top: 2.75rem; }
+
+.press-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem;
+  border-radius: 1.75rem;
+  color: #0b0b0b;
+  font-family: var(--font-sans);
+}
+.press-card[data-light="true"] { color: #fff; --ring: #fff; }
+.press-card__name { margin-top: 1.5rem; font-size: clamp(2.5rem, 3.7vw, 4rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.055em; }
+.press-card__line { max-width: 30ch; margin-top: 0.75rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.015em; text-wrap: pretty; }
+.press-zip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  margin-top: 1.75rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1rem;
+  background: #0b0b0b;
+  color: #f2f0eb;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.press-card[data-light="true"] .press-zip { background: #f2f0eb; color: #0b0b0b; }
+.press-zip svg { grid-area: 1 / 2 / span 2; }
+.press-zip__facts { font-size: 0.875rem; font-weight: 500; opacity: 0.72; }
+
+.press-facts { font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+.press-facts > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.625rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.press-facts > div:first-child { border-top: 0; }
+.press-facts dt { color: color-mix(in srgb, currentColor 65%, transparent); }
+.press-facts dd { overflow-wrap: anywhere; }
+
+/* The two texts. */
+.press-text__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.press-text p { font-family: var(--font-sans); text-wrap: pretty; }
+.press-text__short { margin-top: 0.75rem; font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.34; letter-spacing: -0.022em; }
+.press-text__long { max-width: 68ch; margin-top: 0.75rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.008em; }
+.press-copy {
+  position: relative;
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 99rem;
+  background: #0b0b0b;
+  color: #f2f0eb;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: scale 0.16s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s linear, color 0.2s linear;
+}
+.press-copy:active { scale: 0.97; }
+.press-copy[data-state="copied"] { background: #ff4a17; color: #0b0b0b; }
+.press-copy__words { display: grid; justify-items: center; }
+.press-copy__words > span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.16s linear; }
+.press-copy__words > span[data-on="true"] { opacity: 1; }
+
+/* Screenshots: phones share one row, wide ones fill whole rows whatever their number is. */
+.press-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-top: 1rem; }
+.press-shots + .press-shots { margin-top: 1.75rem; }
+/* An odd number of wide ones: the first takes a row, the others stand in pairs. */
+@media (max-width: 47.99rem) {
+  .press-shots:not([data-phones="true"]) > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+/* The hidden words in a link are positioned: kept inside their own tile. */
+.press-shots > li { position: relative; }
+.press-shot { display: block; }
+.press-shot__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: #141614;
+  box-shadow: 0 0 0 1px rgb(11 11 11 / 0.12);
+}
+.press-shot__frame[data-phone="true"] { border-radius: 1.375rem; }
+.press-shot__frame img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; object-position: top; }
+.press-shot__frame[data-phone="true"] img { aspect-ratio: 0.46; }
+.press-shot__facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.press-shot__caption {
+  margin-top: 0.25rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* Files, one per line. */
+.press-files { margin-top: 0.75rem; font-family: var(--font-sans); border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.press-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  min-height: 3.25rem;
+  padding-block: 0.625rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.press-file__facts { grid-row: 2; font-size: 0.875rem; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 65%, transparent); }
+.press-file svg { grid-area: 1 / 2 / span 2; }
+
+/* The mark and how to use it. */
+.press-marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+.press-marks span { display: grid; place-items: center; aspect-ratio: 1.45; border-radius: 1.375rem; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+.press-marks img { width: 44%; height: auto; }
+.press-use { display: grid; gap: 1rem; margin-top: 1.5rem; font-family: var(--font-sans); font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.34; letter-spacing: -0.022em; text-wrap: pretty; }
+
+@media (hover: hover) and (pointer: fine) {
+  .press-shot__facts svg, .press-file svg, .press-zip svg { transition: translate 0.35s var(--ease-out-expo); }
+  :is(.press-shot, .press-file, .press-zip):hover svg { translate: 0 3px; }
+}
+
+@media (min-width: 48rem) {
+  .press-app__side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2rem; }
+  .press-card { padding: 1.75rem; }
+  .press-shots[data-phones="true"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .press-shots:not([data-phones="true"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .press-shots:not([data-phones="true"]) > li { grid-column: span 3; }
+  .press-shots[data-count="1"]:not([data-phones="true"]) > li { grid-column: 1 / -1; }
+  /* Five: two large, three small. Three: one row. */
+  .press-shots[data-count="3"]:not([data-phones="true"]) > li,
+  .press-shots[data-count="5"]:not([data-phones="true"]) > li:nth-child(n + 3) { grid-column: span 2; }
+  .press-file { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .press-file__facts { grid-row: auto; }
+  .press-file svg { grid-area: auto; }
+}
+
+@media (min-width: 64rem) {
+  .press-app { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; }
+  .press-app__side { grid-column: span 4; grid-template-columns: minmax(0, 1fr); align-self: start; gap: 1.25rem; }
+  .press-app__main { grid-column: 6 / -1; margin-top: 0; }
+}
+/* The card stays beside the texts and files it belongs to, where the window is tall enough for all of it. */
+@media (min-width: 64rem) and (min-height: 53rem) {
+  .press-app__side { position: sticky; top: calc(var(--header-h) + 1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-copy, .press-copy__words > span, .press-shot__facts svg, .press-file svg, .press-zip svg { transition: none; }
+  .press-copy:active { scale: none; opacity: 0.85; }
+  :is(.press-shot, .press-file, .press-zip):hover svg { translate: none; }
+}

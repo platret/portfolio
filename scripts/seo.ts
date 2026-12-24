@@ -17,13 +17,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { apps, KIND_LABEL, type App, type AppKind } from '../src/content/apps.ts'
-import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
-import { OG_SIZE, ogAppPath, ogSitePath, ogUrl } from '../src/content/og.ts'
+import { home, nav, pageTitle, pressPage, SITE_ORIGIN } from '../src/content/nav.ts'
+import { OG_SIZE, ogAppPath, ogPressPath, ogSitePath, ogUrl } from '../src/content/og.ts'
 import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
 import { escape, pageText } from './text.ts'
 
 export function sitemapPaths(): string[] {
-  const paths = ['/', ...nav.map((item) => item.to), ...apps.map((app) => `/apps/${app.slug}`)]
+  const paths = ['/', ...nav.map((item) => item.to), ...apps.map((app) => `/apps/${app.slug}`), pressPage.to]
   return [...new Set(paths)]
 }
 
@@ -47,6 +47,13 @@ export function pageHeads(): PageHead[] {
       image: ogAppPath(app.slug),
       imageAlt: `${app.name}: ${app.tagline}`,
     })),
+    {
+      path: pressPage.to,
+      title: pressPage.title,
+      description: pressPage.description.replace('{n}', String(apps.length)),
+      image: ogPressPath,
+      imageAlt: `${pressPage.label}: ${apps.length} apps by ${site.name}`,
+    },
   ]
 }
 
