@@ -1,0 +1,21 @@
+# How long browsers keep a file. Cloudflare reads this; GitHub Pages ignores it.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+#
+# Never write a rule with a * here. A rule counts for the path, also when the answer is "404 not found", and for a
+# minute after a deploy a server can answer 404 for a new file. A browser would keep that 404 as long as the file.
+# So every file is named. The build adds one rule for each file in /assets (scripts/headers.ts).
+#
+# The names of the fonts do not change with their content: a new version of a font needs a new file name.
+
+/fonts/InterTight-latin.woff2
+  Cache-Control: public, max-age=2592000
+/fonts/InterTight-latin-ext.woff2
+  Cache-Control: public, max-age=2592000
+/fonts/DepartureMono-Regular.woff2
+  Cache-Control: public, max-age=2592000
+/fonts/ReenieBeanie-latin.woff2
+  Cache-Control: public, max-age=2592000
+/fonts/Silkscreen-latin.woff2
+  Cache-Control: public, max-age=2592000
+/fonts/Silkscreen-latin-ext.woff2
+  Cache-Control: public, max-age=2592000

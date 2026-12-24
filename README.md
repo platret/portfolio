@@ -100,10 +100,14 @@ Internal links use `Link` from `src/router/router.tsx` or `href()` from `src/lib
 
 ## Hosting
 
-Both hosts serve the same single-page build. Deep links such as `/history` have no file of their own, so each host needs a fallback to `index.html`.
+Both hosts serve the same build. Every page has an HTML file of its own (`history.html`, `apps/sponsuno.html`, ...), and any other address gets `404.html` with status 404, in which the router shows the Not found page.
 
-- **Cloudflare** (alexplatret.com, base `/`): `wrangler.jsonc` sets `"not_found_handling": "single-page-application"`. Every path without a file answers with `index.html` and status 200, and the router shows the page or its own Not found page.
-- **GitHub Pages** (base `/portfolio/`): `.github/workflows/pages.yml` builds with `--base=/portfolio/` and copies `dist/index.html` to `dist/404.html`. Pages serves that file at the requested URL, so the router reads the address and renders the page. The status code of a deep link on this mirror is 404; the canonical tag of every page points at alexplatret.com.
+- **Cloudflare** (alexplatret.com, base `/`): `wrangler.jsonc` serves `dist` and sets `"not_found_handling": "404-page"`.
+- **GitHub Pages** (base `/portfolio/`): `.github/workflows/pages.yml` builds with `--base=/portfolio/`. The canonical tag of every page points at alexplatret.com.
+
+**Caching** (Cloudflare only, Pages ignores it): `public/_headers` lets browsers keep the fonts for 30 days, and the build adds a rule for each file in `/assets`, kept for a year, because their names change with their content (`scripts/headers.ts`). HTML, `/images` and `/og` are checked with the server every time. Do not write a rule with a `*`: Cloudflare applies it to its 404 answers too, and a browser would keep a 404 from the minute after a deploy.
+
+**Fonts** are in `public/fonts`, with their licences, and declared at the top of `src/index.css`; no page asks Google for anything. Only `npm run og` and `scripts/name.ts` still load Inter Tight from Google, on your own machine. A new version of a font needs a new file name, in `index.css`, in the preload in `index.html` and in `public/_headers`. "Inter Tight Fallback" is Arial scaled to the same width and height, so the page does not jump when the real font arrives.
 
 To check a build locally under both bases:
 
