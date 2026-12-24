@@ -22,7 +22,7 @@ function Row({ figure, index, active, instant }: { figure: Figure; index: number
         <span className="label flex items-center gap-2 text-ink">
           {figure.caption}
           {figure.to && (
-            <span aria-hidden="true" className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5">
+            <span aria-hidden="true" className="transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-1.5">
               →
             </span>
           )}

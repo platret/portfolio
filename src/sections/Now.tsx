@@ -29,7 +29,7 @@ function NowRow({ item }: { item: NowItem }) {
           <span className="label text-ink/60 md:col-span-3">{item.label}</span>
           <span className="flex items-baseline justify-between gap-6 md:col-span-9">
             {value}
-            <span aria-hidden="true" className="label shrink-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5">
+            <span aria-hidden="true" className="label shrink-0 transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-1.5">
               →
             </span>
           </span>

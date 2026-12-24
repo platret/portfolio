@@ -54,7 +54,7 @@ function PortraitDoor() {
         </span>
         <span className="home-portrait__more">
           More about me
-          <Arrow className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-1" />
+          <Arrow className="h-4 w-4 transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-1" />
         </span>
       </Link>
     </div>

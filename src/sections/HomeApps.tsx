@@ -192,7 +192,7 @@ export function HomeApps() {
                         <span className="sr-only">. </span>
                       </span>
                     </span>
-                    <span aria-hidden="true" className="label text-paper/45 transition-[translate,color] duration-500 ease-out-expo group-hover:translate-x-1.5 group-hover:text-paper">
+                    <span aria-hidden="true" className="label text-paper/45 transition-[translate,color] duration-500 ease-out-expo motion-safe:group-hover:translate-x-1.5 group-hover:text-paper">
                       →
                     </span>
                   </span>
