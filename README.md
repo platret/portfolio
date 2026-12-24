@@ -28,7 +28,7 @@ npm run dev
 
 Contact is not a page. It is the footer, which closes every page (`#contact`).
 
-The old one-page anchors still work: `/#work`, `/#feature-sponsuno`, `/#feature-lernspur`, `/#hackathon`, `/#now`, `/#about` and `/#path` land on the page that replaced them (`legacyHashes` in `src/content/nav.ts`).
+The old one-page anchors still work: `/#work`, `/#feature-sponsuno`, `/#feature-lernspur`, `/#hackathon`, `/#now`, `/#about` and `/#path` land on the page that replaced them (`legacyHashes` in `src/content/nav.ts`). The address of a page that is gone leads on as well: add it to `movedPages` there, and the build writes a line in `_redirects` (Cloudflare answers with a 301) and a small HTML file that sends the browser on (GitHub Pages).
 
 ## Edit content
 

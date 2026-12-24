@@ -15,7 +15,7 @@ import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT, type AppShot } from '../s
 import { competitions, programme } from '../src/content/competitions.ts'
 import { hackathon } from '../src/content/hackathon.ts'
 import { chapters, history } from '../src/content/history.ts'
-import { nav, pressPage } from '../src/content/nav.ts'
+import { movedPages, nav, pressPage } from '../src/content/nav.ts'
 import { ogAppPath, ogPressPath, ogSitePath } from '../src/content/og.ts'
 import { appCopies, ownCopies, type SmallCopy } from '../src/content/pictures.ts'
 import { kitShots, markFiles, MAX_KIT_SHOTS, press, wordCount } from '../src/content/press.ts'
@@ -235,6 +235,10 @@ history.forEach((item) => {
 })
 site.now.forEach((item) => checkLink(`site.ts, now, ${item.label}`, item.to))
 checkLink('site.ts, status', site.status.to)
+for (const [from, to] of Object.entries(movedPages)) {
+  checkLink(`nav.ts, movedPages, ${from}`, to)
+  if (pages.has(from) || slugs.has(from.slice('/apps/'.length))) errors.push(`nav.ts, movedPages: "${from}" is a page of the site, so it cannot lead somewhere else.`)
+}
 
 // The press kit. Its zips are made by the build (scripts/press.ts); here its texts are held against apps.ts.
 

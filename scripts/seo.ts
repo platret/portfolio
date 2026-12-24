@@ -7,6 +7,8 @@
 //   tags from the HTML and never run the app, so setting them in the browser alone is not enough.
 //   Cloudflare serves /apps/sponsuno from apps/sponsuno.html (no redirect), GitHub Pages too.
 //   Each file also carries the text of its page (scripts/text.ts).
+// - For an address that has moved (movedPages in nav.ts): a line in _redirects, which Cloudflare answers with a 301,
+//   and a small HTML file that sends the browser on, for GitHub Pages and any other host that does not read _redirects.
 // - 404.html, which both hosts send with status 404 for an address that is no page.
 // - JSON-LD for the home page: who Alex is and where else to find him (GitHub, LinkedIn).
 // - JSON-LD for every app page: what the app is, who made it, where to get it, and the way back to Apps.
@@ -17,7 +19,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { apps, KIND_LABEL, type App, type AppKind } from '../src/content/apps.ts'
-import { home, nav, pageTitle, pressPage, SITE_ORIGIN } from '../src/content/nav.ts'
+import { home, movedPages, nav, pageTitle, pressPage, SITE_ORIGIN } from '../src/content/nav.ts'
 import { OG_SIZE, ogAppPath, ogPressPath, ogSitePath, ogUrl } from '../src/content/og.ts'
 import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
 import { escape, pageText } from './text.ts'
@@ -185,6 +187,21 @@ function appGraph(app: App) {
   return [software, ...(app.repoUrl && !app.isPrivateRepo ? [source] : []), breadcrumb]
 }
 
+/** A page that only leads to another one. The browser replaces it at once, so Back does not stop on it. */
+const movedPage = (to: string, base: string) => `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>${escape(pageTitle('This page has moved'))}</title>
+    <link rel="canonical" href="${escape(SITE_ORIGIN + to.split('#')[0])}" />
+    <meta http-equiv="refresh" content="0; url=${escape(base + to)}" />
+  </head>
+  <body>
+    <p>This page has moved. <a href="${escape(base + to)}">Go to its new place</a></p>
+  </body>
+</html>
+`
+
 export function seo(): Plugin {
   let outDir = 'dist'
   let base = ''
@@ -211,6 +228,15 @@ export function seo(): Plugin {
         fileName: 'robots.txt',
         source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
       })
+
+      // https://developers.cloudflare.com/workers/static-assets/redirects/
+      this.emitFile({
+        type: 'asset',
+        fileName: '_redirects',
+        source: Object.entries(movedPages)
+          .map(([from, to]) => `${base + from} ${base + to} 301\n${base + from}/ ${base + to} 301\n`)
+          .join(''),
+      })
     },
     // index.html is final only once the bundle is written, with the hashed asset URLs in it.
     writeBundle() {
@@ -232,6 +258,11 @@ export function seo(): Plugin {
         const file = join(outDir, `${head.path.slice(1)}.html`)
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html.replace(INTRO, ''))
+      }
+      for (const [from, to] of Object.entries(movedPages)) {
+        const file = join(outDir, `${from.slice(1)}.html`)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, movedPage(to, base))
       }
     },
   }

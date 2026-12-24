@@ -72,6 +72,11 @@ export const home = {
   description: 'Alex — frontend-focused full-stack developer in Zurich. React, TypeScript, Java backends, iOS apps and AI workflows.',
 }
 
+/** Pages that are gone, and where their address leads now. The build writes the redirects (scripts/seo.ts). */
+export const movedPages: Record<string, string> = {
+  '/apps/rochade': '/competitions#zentralhack',
+}
+
 /** Old in-page anchors of the one-page site, keyed by hash without '#'.
  *  '#intro' and '#contact' are not here: both still exist on '/'. */
 export const legacyHashes: Record<string, string> = {
