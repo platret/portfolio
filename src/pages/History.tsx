@@ -4,6 +4,7 @@ import { PageHead, Sheet } from '../components/PageHead'
 import { SectionDock } from '../components/SectionDock'
 import { chapters, history, stepId, type HistoryItem } from '../content/history'
 import { useActiveSection } from '../hooks/useActiveSection'
+import { jumpTo, topOf } from '../lib/scroll'
 import { Link } from '../router/router'
 import './history.css'
 
@@ -139,9 +140,27 @@ function YearWheel({ year }: { year: string }) {
   )
 }
 
+/** Opened at an anchor ('/history#2027'), the page is placed before its font is there. The font sets a few
+ *  lines shorter and everything below them moves up, so place it once more, unless the reader has scrolled. */
+function useAnchorHeld() {
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1))
+    if (!target) return
+    let at = window.scrollY
+    const place = () => {
+      if (Math.abs(window.scrollY - at) > 1) return
+      jumpTo(topOf(target))
+      at = window.scrollY
+    }
+    document.fonts.addEventListener('loadingdone', place)
+    return () => document.fonts.removeEventListener('loadingdone', place)
+  }, [])
+}
+
 /** The history, told once: a dock of years, the year turning on the left, what happened on the right. */
 export default function History() {
   const active = useActiveSection(years)
+  useAnchorHeld()
 
   return (
     <>
