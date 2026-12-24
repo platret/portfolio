@@ -110,6 +110,7 @@ export function Cursor() {
   return (
     <div
       ref={ring}
+      data-site-cursor
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[90] opacity-0"
       style={{ transition: `opacity 0.6s ${EASE_OUT_CSS}` }}

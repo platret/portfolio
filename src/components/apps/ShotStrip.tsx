@@ -8,6 +8,7 @@ import { BrowserFrame } from '../BrowserFrame'
 import { PhoneFrame } from './PhoneFrame'
 import { ShotVideo } from './ShotVideo'
 import { copiesOf, copySet } from './stage'
+import { bringIntoStrip, useShotViewer } from './useShotViewer'
 
 type Props = {
   app: App
@@ -44,6 +45,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
   const [fitHeight, setFitHeight] = useState<number | null>(null)
   const touch = useIsTouch()
   const reduced = useReducedMotion()
+  const viewer = useShotViewer(app, shots, ref)
 
   const wide = shots[0].frame !== 'phone'
   const alone = wide && shots.length === 1
@@ -125,18 +127,13 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
     el.scrollBy({ left: direction * (frame.getBoundingClientRect().width + gap), behavior: reduced ? 'auto' : 'smooth' })
   }
 
-  /** Tabbing onto a frame that is only partly in view scrolls the strip to it. */
+  /** Tabbing onto a frame that is only partly in view scrolls the strip to it. Not a press: the frame
+   *  would slide away under the pointer. */
   function reveal(event: FocusEvent<HTMLElement>) {
-    const el = ref.current
+    viewer.prefetch()
     const figure = event.currentTarget.closest('figure')
-    if (!el || !figure) return
-    const strip = el.getBoundingClientRect()
-    const frame = figure.getBoundingClientRect()
-    const style = getComputedStyle(el)
-    const left = strip.left + (Number.parseFloat(style.scrollPaddingLeft) || 0)
-    const right = strip.right - (Number.parseFloat(style.scrollPaddingRight) || 0)
-    if (frame.left >= left - 1 && frame.right <= right + 1) return
-    el.scrollBy({ left: frame.left - left, behavior: reduced ? 'auto' : 'smooth' })
+    if (!ref.current || !figure || !event.currentTarget.matches(':focus-visible')) return
+    bringIntoStrip(ref.current, figure, reduced ? 'auto' : 'smooth')
   }
 
   const buttons = edges.overflow && !touch
@@ -178,6 +175,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
           const copies = copiesOf(app, shot, width)
           const image = (
             <img
+              data-shot={i}
               sizes={sizesOf(width / height)}
               srcSet={i <= reach ? copySet(copies, asset) : undefined}
               src={i <= reach ? asset(copies[0].file) : PLACEHOLDER}
@@ -192,32 +190,41 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
             />
           )
 
+          // The link is named by the prefix inside it and the image's alt text. The link is positioned
+          // so the hidden prefix stays inside the strip and cannot widen the page.
+          const link = {
+            ...viewer.link(i),
+            href: asset(shot.file),
+            target: '_blank',
+            rel: 'noreferrer',
+            'data-cursor': 'hover',
+            onFocus: reveal,
+          }
+          const prefix = <span className="sr-only">Open the full-size screenshot: </span>
+
           return (
             <figure key={shot.file} data-index={i}>
               {shot.frame === 'phone' ? (
-                <div className="shot--phone">
+                <a {...link} className="shot--phone relative block rounded-[13.5%/6.2%] -outline-offset-2">
+                  {prefix}
                   <PhoneFrame>{image}</PhoneFrame>
-                </div>
+                </a>
               ) : shot.video ? (
                 // A loop is not a link: the pause button lives inside it, and a link may not hold a button.
                 <div className={`shot--wide relative block ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
                   <BrowserFrame domain={shot.domain ?? (app.liveUrl ? linkLabel(app.liveUrl) : undefined)}>
-                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} />
+                    <div data-shot={i}>
+                      <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} />
+                    </div>
                   </BrowserFrame>
                 </div>
               ) : (
                 <a
-                  href={asset(shot.file)}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor="hover"
-                  onFocus={reveal}
+                  {...link}
                   className={`shot--wide relative block -outline-offset-2 ${alone ? 'shot--alone' : ''}`}
                   style={{ '--shot-aspect': width / height } as CSSProperties}
                 >
-                  {/* The link is named by this prefix and the image's alt text. The link is positioned
-                      so the hidden prefix stays inside the strip and cannot widen the page. */}
-                  <span className="sr-only">Open the full-size screenshot: </span>
+                  {prefix}
                   {shot.frame === 'none' ? (
                     <div className="overflow-hidden rounded-[10px] border border-paper/[0.12]">{image}</div>
                   ) : shot.frame === 'desktop' ? (
@@ -239,6 +246,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
           )
         })}
       </div>
+      {viewer.layer}
     </div>
   )
 }

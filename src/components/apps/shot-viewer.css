@@ -1,0 +1,163 @@
+/* The screenshot viewer (ShotViewer.tsx). Imported there, so it arrives with it and not with the page.
+   Plain ink, the picture, and one thing in each corner: the count, Close, the caption, the arrows. */
+
+.shot-view {
+  --side: 1.25rem;
+  position: fixed;
+  inset: 0;
+  /* Over the page and the app sheet (81), under the command menu (85) and the site's cursor (90). */
+  z-index: 83;
+  display: grid;
+  grid-template-rows: 4rem minmax(0, 1fr) auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: #0a0a0a;
+  outline: none;
+  overscroll-behavior: contain;
+}
+/* Behind the bars of Safari on an iPhone, which show the page and not a fixed layer. */
+html:has(.shot-view[data-open]) { background-color: #0a0a0a !important; }
+
+.shot-view__head,
+.shot-view__foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: var(--side);
+}
+.shot-view__head { font-size: 0.75rem; color: rgb(242 240 235 / 0.7); }
+.shot-view__foot { min-height: 5.75rem; justify-content: space-between; }
+.shot-view__caption {
+  max-width: 90ch;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: rgb(242 240 235 / 0.7);
+  text-wrap: pretty;
+}
+.shot-view.phone .shot-view__head,
+.shot-view.phone .shot-view__caption { font-size: 0.9375rem; line-height: 1.4; }
+
+/* The round button of the strips. */
+.shot-view__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(242 240 235 / 0.2);
+  border-radius: 99rem;
+  font-size: 0.875rem;
+  color: rgb(242 240 235 / 0.8);
+  transition: color 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.shot-view__button[aria-disabled="true"] { opacity: 0.3; }
+@media (hover: hover) {
+  .shot-view__button:not([aria-disabled="true"]):hover { color: #f2f0eb; border-color: rgb(242 240 235 / 0.5); }
+}
+
+.shot-view__row {
+  display: flex;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shot-view__row::-webkit-scrollbar { display: none; }
+.shot-view__row[data-zoomed] { overflow: hidden; }
+
+/* Each picture's box measures itself, so the picture is as large as fits, never more than its own pixels. */
+.shot-view__item {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  padding-inline: var(--side);
+  container-type: size;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.shot-view__picture {
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--w) / var(--h), var(--w) * 1px);
+  aspect-ratio: var(--w) / var(--h);
+  /* A share of the width, so the corners keep their shape while the picture grows and shrinks. */
+  --corner: 1%;
+  border-radius: var(--corner) / calc(var(--corner) * var(--w) / var(--h));
+}
+/* Pictures of a whole window have its round corners in them, on white. */
+.shot-view__picture[data-frame="desktop"] { --corner: 1.6%; }
+.shot-view__picture[data-frame="phone"] { --corner: 13.5%; }
+/* A dark screenshot keeps its edge on the ink. */
+.shot-view__picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(242 240 235 / 0.14);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (max-width: 47.99rem) {
+  .shot-view__item { padding-inline: 0.5rem; }
+}
+@media (min-width: 48rem) {
+  .shot-view { --side: var(--gutter); }
+  .shot-view__foot { min-height: 4.75rem; }
+}
+/* Wide enough for the count and Close to stand beside the picture: it takes the whole height. */
+@media (min-width: 80rem) {
+  .shot-view { grid-template-rows: minmax(0, 1fr) auto; }
+  .shot-view__head {
+    position: absolute;
+    inset: 1.5rem 0 auto;
+    /* Only its two ends are there to press. */
+    pointer-events: none;
+  }
+  .shot-view__head > * { pointer-events: auto; }
+  .shot-view__row { padding-top: 1.5rem; }
+  .shot-view__item { padding-inline: 7rem; }
+}
+
+/* Without a picture that travels: a plain fade, also for people who asked for reduced motion. */
+.shot-view:not([data-travels]) { transition: opacity 0.15s linear; }
+.shot-view:not([data-travels])[data-open] { animation: shot-ground 0.15s linear; }
+.shot-view:not([data-travels])[data-ending-style] { opacity: 0; }
+
+/* With one: the browser moves the picture (useShotViewer.tsx) and fades the ground. The viewer itself is there or gone. */
+.shot-view[data-travels][data-closed] { display: none; }
+
+/* Only the picture and the site's cursor, whatever else on the page has a name for other transitions. */
+html[data-shot-travel] * { view-transition-name: none !important; }
+html[data-shot-travel] [data-shot-travels] { view-transition-name: shot !important; }
+html[data-shot-travel] [data-site-cursor] { view-transition-name: shot-cursor !important; }
+html[data-shot-travel]::view-transition { pointer-events: none; }
+
+html[data-shot-travel]::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+html[data-shot-travel]::view-transition-new(root) { animation: shot-ground 0.2s linear both; mix-blend-mode: normal; }
+@keyframes shot-ground {
+  from { opacity: 0; }
+}
+
+/* The cursor stays above the picture and under the pointer. */
+html[data-shot-travel]::view-transition-group(shot-cursor),
+html[data-shot-travel]::view-transition-new(shot-cursor) { animation: none; }
+html[data-shot-travel]::view-transition-old(shot-cursor) { display: none; }
+
+html[data-shot-travel]::view-transition-group(shot) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-shot-travel="close"]::view-transition-group(shot) { animation-duration: 0.36s; }
+/* It is the same picture at both ends, so it does not fade into itself: the large one is shown all the way.
+   A strip on the phone shows only the top of a tall one, and so does the box while it changes shape. */
+html[data-shot-travel]::view-transition-old(shot),
+html[data-shot-travel]::view-transition-new(shot) {
+  height: 100%;
+  animation: none;
+  mix-blend-mode: normal;
+  object-fit: cover;
+  object-position: top;
+}
+html[data-shot-travel="open"]::view-transition-old(shot),
+html[data-shot-travel="close"]::view-transition-new(shot) { display: none; }

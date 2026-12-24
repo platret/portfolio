@@ -86,7 +86,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/pages`: one component per route. Every page except Not found is its own chunk; React, Motion and GSAP get chunks of their own too (`vite.config.ts`), so a content change does not invalidate them. Motion components are `m.*` inside `LazyMotion` with `domAnimation`: use `m.div`, not `motion.div`
 - `src/sections`: the larger blocks the pages are made of
 - `src/components`: header, page head, section dock, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
-- `src/components/apps`: icon tile, dock, card, screen stage, kind filter, link ledger, screenshot strip, phone frame, previous and next
+- `src/components/apps`: icon tile, dock, card, screen stage, kind filter, link ledger, screenshot strip, phone frame, previous and next. `ShotViewer.tsx` opens a strip's screenshots in place; it is a chunk of its own, and `useShotViewer.tsx` (in the strips) opens and closes it
 - `src/components/globe`: the globe. `Globe.tsx` is the React part: it keeps the square, shows the still and loads the rest only when the section comes near the screen. `engine.ts`, `mount.ts`, `data.ts`, `shaders.ts` and `view.ts` are the three.js part, in a chunk of their own that no page loads up front. `useTravel.ts` ties the list and the globe together (pressed place, pointing, keys); `travel.css` is the list's and the key's look, `globe.css` the globe's. `format.ts` is the file format the bake script and the browser share
 - `src/sections/Travel.tsx` and `src/phone/Travel.tsx`: the section on the desktop and on the phone About page
 - `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
