@@ -66,7 +66,7 @@ function listPhone(url: Url): Picture | undefined {
 }
 
 /** The pages that get a head start. One that is not named here still works, only without it. */
-const PAGE_FILES: Record<string, string> = { '/': 'Home', '/apps': 'Apps', '/history': 'History', '/competitions': 'Competitions', '/about': 'About' }
+const PAGE_FILES: Record<string, string> = { '/': 'Home', '/apps': 'Apps', '/history': 'History', '/competitions': 'Competitions', '/about': 'About', '/press': 'Press' }
 
 const PICTURES: Record<string, { desktop?: Layout['picture']; phone?: Layout['picture'] }> = {
   '/': { phone: (url) => ({ srcset: ownSet('images/name.webp', url), sizes: SIZES.name }) },
