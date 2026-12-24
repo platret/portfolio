@@ -37,6 +37,8 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
   const [at, setAt] = useState(first)
   // Pictures from here to here have their full file: the one on screen, its neighbours and all seen before.
   const [near, setNear] = useState([first - 1, first + 1])
+  // The live line speaks once the picture changes. Before that the picture's own text says it all, and would be read twice.
+  const [moved, setMoved] = useState(false)
   const last = shots.length - 1
   const caption = shots[at].caption
 
@@ -53,6 +55,7 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
     if (row.current?.querySelector(':focus')) popup.current?.focus({ preventScroll: true })
     current.current = i
     setAt(i)
+    setMoved(true)
     setNear(([from, to]) => [Math.min(from, i - 1), Math.max(to, i + 1)])
     onShow(i)
   }
@@ -202,7 +205,7 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
           </div>
           {last > 0 && (
             <p aria-live="polite" className="sr-only">
-              Screenshot {at + 1} of {shots.length}: {shots[at].alt}
+              {moved && `Screenshot ${at + 1} of ${shots.length}: ${shots[at].alt}`}
             </p>
           )}
         </Dialog.Popup>
