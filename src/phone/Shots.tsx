@@ -34,7 +34,8 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
           )
           return (
             <li key={shot.file} className={phone ? 'w-[min(58vw,15rem)]' : 'w-[84vw]'}>
-              <div className={`overflow-hidden bg-[#141614] shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
+              {/* The box cuts off what lies outside it, so it draws the ring of the link inside. */}
+              <div className={`overflow-hidden bg-[#141614] outline-offset-3 has-[a:focus-visible]:outline-2 shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
                 {shot.video ? (
                   <div data-shot={i}>
                     <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} corner="top" />
