@@ -112,10 +112,14 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
             <dt className={QUIET}>Runs on</dt>
             <dd>{app.platforms.join(', ')}</dd>
           </div>
-          {app.installLabel && (
+          {app.installUrl && app.installLabel && (
             <div className={FACT}>
               <dt className={QUIET}>Install</dt>
-              <dd>{app.installLabel}</dd>
+              <dd>
+                <a href={app.installUrl} target="_blank" rel="noreferrer" className="hit phone-link">
+                  {app.installLabel}
+                </a>
+              </dd>
             </div>
           )}
           {!app.repoUrl && app.isPrivateRepo && (
