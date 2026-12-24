@@ -193,14 +193,14 @@ const css = `
 .rcd-card.rcd-open{height:148px;background:#15181b}
 .rcd-card:focus-visible{outline:2px solid #0b0b0b;outline-offset:2px}
 .rcd-card:active{scale:.985}
-.rcd-years{flex:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;line-height:14px;color:rgba(255,255,255,.46);font-variant-numeric:tabular-nums}
+.rcd-years{flex:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;line-height:14px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
 .rcd-name{flex:none;max-width:calc(100% - 34px);margin-top:3px;font-size:17px;line-height:20px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .6s cubic-bezier(.3,.9,.2,1),margin .6s cubic-bezier(.3,.9,.2,1)}
 .rcd-open .rcd-name{font-size:22px;line-height:26px;margin-top:6px}
-.rcd-where{flex:none;margin-top:5px;font-size:12.5px;line-height:16px;color:rgba(255,255,255,.44);white-space:nowrap;opacity:0;transform:translateY(5px);transition:opacity .25s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rcd-where{flex:none;margin-top:5px;font-size:12.5px;line-height:16px;color:rgba(255,255,255,.5);white-space:nowrap;opacity:0;transform:translateY(5px);transition:opacity .25s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .rcd-tags{position:absolute;left:18px;bottom:16px;display:flex;gap:6px;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .rcd-tags i{display:grid;place-items:center;height:28px;line-height:1;padding:0 14px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.42) inset;font-style:normal;font-size:12.5px}
 .rcd-burst{position:absolute;right:16px;top:14px;width:26px;height:26px;fill:rgba(255,255,255,.44);opacity:0;scale:.4;transition:opacity .3s,scale .6s cubic-bezier(.3,1.4,.5,1);animation:rcd-spin 7s linear infinite;animation-play-state:paused}
-.rcd-num{position:absolute;right:18px;top:15px;line-height:14px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:rgba(255,255,255,.4);transition:opacity .3s}
+.rcd-num{position:absolute;right:18px;top:15px;line-height:14px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:rgba(255,255,255,.5);transition:opacity .3s}
 .rcd-open .rcd-where,.rcd-open .rcd-tags{opacity:1;transform:none;transition-delay:.16s}
 .rcd-open .rcd-burst{opacity:1;scale:1;animation-play-state:running}
 .rcd-open .rcd-num{opacity:0}

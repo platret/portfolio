@@ -85,7 +85,7 @@ export function Film({ film, name, className = '' }: Props) {
           </span>
         </button>
       </div>
-      <figcaption className="label mt-4 text-paper/55">{name}, launch film</figcaption>
+      <figcaption className="label mt-4 text-paper/65">{name}, launch film</figcaption>
     </figure>
   )
 }

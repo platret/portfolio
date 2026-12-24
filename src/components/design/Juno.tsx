@@ -677,7 +677,7 @@ export default function Juno({
         <path d="M40 9l12-2-3 12" />
       </svg>
 
-      <div ref={frameEl} className="jno-frame" data-drag="frame" tabIndex={0} role="button" aria-label={`${name}, in a selection frame. Arrow keys stretch the name; it eases back.`}>
+      <div ref={frameEl} className="jno-frame" data-drag="frame" tabIndex={0} role="group" aria-label={`${name}, in a selection frame. Arrow keys stretch the name; it eases back.`}>
         <h1 className="jno-name" aria-label={name}>
           <svg viewBox={`0 0 ${word.w} 9`} preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden>
             {word.runs.map((r, i) => (
@@ -839,7 +839,7 @@ const css = `
 .jno-h[data-handle="s"] { left: 50%; top: 100%; cursor: ns-resize; }
 .jno-h[data-handle="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
 .jno-h[data-handle="w"] { left: 0; top: 50%; cursor: ew-resize; }
-.jno-size { position: absolute; left: 50%; top: calc(100% + .75cqi); translate: -50% 0; padding: .22cqi .55cqi .26cqi; background: var(--jno-frame); color: #fff; font-family: var(--jno-pixel); font-size: .68cqi; letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.jno-size { position: absolute; left: 50%; top: calc(100% + .75cqi); translate: -50% 0; padding: .22cqi .55cqi .26cqi; background: var(--jno-frame); color: var(--jno-ink); font-family: var(--jno-pixel); font-size: .68cqi; letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
 .jno-open { position: absolute; left: 50%; top: calc(24.6% + 10.4cqi + 3.1cqi); translate: -50% 0; margin: 0; display: flex; align-items: center; gap: .55cqi; font-family: var(--jno-pixel); font-size: .68cqi; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .jno-open i { width: .5cqi; height: .5cqi; border-radius: 50%; background: #37c47c; box-shadow: 0 0 0 .22cqi rgba(55, 196, 124, .25); animation: jno-pulse 2.4s ease-in-out infinite; }
 @keyframes jno-pulse { 50% { box-shadow: 0 0 0 .5cqi rgba(55, 196, 124, 0); } }
