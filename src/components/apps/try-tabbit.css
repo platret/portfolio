@@ -1,0 +1,165 @@
+/* "Try Tabbit" on its app page. Imported by TryTabbit.tsx, not by src/index.css.
+   On the desktop it stands on the ink ground, on the phone (.try--tap) on paper: --color-paper is
+   the colour the ground is written in, so only what fills a key cap has to be told. */
+
+.try {
+  --try-orange: #ff4a17;
+  /* Solid, not see-through: the letters are set so tightly that they overlap, and it would show. */
+  --try-ghost: color-mix(in srgb, #f2f0eb 45%, #0a0a0a);
+  --try-quiet: color-mix(in srgb, var(--color-paper) 62%, transparent);
+  position: relative;
+  container-type: inline-size;
+}
+.try--tap {
+  --try-ghost: color-mix(in srgb, #0b0b0b 52%, #f2f0eb);
+  --try-quiet: color-mix(in srgb, var(--color-paper) 65%, transparent);
+}
+
+/* The line. Its size follows the width of the box, so it breaks at the same words on every screen. */
+.try__line {
+  display: grid;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 18%, transparent);
+  padding-bottom: 0.625rem;
+  font-size: 8cqw;
+}
+.try--tap .try__line {
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: 11cqw;
+}
+.try__type {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0.08em;
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.try__room { visibility: hidden; }
+
+/* The field lies over the letters and shows only a selection, and its own caret when that is not at the end. */
+.try__field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--try-orange);
+}
+.try__line[data-end] .try__field { caret-color: transparent; }
+.try__field::selection { background: rgb(255 74 23 / 0.45); color: transparent; }
+
+.try__ghost { color: var(--try-ghost); }
+
+.try__caret { position: relative; }
+.try__caret::after {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  top: 0.12em;
+  width: max(2px, 0.045em);
+  height: 0.98em;
+  background: var(--try-orange);
+}
+/* Right behind a letter it keeps off it; before a grey word it stands in the space. */
+.try__caret[data-after]::after { left: 0.04em; }
+.try__line:not([data-end]):focus-within .try__caret { visibility: hidden; }
+
+/* The focus: the rule under the line turns orange and the caret blinks. */
+.try__line:has(.try__field:focus) {
+  border-bottom-color: var(--try-orange);
+  box-shadow: 0 1px 0 var(--try-orange);
+}
+
+.try__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.try--tap .try__foot { margin-top: 1.25rem; gap: 1.25rem; }
+
+.try__caps { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+.try--tap .try__caps { gap: 0.75rem 1.5rem; }
+
+/* A key cap and what it does. The key stands on a flat ledge and sinks onto it. */
+.try__cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  border-radius: 0.625rem;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.try--tap .try__cap { gap: 0.625rem; }
+.try__key {
+  display: grid;
+  place-items: center;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.25rem;
+  padding: 0 1.125rem;
+  border-radius: 0.5rem;
+  background: #f2f0eb;
+  box-shadow: 0 0.25rem 0 #8f8d88;
+  color: #0b0b0b;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: translate 0.24s var(--ease-out-expo), box-shadow 0.24s var(--ease-out-expo), opacity 0.2s linear;
+}
+/* The backtick is a speck at the top of its line: larger, and lowered to the middle of the key. */
+.try__key--tick { padding-top: 1.5rem; font-size: 2.5rem; line-height: 0; }
+.try--tap .try__key { background: #0b0b0b; box-shadow: 0 0.25rem 0 #77756f; color: #f2f0eb; }
+.try__cap[data-down="true"] .try__key,
+.try__cap:not([aria-disabled="true"]):active .try__key {
+  translate: 0 0.25rem;
+  box-shadow: 0 0 0 #8f8d88;
+  transition-duration: 0.06s;
+}
+/* The keys rest when no grey word is waiting. */
+.try__cap[aria-disabled="true"]:not([data-down="true"]) .try__key { opacity: 0.45; }
+
+.try__notes { color: var(--try-quiet); }
+.try__after { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.try__link {
+  position: relative;
+  color: var(--color-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--try-orange);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+/* A larger target than the words, without moving them. */
+.try__link::after { content: ""; position: absolute; inset: -0.625rem -0.375rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .try__taken { animation: try-taken 0.18s linear; }
+  .try__line:has(.try__field:focus) .try__caret::after { animation: try-blink 1.1s steps(1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .try__key { transition: none; }
+}
+@keyframes try-taken { from { color: var(--try-ghost); } }
+@keyframes try-blink { 55% { opacity: 0; } }

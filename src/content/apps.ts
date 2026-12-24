@@ -87,7 +87,13 @@ export type App = {
   listings?: { label: string; url: string }[]
   /** The project this one started from as a fork. Shown as its own row, so the credit is never missed. */
   basedOn?: { label: string; url: string }
+  /** Tabbit only: the sentences of "Try Tabbit" on its page, two to four. A visitor finishes each one with
+   *  Tab. Short ones: two lines of large type on a desktop. The last one closes the row. */
+  tryLines?: TryLine[]
 }
+
+/** A half-written sentence, with the space after it, and the grey words that finish it. */
+export type TryLine = { typed: string; ghost: string }
 
 export type AppCardLook = {
   /** The ground, taken from the app's own palette: a hex colour its screenshots stand out on. */
@@ -423,6 +429,12 @@ export const apps: App[] = [
     listings: [
       { label: 'Product Hunt', url: 'https://www.producthunt.com/products/tabbit-3' },
       { label: 'MacBase', url: 'https://macbase.app/apps/tabbit' },
+    ],
+    tryLines: [
+      { typed: 'If you have any questions, please ', ghost: 'let me know.' },
+      { typed: 'Thanks for the notes, the new draft ', ghost: 'comes tonight.' },
+      { typed: 'Running ten minutes late, please ', ghost: 'start without me.' },
+      { typed: 'Tabbit does this in every app ', ghost: 'on your Mac.' },
     ],
     featured: 3,
     story: {

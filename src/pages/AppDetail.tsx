@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { m } from 'framer-motion'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppPager } from '../components/apps/AppPager'
@@ -22,6 +22,9 @@ import type { Params } from '../router/routes'
 
 const LABEL = 'label text-paper/60'
 const FACT = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-4 text-[0.75rem] md:text-sm'
+
+// Only Tabbit's page has it. If it cannot be loaded, the page is as it was without it.
+const TryTabbit = lazy(() => import('../components/apps/TryTabbit').catch(() => ({ default: () => null })))
 
 type Strip = { label: string; shots: AppShot[] }
 
@@ -96,6 +99,13 @@ export default function AppDetail({ params }: { params: Params }) {
 
       {(gallery.length > 0 || app.film) && (
         <Sheet ground="ink" over="orange" aria-label={app.film ? 'Film and screenshots' : 'Screenshots'} className="px-5 py-14 md:px-12 md:py-[12vh]">
+          {app.tryLines && (
+            <div className="mb-16 md:mb-[12vh]">
+              <Suspense fallback={<div className="h-[calc(17.6vw+9.3rem)] min-[53.5rem]:h-[calc(17.6vw+4.875rem)]" />}>
+                <TryTabbit lines={app.tryLines} download={app.installUrl} />
+              </Suspense>
+            </div>
+          )}
           {app.film && <Film film={app.film} name={app.name} className="mx-auto mb-14 max-w-[72rem] md:mb-20" />}
           <div className="space-y-12 md:space-y-16">
             {gallery.map((group, i) => (
