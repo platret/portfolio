@@ -31,8 +31,8 @@ export const press: Record<string, PressKit> = {
   },
   tabbit: {
     short:
-      'Tabbit is free AI autocomplete for every app on your Mac. While you write, the next words appear in grey right at the cursor, and Tab takes them word by word. The model runs on the Mac itself, so nothing typed ever leaves it. Tabbit is open source and needs no account.',
-    long: 'Tabbit is autocomplete for the whole Mac. While you write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, anywhere with a text field. Tab takes one word, the backtick takes the whole suggestion, and if you keep typing it steps aside. It also fixes typos in place, rewrites or translates a selected sentence, and learns the phrases you write again and again. The apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is free and MIT open source, with no account and no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It launched on Product Hunt on 15 December 2026.',
+      'Tabbit is free AI autocomplete for nearly every app on your Mac. While you write, the next words appear in grey right at the cursor, and Tab takes them word by word. The model runs on the Mac itself, so nothing typed ever leaves it. Tabbit is open source and needs no account.',
+    long: 'Tabbit is autocomplete for the whole Mac. While you write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, nearly anywhere you type. Tab takes one word, the backtick takes the whole suggestion, and if you keep typing it steps aside. It also fixes typos in place, rewrites or translates a selected sentence, and learns the phrases you write again and again. The apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is free and MIT open source, with no account and no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It launched on Product Hunt on 15 December 2026.',
     icons: ['images/apps/tabbit/icon-1024.png', 'images/apps/tabbit/icon-512.png'],
   },
   lernspur: {
