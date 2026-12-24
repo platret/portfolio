@@ -935,6 +935,14 @@ const css = `
 .jno-hint { position: absolute; left: 9.4%; top: 82.4%; margin: 0; rotate: -6deg; font-family: var(--jno-hand); font-size: 1.62cqi; line-height: 1; color: rgba(23, 24, 26, .7); white-space: nowrap; pointer-events: none; }
 .jno-hint svg { position: absolute; left: 86%; top: -78%; width: 3.6cqi; height: 2.2cqi; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; rotate: -38deg; }
 
+/* ---------- a floor for the smallest type: it scales with the page and was 6 to 8 px on a small laptop */
+@container (min-width: 900px) {
+  .jno-note em { font-size: max(.56cqi, 9px); letter-spacing: .02em; opacity: .8; }
+  .jno-note span { font-size: max(.86cqi, 9.5px); }
+  .jno-tag:not([data-hand="true"]), .jno-cta { font-size: max(.74cqi, 10px); }
+  .jno-open, .jno-size { font-size: max(.68cqi, 10px); }
+}
+
 /* ---------- the phone: recomposed */
 @container (max-width: 700px) {
   .jno-paper { background-size: 100% 6.4cqi; background-position: 0 1cqi; }
