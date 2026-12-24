@@ -5,7 +5,8 @@ import { site } from '../content/site'
 import { copyText, openPalette } from '../lib/ui'
 import { Link } from '../router/router'
 
-const SMALL = 'press inline-flex min-h-11 items-center text-[1rem] font-medium text-[#f2f0eb]/85'
+// A word can be as narrow as an X: the finger gets half the gap on both sides of it too.
+const SMALL = 'press relative after:absolute after:inset-y-0 after:-inset-x-3 inline-flex min-h-11 items-center text-[1rem] font-medium text-[#f2f0eb]/85'
 
 /** The last thing on every page: one black card with the mark on it and one thing to do. */
 export function PhoneClose() {
