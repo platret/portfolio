@@ -19,7 +19,7 @@ export type PressKit = {
   /** `file` of three to five of the app's screenshots. Defaults to its first five. */
   shots?: string[]
   /** A caption for the kit alone, by `file`: for a screenshot whose caption on the app's page speaks as me, or that has none there.
-   *  The kit draws no browser frame, so a picture of the app's website has to say so here. */
+   *  Only what differs: every other one comes from apps.ts. The kit draws no browser frame, so a picture of the app's website has to say so here. */
   captions?: Record<string, string>
   /** What a writer has to know before showing the film, such as what in it is staged. In the words of the app's own site. */
   filmNote?: string
@@ -67,10 +67,6 @@ export const press: Record<string, PressKit> = {
       'images/apps/switchboard/08-ios-approvals.jpg',
     ],
     captions: {
-      'images/apps/switchboard/01-web-approval.jpg': 'An agent wants to change one line. The edit waits for Deny or Allow.',
-      'images/apps/switchboard/02-web-overview-dark.jpg': 'The board: nine agents in three projects, three of them working.',
-      'images/apps/switchboard/03-web-chat.jpg': 'A finished chat, with the agent’s steps and its code.',
-      'images/apps/switchboard/06-ios-home.jpg': 'The iPhone app: one project and its five agents.',
       'images/apps/switchboard/08-ios-approvals.jpg': 'The same kind of request on the iPhone.',
     },
   },
