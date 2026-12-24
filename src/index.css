@@ -622,7 +622,9 @@ img[data-margin="true"] { scale: 1.26; }
 }
 .dock a:focus-visible { outline-color: #f2f0eb; outline-offset: -2px; }
 .dock-marker {
-  transition: transform 0.6s var(--ease-out-expo), width 0.6s var(--ease-out-expo), opacity 0.3s linear;
+  transition: opacity 0.2s linear;
+  /* Only from one item to the next: useMarker says when. */
+  &[data-slide] { transition: transform 0.6s var(--ease-out-expo), width 0.6s var(--ease-out-expo), opacity 0.2s linear; }
 }
 .app-dock { --cell: 3.25rem; }
 @media (max-width: 24rem) { .app-dock { --cell: 2.75rem; } }
@@ -740,7 +742,8 @@ img[data-margin="true"] { scale: 1.26; }
 .year-wheel__reel > span { display: block; height: 0.82em; }
 .history-card--link:has(.app-card__link:focus-visible) { outline: 3px solid #0b0b0b; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .year-wheel__reel, .dock-marker, .app-dock > li { transition: none; }
+  .year-wheel__reel, .app-dock > li { transition: none; }
+  .dock-marker[data-slide] { transition: opacity 0.2s linear; }
 }
 
 /* Competitions: the medal is Construct's Award seal, pressed into an orange disc. */

@@ -1,28 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react'
 import { Blade } from '../components/Blade'
 import { nav } from '../content/nav'
+import { useMarker } from '../hooks/useMarker'
 import { Link, useRoute } from '../router/router'
 
 /** The phone's navigation: one black bar within reach of the thumb, on every page.
  *  The orange marker slides to the page you are on. */
 export function PhoneBar() {
   const { route, pathname } = useRoute()
-  const list = useRef<HTMLUListElement>(null)
-  const [marker, setMarker] = useState<{ x: number; width: number } | null>(null)
   const items = [{ id: 'home', label: 'Home', to: '/' }, ...nav]
   const at = route.nav ?? (route.id === 'home' ? 'home' : null)
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const cell = list.current?.querySelector<HTMLElement>('[aria-current]')?.parentElement
-      setMarker(cell ? { x: cell.offsetLeft, width: cell.offsetWidth } : null)
-    }
-    measure()
-    // The bar changes width with the screen and once more when the font arrives.
-    const observer = new ResizeObserver(measure)
-    if (list.current) observer.observe(list.current)
-    return () => observer.disconnect()
-  }, [at])
+  const { list, marker } = useMarker(at)
 
   return (
     <nav aria-label="Main" className="phone-bar">
@@ -30,7 +17,7 @@ export function PhoneBar() {
         <li
           aria-hidden="true"
           className="dock-marker absolute inset-y-0 left-0 rounded-full bg-[#ff4a17]"
-          style={marker ? { width: marker.width, transform: `translateX(${marker.x}px)` } : { opacity: 0 }}
+          {...marker}
         />
         {items.map((item) => {
           const on = item.id === at

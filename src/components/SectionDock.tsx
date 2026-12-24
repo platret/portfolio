@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useMarker } from '../hooks/useMarker'
 import { Link } from '../router/router'
 
 export type DockItem = {
@@ -24,20 +24,7 @@ type Props = {
  *  It sticks under the header while the page scrolls, and an orange marker slides to where you are.
  *  Put it first inside a `relative` wrapper around the sheets it belongs to. */
 export function SectionDock({ label, page, items, active, align = 'center' }: Props) {
-  const list = useRef<HTMLUListElement>(null)
-  const [marker, setMarker] = useState<{ x: number; width: number } | null>(null)
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const cell = list.current?.querySelector<HTMLElement>('[aria-current]')?.parentElement
-      setMarker(cell ? { x: cell.offsetLeft, width: cell.offsetWidth } : null)
-    }
-    measure()
-    // The bar changes width with the screen and once more when the font arrives.
-    const observer = new ResizeObserver(measure)
-    if (list.current) observer.observe(list.current)
-    return () => observer.disconnect()
-  }, [active])
+  const { list, marker } = useMarker(active)
 
   return (
     <div className={`pointer-events-none sticky top-[calc(var(--header-h)+2.5rem)] z-30 flex h-0 justify-center px-3 md:px-12 ${align === 'start' ? 'lg:justify-start' : ''}`}>
@@ -46,7 +33,7 @@ export function SectionDock({ label, page, items, active, align = 'center' }: Pr
           <li
             aria-hidden="true"
             className="dock-marker absolute inset-y-0 left-0 rounded-full bg-[#ff4a17]"
-            style={marker ? { width: marker.width, transform: `translateX(${marker.x}px)` } : { opacity: 0 }}
+            {...marker}
           />
           {items.map((item) => {
             const on = item.id === active
