@@ -23,7 +23,8 @@
  *             for a space at least 640px wide)                        "column"
  *   onOpen    called with the index of the card that opened
  *   sound     a tick when you open a card                             true
- *   autoplay  the cards take turns while nobody is on them;
+ *   autoplay  the cards take turns while nobody is on them, with the mouse
+ *             or the keyboard, and until somebody chooses one;
  *             set false in your app                                   true
  *
  * Keyboard: Tab to a card, Enter or Space opens it, the arrows move to the
@@ -102,20 +103,22 @@ export default function RoleCards({
   const N = Math.max(1, roles.length);
   const live = useRef({ interval, autoplay, N, onOpen });
   live.current = { interval, autoplay, N, onOpen };
-  /** when somebody last chose a card: the turns wait 6 s after that */
+  /** when the mouse last opened a card: the turns wait 6 s after that */
   const touched = useRef(-1e9);
+  /** somebody chose a card with a click, a tap or a key: no more turns */
+  const chosen = useRef(false);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let t = 0, raf = 0, prev = 0, seen = true, over = false;
+    let t = 0, raf = 0, prev = 0, seen = true, over = false, focus = false;
     const loop = (now: number) => {
       raf = 0;
       const dt = Math.min(50, now - (prev || now));
       prev = now;
       const L = live.current;
-      if (L.autoplay && !over && now - touched.current > 6000) {
+      if (L.autoplay && !chosen.current && !over && !focus && now - touched.current > 6000) {
         t += dt / 1000;
         if (t >= L.interval) { t = 0; setOpen((o) => (o + 1) % L.N); }
       } else t = 0;
@@ -126,7 +129,10 @@ export default function RoleCards({
     const go = () => { if (!raf && seen && !document.hidden && !reduced.matches) raf = requestAnimationFrame(loop); };
     const enter = (e: PointerEvent) => { if (e.pointerType === "mouse") over = true; };
     const leave = () => { over = false; };
+    const focusin = () => { focus = true; };
+    const focusout = (e: FocusEvent) => { focus = el.contains(e.relatedTarget as Node | null); };
     el.addEventListener("pointerenter", enter); el.addEventListener("pointerleave", leave);
+    el.addEventListener("focusin", focusin); el.addEventListener("focusout", focusout);
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); });
     io.observe(el);
     document.addEventListener("visibilitychange", go);
@@ -138,10 +144,13 @@ export default function RoleCards({
       document.removeEventListener("visibilitychange", go);
       reduced.removeEventListener?.("change", go);
       el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("focusin", focusin); el.removeEventListener("focusout", focusout);
     };
   }, []);
 
+  /** `quiet`: opened by the mouse passing over it, not chosen */
   const pick = (i: number, quiet = false) => {
+    if (!quiet) chosen.current = true;
     touched.current = typeof performance !== "undefined" ? performance.now() : 0;
     if (i === open) return;
     setOpen(i);
