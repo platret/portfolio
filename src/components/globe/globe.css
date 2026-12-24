@@ -20,7 +20,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The picture of the opening view. It is there from the first paint and stays when there is no WebGL. */
+/* The picture of the opening view. It comes when the box is near the screen and stays when there is no WebGL. */
 .globe-still {
   position: absolute;
   inset: 0;

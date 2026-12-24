@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { asset } from '../../lib/paths'
 import { mountGlobe, type GlobeHandle, type GlobeOptions, type MountedGlobe, type PointerMark } from './mount'
@@ -7,7 +7,7 @@ import './globe.css'
 /** The three colours, written out: inside .ground-paper the site's colour variables are ink. */
 const COLORS = { ink: '#0b0b0b', paper: '#f2f0eb', accent: '#ff4a17' }
 
-/** How far ahead of the screen the globe starts loading: one screen above and below. */
+/** How far ahead of the screen the globe and its picture start loading: one screen above and below. */
 const NEAR = '100% 0px'
 
 /** What the list may ask of the globe without re-rendering anything. */
@@ -30,10 +30,10 @@ type Props = {
 /**
  * The globe of the places I have been to, in a square box that needs a width from its parent.
  *
- * The box shows a still picture of the opening view from the first paint. The live globe (three.js,
- * src/components/globe/engine.ts) is downloaded when the box comes near the screen and takes the
- * picture's place in one frame, drawn by the same camera. When WebGL is refused or the download
- * fails, the picture stays; nothing here can throw into the page.
+ * When the box comes near the screen it shows a still picture of the opening view, and the live
+ * globe (three.js, src/components/globe/engine.ts) is downloaded and takes the picture's place in
+ * one frame, drawn by the same camera. When WebGL is refused or the download fails, the picture
+ * stays; nothing here can throw into the page.
  *
  * Pointer: drag turns it, a click or a tap on a place presses it, again or on the sea releases it.
  * Keyboard: none. The canvas takes no focus; the list beside it is the keyboard route.
@@ -44,6 +44,8 @@ type Props = {
  */
 export function Globe({ tag, pressed, onMark, ref, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null)
+  /** The box has come near the screen once. */
+  const [near, setNear] = useState(false)
   const reduced = useReducedMotion()
   const handle = useRef<GlobeHandle | null>(null)
   /** The pressed place as the engine has it, so a tap on the globe is not sent back to it. */
@@ -105,19 +107,20 @@ export function Globe({ tag, pressed, onMark, ref, className = '' }: Props) {
       })
     }
 
-    const near = new IntersectionObserver(
+    const sight = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
-        near.disconnect()
+        sight.disconnect()
+        setNear(true)
         start()
       },
       { rootMargin: NEAR },
     )
-    near.observe(root)
+    sight.observe(root)
 
     return () => {
       gone = true
-      near.disconnect()
+      sight.disconnect()
       mounted?.destroy()
       handle.current = null
       known.current = null
@@ -126,8 +129,9 @@ export function Globe({ tag, pressed, onMark, ref, className = '' }: Props) {
 
   return (
     <div ref={box} className={`globe ${className}`} role="img" aria-label="A globe, turned to Europe, with the places from the list filled in.">
-      {/* loading stands before src on purpose: set the other way round, some browsers start the download at once. */}
-      <img className="globe-still" loading="lazy" decoding="async" src={asset('globe/still.svg')} alt="" draggable={false} />
+      {/* Not loading="lazy": Chrome takes that to mean up to about 2,900 px ahead, which on this page is at once.
+          The box keeps its square without the picture, so nothing moves when it comes. */}
+      {near && <img className="globe-still" decoding="async" src={asset('globe/still.svg')} alt="" draggable={false} />}
     </div>
   )
 }
