@@ -31,9 +31,10 @@ const kitShot = (file: string) => (existsSync(pub(largeShot(file))) ? largeShot(
 const kitFiles = (app: App): Omit<PressFiles, 'zip'> => {
   const icons = press[app.slug]?.icons ?? (app.icon ? [app.icon] : [])
   return {
-    icons: icons.map((file) => {
+    // The pixels stand in the facts beside the label, so two icons are told apart in words.
+    icons: icons.map((file, i) => {
       const width = imageSize(pub(file))?.width
-      return measured(`Icon, ${width} px`, file, `${app.slug}-icon-${width}${extname(file)}`)
+      return measured(icons.length === 1 ? 'Icon' : i === 0 ? 'Icon, large' : 'Icon, small', file, `${app.slug}-icon-${width}${extname(file)}`)
     }),
     shots: kitShots(app).map((shot) => measured(kitCaption(app, shot), kitShot(shot.file), `${app.slug}-${basename(shot.file)}`)),
     card: measured('Share card', ogAppPath(app.slug), `${app.slug}-share-card.jpg`),
