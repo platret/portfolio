@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { gsap } from '../lib/gsap'
 import { EASE_OUT_CSS } from '../lib/motion'
 import { ROUTE_EVENT } from '../lib/ui'
 
@@ -51,6 +50,7 @@ export function Cursor() {
     const pos = { x: target.x, y: target.y }
     let visible = false
     let frame = 0
+    let raf = 0
     let tone = ''
     // The ground can change under a still pointer (a scroll, a page change), so look again every few frames.
     const look = () => {
@@ -90,20 +90,21 @@ export function Cursor() {
       pos.y += (target.y - pos.y) * 0.16
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`
       if (visible && ++frame % 6 === 0) look()
+      raf = requestAnimationFrame(tick)
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver, { passive: true })
     document.documentElement.addEventListener('mouseleave', onLeave)
     window.addEventListener(ROUTE_EVENT, onRoute)
-    gsap.ticker.add(tick)
+    raf = requestAnimationFrame(tick)
 
     return () => {
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerover', onOver)
       document.documentElement.removeEventListener('mouseleave', onLeave)
       window.removeEventListener(ROUTE_EVENT, onRoute)
-      gsap.ticker.remove(tick)
+      cancelAnimationFrame(raf)
     }
   }, [])
 

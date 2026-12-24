@@ -3,7 +3,6 @@ import { hackathon as hack } from '../content/competitions'
 import { AppStage } from '../components/apps/AppStage'
 import { Arrow } from '../components/Arrow'
 import { RichText } from '../components/RichText'
-import { ScrollTrigger, requestRefresh } from '../lib/gsap'
 import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -51,17 +50,26 @@ export function Hackathon() {
       return
     }
 
-    const trigger = ScrollTrigger.create({
-      trigger: run,
-      start: 'top 80%',
-      end: 'top 15%',
-      onUpdate: (self) => paint(self.progress),
-      onRefresh: (self) => paint(self.progress),
-    })
+    // The clock starts when its top is a fifth into the screen and is through when it is 15% from the upper edge.
+    const START = 0.8
+    const END = 0.15
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const at = run.getBoundingClientRect().top / window.innerHeight
+      paint(Math.min(1, Math.max(0, (START - at) / (START - END))))
+    }
+    const ask = () => {
+      frame ||= requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', ask, { passive: true })
+    window.addEventListener('resize', ask)
 
     return () => {
-      trigger.kill()
-      requestRefresh()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', ask)
+      window.removeEventListener('resize', ask)
     }
   }, [reduced])
 

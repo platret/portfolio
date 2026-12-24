@@ -1,6 +1,6 @@
 # Alex, portfolio
 
-Type-led editorial portfolio. Vite, React, TypeScript and Tailwind, with Lenis smooth scroll, GSAP ScrollTrigger and Framer Motion entrances.
+Type-led editorial portfolio. Vite, React, TypeScript and Tailwind, with Lenis smooth scroll and Framer Motion entrances.
 
 Live at https://alexplatret.com (Cloudflare) and mirrored at https://platret.github.io/portfolio/ (GitHub Pages).
 
@@ -96,15 +96,15 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 ## Structure
 
 - `src/App.tsx`: the shell around every page (skip link, header, `<main>`, footer, palette, toasts, grain, cursor)
-- `src/router`: the route table (`routes.ts`) and a small in-house router (`router.tsx`). It loads a page's chunk first, then swaps the page, restores scroll through Lenis, refreshes ScrollTrigger, moves focus to the new `h1` and sets the title, description and canonical URL
-- `src/pages`: one component per route. Every page except Not found is its own chunk; React, Motion and GSAP get chunks of their own too (`vite.config.ts`), so a content change does not invalidate them. Motion components are `m.*` inside `LazyMotion` with `domAnimation`: use `m.div`, not `motion.div`
+- `src/router`: the route table (`routes.ts`) and a small in-house router (`router.tsx`). It loads a page's chunk first, then swaps the page, restores scroll through Lenis, moves focus to the new `h1` and sets the title, description and canonical URL
+- `src/pages`: one component per route. Every page except Not found is its own chunk; React and Motion (with Lenis) get chunks of their own too (`vite.config.ts`), so a content change does not invalidate them. Motion components are `m.*` inside `LazyMotion` with `domAnimation`: use `m.div`, not `motion.div`
 - `src/sections`: the larger blocks the pages are made of
 - `src/components`: header, page head, section dock, fact rows, masked line reveal, ⌘K command palette, toasts, browser frame, grain, cursor
 - `src/components/apps`: icon tile, dock, card, screen stage, kind filter, link ledger, screenshot strip, phone frame, bands of the next three apps (`AppPager.tsx`). `ShotViewer.tsx` opens a strip's screenshots in place; it is a chunk of its own, and `useShotViewer.tsx` (in the strips) opens and closes it
 - `src/components/globe`: the globe. `Globe.tsx` is the React part: it keeps the square, shows the still and loads the rest only when the section comes near the screen. `engine.ts`, `mount.ts`, `data.ts`, `shaders.ts` and `view.ts` are the three.js part, in a chunk of their own that no page loads up front. `useTravel.ts` ties the list and the globe together (pressed place, pointing, keys); `travel.css` is the list's and the key's look, `globe.css` the globe's. `format.ts` is the file format the bake script and the browser share
 - `src/sections/Travel.tsx` and `src/phone/Travel.tsx`: the section on the desktop and on the phone About page
 - `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
-- `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
+- `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
 - `scripts/press.ts`: the press kit's zips and the size of every download, for `src/components/press`
 - `scripts/shots.ts`: draws the WebP copies the strips and `AppStage` serve instead of the full screenshots (`npm run shots`). How wide they are is in `src/components/apps/stage.ts`

@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 import { legacyHashes } from '../content/nav'
 import { PHONE } from '../hooks/useIsTouch'
-import { requestRefresh, ScrollTrigger } from '../lib/gsap'
 import { setHead } from '../lib/head'
 import { BASE, href } from '../lib/paths'
 import { focusTarget, jumpTo, scroll, scrollToId, scrollToTop, topOf } from '../lib/scroll'
@@ -11,7 +10,7 @@ import { changePage, pressedIcon, standingIcon } from './iconTravel'
 import { decode, match, type PageComponent, type Params, type RouteDef } from './routes'
 
 // A small router that owns the moment a page changes: load the chunk first, then swap,
-// then restore scroll through Lenis, refresh ScrollTrigger, move focus and set the head.
+// then restore scroll through Lenis, move focus and set the head.
 
 // The functions and the two components below share one module store, so they stay in one file.
 // Editing this file in dev reloads the page instead of hot-swapping it.
@@ -121,7 +120,6 @@ async function load(route: RouteDef, id: number) {
 
 export async function initRouter(): Promise<void> {
   history.scrollRestoration = 'manual'
-  ScrollTrigger.clearScrollMemory('manual')
 
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]') as [string, number][]
@@ -513,9 +511,7 @@ export function RouterView() {
     }
   }, [commit])
 
-  // After the new page's own effects have created their ScrollTriggers.
   useEffect(() => {
-    requestRefresh()
     if (state.action !== 'load') {
       // A link to an anchor hands focus to the anchor, so the next Tab continues from there.
       // Otherwise the new page is announced by its heading.
