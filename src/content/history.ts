@@ -159,7 +159,7 @@ export const history: HistoryItem[] = [
     year: '2027',
     title: 'National final',
     kind: 'competition',
-    detail: 'ICT Skills national finalist. Up next.',
+    detail: 'ICT Skills national finalist.',
     upcoming: true,
     to: '/competitions#national-final',
   },
