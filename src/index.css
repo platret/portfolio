@@ -903,6 +903,8 @@ img[data-margin="true"] { scale: 1.26; }
   min-height: calc(100svh - 9.5rem);
   padding: calc(env(safe-area-inset-top, 0px) + 1.75rem) 0 2rem;
   color: #0b0b0b;
+  /* From about 600 px the clear edge of the name's picture is wider than the gutter: it must not widen the page. */
+  overflow-x: clip;
 }
 /* The picture has room for its shadow around the letters: these numbers set the letters on the gutter. */
 .phone-hero__name {
