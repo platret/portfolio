@@ -3,6 +3,7 @@ import type { App, AppShot } from '../content/apps'
 import { ShotVideo } from '../components/apps/ShotVideo'
 import { copiesOf, copySet } from '../components/apps/stage'
 import { bringIntoStrip, useShotViewer } from '../components/apps/useShotViewer'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { shotSize } from '../lib/apps'
 import { asset } from '../lib/paths'
 
@@ -10,6 +11,7 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
   const phone = shots[0].frame === 'phone'
   const ref = useRef<HTMLUListElement>(null)
   const viewer = useShotViewer(app, shots, ref)
+  const reduced = useReducedMotion()
   return (
     <>
       <ul ref={ref} aria-label={`${app.name}, ${label}`} data-lenis-prevent-horizontal className="phone-shots">
@@ -43,7 +45,8 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
             >
               {/* The box cuts off what lies outside it, so it draws the ring of the link inside. */}
               <div className={`overflow-hidden bg-[#141614] outline-offset-3 has-[a:focus-visible]:outline-2 shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
-                {shot.video ? (
+                {/* With reduced motion a loop is a still like the others. */}
+                {shot.video && !reduced ? (
                   <div data-shot={i} className="relative">
                     {/* Over the loop and under its Pause button: a link may not hold a button. */}
                     <a {...viewer.link(i)} href={asset(shot.file)} target="_blank" rel="noreferrer" className="absolute inset-0 z-[1]">
