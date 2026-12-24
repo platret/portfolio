@@ -40,8 +40,8 @@ export default function About() {
           paper="lined"
           portrait={asset(smaller(site.portrait.src, 480))}
           street={asset('images/apps/sponsuno/copies/01-home-720.webp')}
-          desk={asset('images/apps/rochade/copies/mein-umzug-500.webp')}
-          captions={["that's me", 'Sponsuno, 2026', 'ROCHADE, in 24h']}
+          desk={asset('images/apps/lernspur/copies/03-journal-500.webp')}
+          captions={["that's me", 'Sponsuno, 2026', 'Lernspur, for iPhone']}
           tags={[
             { text: 'Frontend, mostly', tone: '#a9e5c5', hand: false },
             { text: 'Full-stack too', tone: '#f6d667', hand: false },
