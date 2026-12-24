@@ -392,7 +392,6 @@ const css = `
   border-radius: 10px;
   background: #f1f1f1;
   color: #5d5c5a;
-  cursor: pointer;
   box-shadow: none;
   transition: background-color 220ms ease, color 220ms ease, transform 300ms cubic-bezier(.3, 1.5, .5, 1), box-shadow 220ms ease;
   -webkit-tap-highlight-color: transparent;
