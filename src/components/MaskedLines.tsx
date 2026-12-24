@@ -27,7 +27,8 @@ export function MaskedLines({ lines, as = 'div', className, lineClassName, delay
       id={id}
       tabIndex={tabIndex}
       className={className}
-      initial="hidden"
+      // Without motion a page's name is simply there. Only a line further down still fades in when it is reached.
+      initial={reduced && !inView ? false : 'hidden'}
       animate={inView ? undefined : 'shown'}
       whileInView={inView ? 'shown' : undefined}
       viewport={viewport}

@@ -9,7 +9,9 @@ export type Crumb = {
   scroll?: boolean
 }
 
-const CRUMB = 'relative -my-3 inline-block py-3 transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-paper'
+// 44 px square to press, whatever the word: the box behind it is wider and higher than the letters.
+const CRUMB =
+  "relative inline-block transition-[color,border-color] duration-[600ms] ease-out-expo after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-[max(100%,2.75rem)] after:-translate-1/2 after:content-[''] hover:text-paper active:opacity-60"
 
 /** 'Apps / iPhone' in the label row of a page head. */
 export function Breadcrumb({ items }: { items: Crumb[] }) {
