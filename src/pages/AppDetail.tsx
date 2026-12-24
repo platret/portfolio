@@ -128,7 +128,7 @@ export default function AppDetail({ params }: { params: Params }) {
             <h2 id="about-app" className="label text-ink/60">
               About {app.name}
             </h2>
-            <div className="mt-6 max-w-[58ch] space-y-5 text-base leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
+            <div className="mt-6 max-w-[52ch] space-y-5 text-pretty text-base leading-[1.7] text-ink/80 font-sans md:text-[1.05rem]">
               <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
             </div>
             {app.story && (
