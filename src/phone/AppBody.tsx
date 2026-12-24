@@ -43,7 +43,8 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
 
       {app.tryLines && (
         <div className="mt-10 px-5">
-          <Suspense fallback={<div className="h-[calc(35.9vw+11.45rem)] min-[29rem]:h-[calc(35.9vw+10rem)]" />}>
+          {/* From 29rem the first note fits on one line, from 47.05rem the notes stand beside the keys. */}
+          <Suspense fallback={<div className="h-[calc(35.9vw+11.45rem)] min-[29rem]:h-[calc(35.9vw+10rem)] min-[47.05rem]:h-[calc(35.9vw+5.85rem)]" />}>
             <TryTabbit lines={app.tryLines} tap />
           </Suspense>
         </div>
