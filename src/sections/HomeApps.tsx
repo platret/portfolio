@@ -18,6 +18,9 @@ function rowsBeside(spot: App): App[] {
   return rest.filter((app) => featured.includes(app) || more.includes(app))
 }
 
+/** How long the screen keeps the app once the pointer has left, in ms: enough to cross the gap between a row and the screen. */
+const STAY = 300
+
 /** What the screen shows while a row is pointed at: the app's colour, its line and its real screens,
  *  in the film's own shape, with a caption where the film's caption is. */
 function Preview({ app, film, on }: { app: App; film: AppFilm; on: boolean }) {
@@ -47,7 +50,8 @@ function Preview({ app, film, on }: { app: App; film: AppFilm; on: boolean }) {
 
 /** The apps on the home page, in one band on ink: the newest app and its launch film, and a row for
  *  each of the others. Moving a mouse over a row, or focusing it, puts that app on the screen until
- *  the pointer or the focus leaves. The rows stand beside the film only where that works: from
+ *  the focus leaves, or the pointer leaves both the rows and the screen. Escape or a click on the
+ *  screen brings the film back at once. The rows stand beside the film only where that works: from
  *  1280 px with a mouse (the `beside:` variant in index.css). Everywhere else they are a grid under
  *  it, and each says what its app is in a line of its own (.home-row__line).
  *  Which app is the newest is SPOTLIGHT in apps.ts; `npm run check` makes sure it has a film. */
@@ -59,6 +63,9 @@ export function HomeApps() {
   const [on, setOn] = useState(false)
   const [last, setLast] = useState<string | null>(null)
   const [seen, setSeen] = useState<string[]>([])
+  const [away, setAway] = useState(false)
+  // After Escape the row under the pointer stays quiet until the pointer enters a row again.
+  const dismissed = useRef(false)
 
   function show(slug: string) {
     // A film that is running is never covered.
@@ -67,18 +74,33 @@ export function HomeApps() {
     setLast(slug)
     setSeen((list) => (list.includes(slug) ? list : [...list, slug]))
     setOn(true)
+    setAway(false)
   }
   // On a move, not on entering: a page that scrolls under a resting mouse must not change the screen.
   const point = (slug: string) => (event: PointerEvent) => {
-    if (event.pointerType === 'mouse' && !(on && last === slug)) show(slug)
+    if (event.pointerType !== 'mouse' || dismissed.current) return
+    if (on && last === slug) setAway(false)
+    else show(slug)
   }
   const hide = () => setOn(false)
+  const leave = () => setAway(true)
   const dim = (slug: string) => on && last !== slug
+
+  // The pointer has left: the film comes back, unless the pointer reaches the screen or a row first.
+  useEffect(() => {
+    if (!on || !away) return
+    const timer = window.setTimeout(() => setOn(false), STAY)
+    return () => window.clearTimeout(timer)
+  }, [on, away])
 
   // Escape puts the film back, wherever the focus is.
   useEffect(() => {
     if (!on) return
-    const key = (event: KeyboardEvent) => event.key === 'Escape' && setOn(false)
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      dismissed.current = true
+      setOn(false)
+    }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [on])
@@ -126,7 +148,7 @@ export function HomeApps() {
         {spot?.film && (
           <div ref={screen} onPlayCapture={hide} className="relative md:col-span-7 beside:col-span-6">
             <Film film={spot.film} name={spot.name} />
-            <div aria-hidden="true" className="home-preview" data-on={on}>
+            <div aria-hidden="true" className="home-preview" data-on={on} onPointerEnter={() => setAway(false)} onPointerLeave={leave} onClick={hide}>
               {seen.map((slug) => {
                 const app = appBySlug(slug)
                 return app && spot.film ? <Preview key={slug} app={app} film={spot.film} on={slug === last} /> : null
@@ -136,9 +158,16 @@ export function HomeApps() {
         )}
 
         <div className="flex flex-col md:col-span-12 beside:col-span-3">
-          <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={hide}>
+          <ul className="grid gap-x-8 md:grid-cols-3 beside:flex beside:flex-1 beside:flex-col" onPointerLeave={leave}>
             {rows.map((app) => (
-              <li key={app.slug} className="border-t border-paper/15 beside:flex-1" onPointerMove={point(app.slug)} onFocus={(event) => event.target.matches(':focus-visible') && show(app.slug)} onBlur={hide}>
+              <li
+                key={app.slug}
+                className="border-t border-paper/15 beside:flex-1"
+                onPointerEnter={() => (dismissed.current = false)}
+                onPointerMove={point(app.slug)}
+                onFocus={(event) => event.target.matches(':focus-visible') && show(app.slug)}
+                onBlur={hide}
+              >
                 <Link
                   to={`/apps/${app.slug}`}
                   className="group flex h-full min-h-[3.75rem] flex-col py-2.5 beside:justify-center"

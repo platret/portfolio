@@ -467,6 +467,8 @@ img[data-margin="true"] { scale: 1.26; }
   transition: opacity 0.28s ease-out;
 }
 .home-preview { background: #0a0a0a; }
+/* The pointer may move onto it (WCAG 1.4.13); without it the film takes the pointer. */
+.home-preview[data-on="true"] { pointer-events: auto; }
 .home-preview[data-on="true"],
 .home-preview__app[data-on="true"] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
