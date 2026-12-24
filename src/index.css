@@ -837,7 +837,11 @@ img[data-margin="true"] { scale: 1.26; }
 /* The page has no header there, so anchors only have to clear the status bar. */
 @media (max-width: 47.99rem) {
   :root { --header-h: env(safe-area-inset-top, 0px); }
-  html { color-scheme: light; }
+  html {
+    color-scheme: light;
+    /* What the keyboard reaches stops above the floating bar, not under it. */
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
   /* Fixed layers cover the page to its very end, under Safari's floating toolbar too. */
   body { position: relative; }
 }
