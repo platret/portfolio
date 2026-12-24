@@ -34,6 +34,9 @@
   height: var(--row);
   padding: 0 var(--side);
   background: var(--tint);
+  /* The head reaches a little past its row: where a closed band ends on a fraction of a pixel, the screens
+     waiting behind it would show as a dotted line. */
+  box-shadow: 0 2px 0 var(--tint);
 }
 
 /* The link covers the band, so the band is one target with one name. */
