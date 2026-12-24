@@ -33,7 +33,7 @@ export function HistoryCard({ item, wide }: { item: HistoryItem; wide: boolean }
           <div className="flex min-h-10 items-center justify-between gap-4">
             <p className="text-[0.9rem] font-medium opacity-85">{kindLine(item)}</p>
             {item.to && (
-              <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full bg-current/10 transition-transform duration-500 ease-out-expo group-hover:-rotate-45">
+              <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full bg-current/10 transition-transform duration-500 ease-out-expo group-hover:-rotate-45 motion-reduce:transition-none">
                 <Arrow className="h-5 w-5" />
               </span>
             )}
