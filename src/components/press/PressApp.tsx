@@ -117,7 +117,7 @@ export function PressApp({ app, children }: { app: App; children?: ReactNode }) 
           {groups.map((group) => (
             <ul key={group[0].file} className="press-shots" data-phones={group[0].frame === 'phone'} data-count={group.length}>
               {group.map((shot) => (
-                <Shot key={shot.file} app={app} shot={shot} file={kit.shots.find((file) => file.file === shot.file)!} />
+                <Shot key={shot.file} app={app} shot={shot} file={kit.shots[shots.indexOf(shot)]} />
               ))}
             </ul>
           ))}

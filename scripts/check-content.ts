@@ -21,6 +21,7 @@ import { kitShots, markFiles, MAX_KIT_SHOTS, press, wordCount } from '../src/con
 import { site } from '../src/content/site.ts'
 import { places, travelHash } from '../src/content/travel.ts'
 import { imageSize } from './image-size.ts'
+import { largeShot } from './press.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = (path: string) => join(root, 'public', path)
@@ -249,6 +250,12 @@ for (const app of apps) {
   for (const file of kit.shots ?? []) if (!app.screenshots.some((shot) => shot.file === file)) errors.push(`${who}: "${file}" is not one of the app's screenshots in apps.ts.`)
   for (const file of Object.keys(kit.captions ?? {})) if (!kitShots(app).some((shot) => shot.file === file)) errors.push(`${who}: has a caption for "${file}", which is not one of the screenshots the kit offers.`)
   for (const shot of kitShots(app)) if (!shot.caption && !kit.captions?.[shot.file]) errors.push(`${who}: "${shot.file}" has no caption. Write one in \`captions\`.`)
+  for (const shot of kitShots(app)) {
+    const large = pub(largeShot(shot.file))
+    if (!existsSync(large)) continue
+    const [small, big] = [imageSize(pub(shot.file)), imageSize(large)]
+    if (small && big && (big.width <= small.width || Math.abs(big.width / big.height - small.width / small.height) > 0.01)) errors.push(`${who}: "${largeShot(shot.file)}" is ${big.width} x ${big.height}. It must be the same picture as the ${small.width} x ${small.height} one, only larger.`)
+  }
   if (kit.filmNote !== undefined && !app.film) errors.push(`${who}: has a filmNote, but the app has no film.`)
   if (kitShots(app).length > MAX_KIT_SHOTS) errors.push(`${who}: offers ${kitShots(app).length} screenshots, choose up to ${MAX_KIT_SHOTS}.`)
   for (const icon of kit.icons ?? []) {

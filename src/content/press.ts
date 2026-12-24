@@ -141,7 +141,7 @@ export type PressFile = {
   note?: string
 }
 
-/** Everything there is to download for one app. */
+/** Everything there is to download for one app. `shots` has the order of kitShots(app). */
 export type PressFiles = { zip: PressFile; icons: PressFile[]; card: PressFile; film?: PressFile; shots: PressFile[] }
 
 export const wordCount = (text: string) => text.trim().split(/\s+/).length

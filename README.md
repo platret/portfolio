@@ -72,6 +72,7 @@ Rules the check cannot see:
 - `price`, only when `apps.ts` says something about it. "Free and open source" is read from the status.
 - `icons`: square PNG files, largest first, never scaled up. Without it the kit offers the small icon the site shows.
 - `shots`: three to five of the app's screenshots. Without it the kit offers its first five.
+- Larger screenshots for print need no entry: a file with the same name in `public/images/apps/<slug>/press/` is what the kit hands out instead. The Backstage and Tabbit websites are there at 2880 x 1800, taken in Chromium at 1440 x 900 with a device scale of 2.
 - `captions`: a caption for a screenshot that has none in `apps.ts`, or whose caption there speaks as Alex.
 - `filmNote`: what in the film is staged, in the words of the app's own site. It stands under the film on the page and in the zip's text file.
 

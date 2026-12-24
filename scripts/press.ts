@@ -6,7 +6,7 @@
 // - The module 'virtual:press': size and pixels of every download, measured from the files, for the page to show.
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { crc32 } from 'node:zlib'
 import type { Plugin } from 'vite'
 import { apps, KIND_LABEL, type App } from '../src/content/apps.ts'
@@ -23,6 +23,11 @@ function measured(label: string, file: string, name: string): PressFile {
   return { label, file, name, bytes: statSync(path).size, ...imageSize(path) }
 }
 
+/** A screenshot at twice its size for print, when there is one: images/apps/<slug>/press/ with the same name. The app's
+ *  page never loads it. */
+export const largeShot = (file: string) => `${dirname(file)}/press/${basename(file)}`
+const kitShot = (file: string) => (existsSync(pub(largeShot(file))) ? largeShot(file) : file)
+
 const kitFiles = (app: App): Omit<PressFiles, 'zip'> => {
   const icons = press[app.slug]?.icons ?? (app.icon ? [app.icon] : [])
   return {
@@ -30,7 +35,7 @@ const kitFiles = (app: App): Omit<PressFiles, 'zip'> => {
       const width = imageSize(pub(file))?.width
       return measured(`Icon, ${width} px`, file, `${app.slug}-icon-${width}${extname(file)}`)
     }),
-    shots: kitShots(app).map((shot) => measured(kitCaption(app, shot), shot.file, `${app.slug}-${basename(shot.file)}`)),
+    shots: kitShots(app).map((shot) => measured(kitCaption(app, shot), kitShot(shot.file), `${app.slug}-${basename(shot.file)}`)),
     card: measured('Share card', ogAppPath(app.slug), `${app.slug}-share-card.jpg`),
     film: app.film && { ...measured(`Launch film, ${app.film.length}`, app.film.file, `${app.slug}-film.mp4`), note: press[app.slug]?.filmNote },
   }
