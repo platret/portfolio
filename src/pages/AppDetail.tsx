@@ -15,7 +15,7 @@ import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { pressPage } from '../content/nav'
-import { appBySlug, shelfOf } from '../lib/apps'
+import { appBySlug, pagesInFacts, shelfOf } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { iconIsLanding } from '../router/iconTravel'
 import { Link } from '../router/router'
@@ -191,6 +191,23 @@ export default function AppDetail({ params }: { params: Params }) {
                 <dt className="text-paper/60">{app.platforms.length === 1 ? 'Platform' : 'Platforms'}</dt>
                 <dd className="text-balance text-right">{app.platforms.join(' / ')}</dd>
               </div>
+              {app.pages?.map((page) => (
+                <div key={page.url} className={`${FACT} ${pagesInFacts(app)}`}>
+                  <dt className="text-paper/60">{page.label}</dt>
+                  <dd className="text-right">
+                    <a
+                      href={page.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="hover"
+                      className="border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper"
+                    >
+                      {page.value}
+                      <span className="sr-only">, opens in a new tab</span>
+                    </a>
+                  </dd>
+                </div>
+              ))}
               {competition && (
                 <div className={FACT}>
                   <dt className="text-paper/60">Built for</dt>

@@ -58,3 +58,10 @@ export function repoLabel(url: string): string {
 
 /** Tab title of a filtered index: 'iPhone apps', 'Web apps', 'Games', 'Desktop apps', 'Tools'. */
 export const shelfTitle = (shelf: ShelfDef): string => (shelf.label.endsWith('s') ? shelf.label : `${shelf.label} apps`)
+
+/** Where the app's own pages (guides, changelog, a demo) are listed. Two rows more make the links at the top taller than
+ *  the name beside them until the window is 90rem wide, and would push the first section down. Until then an app with
+ *  two such pages has them among the facts further down. Both are class names. */
+const crowded = (app: App) => (app.pages?.length ?? 0) > 1
+export const pagesInLedger = (app: App) => (crowded(app) ? 'max-[89.99rem]:hidden' : '')
+export const pagesInFacts = (app: App) => (crowded(app) ? 'min-[90rem]:hidden' : 'hidden')
