@@ -52,13 +52,20 @@ export const LIMB_FADE = { gone: HORIZON + 0.05, full: HORIZON + 0.19, small: 0.
  * Nothing of a tag ever hangs over the edge.
  */
 export const TAG_ROOM = { turn: 0.9, back: 0.86, full: 0.9, gone: 0.985 } as const
+/** The stem lengths a tag can have, in CSS pixels. The bake picks one; the live globe may take a longer one to lift a plate off a shape. */
+export const TAG_STEMS = [14, 22, 32, 44] as const
 
 export const MAGIC = 'ATLS'
 export const VERSION = 1
 /** Size of the squares the land is cut into, in degrees (see the land section in scripts/globe.ts). */
 export const CELL = 3
 
-export type AtlasTag = { at: [lon: number, lat: number]; side: 'left' | 'right'; stem: number; drop?: boolean }
+export type AtlasSpot = { at: [lon: number, lat: number]; side: 'left' | 'right'; stem: number; drop?: boolean }
+/**
+ * Where a place's tag stands. `alt` is the best spot whose plate opens to the other side, on a foot
+ * of its own: the live globe moves the tag there when the first spot runs out of room near the edge.
+ */
+export type AtlasTag = AtlasSpot & { alt?: AtlasSpot }
 
 export type AtlasPlace = {
   iso: string

@@ -73,6 +73,8 @@
   transition: opacity 90ms linear;
 }
 .globe-tag[data-on] .globe-tag__in { opacity: 1; }
+/* No spot is free of the shape it names (the globe was dragged far): the tag waits unseen. */
+.globe-tag[data-on][data-hide] .globe-tag__in { opacity: 0; }
 .globe-tag__stem {
   position: absolute;
   left: 0;

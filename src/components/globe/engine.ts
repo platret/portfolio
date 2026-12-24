@@ -47,7 +47,7 @@ import { LINE_STRIDE } from './data.ts'
 import type { Atlas } from './data.ts'
 import type { AtlasPlace } from './format.ts'
 import { insidePlace } from './data.ts'
-import { CAMERA, HORIZON, LIMB_FADE, pxPerRad, SYMBOL, symbolSize, TAG_ROOM } from './format.ts'
+import { CAMERA, FOCAL, HORIZON, LIMB_FADE, pxPerRad, SYMBOL, symbolSize, TAG_ROOM, TAG_STEMS } from './format.ts'
 import { COVER_FRAGMENT, COVER_VERTEX, FILL_FRAGMENT, FILL_VERTEX, LAND_FRAGMENT, LAND_VERTEX, LINE_FRAGMENT, LINE_VERTEX } from './shaders.ts'
 import { fromScreen, nearLimb, nudge, project, RAD } from './view.ts'
 
@@ -74,7 +74,7 @@ export type GlobeHandle = {
    * Sends no PointerMark.
    */
   hover(iso: string | null, turn?: boolean): void
-  /** Hear what the pointer marks on the globe. Returns the function that stops listening. */
+  /** Hear what the pointer marks on the globe; a place the mouse already rests on is said at once. Returns the function that stops listening. */
   onPointerMark(listener: (mark: PointerMark) => void): () => void
   setReducedMotion(reduced: boolean): void
   /** Put [lon, lat] in the middle and hold still until somebody touches the globe. For screenshots and tests. */
@@ -121,6 +121,26 @@ const LAND = 0.06
 const GRID = 0.14
 const COAST = 0.55
 const NARROW = 520 // px: under this the inner borders are 0.75 px, as in the still
+const SCREEN_EDGE = 8 // px a tag's plate keeps from where the box is cut off (the phone's globe is wider than the screen)
+const SCREEN_FADE = 12 // and over this many px before that it fades, as it does towards the limb
+const CLEAR = { enter: 4, stay: 1 } // px around a plate that must be free of the shape it names: more to move there than to stay
+
+/** One way a tag can stand: where its foot is, to which side its plate opens, how long its stem is, and whether it hangs below the foot. */
+type Spot = { at: readonly [number, number]; side: 'left' | 'right'; stem: number; drop: boolean }
+
+/** Does the segment a-b touch the box x0..x1, y0..y1? */
+function crosses(ax: number, ay: number, bx: number, by: number, x0: number, y0: number, x1: number, y1: number): boolean {
+  if ((ax < x0 && bx < x0) || (ax > x1 && bx > x1) || (ay < y0 && by < y0) || (ay > y1 && by > y1)) return false
+  if ((ax >= x0 && ax <= x1 && ay >= y0 && ay <= y1) || (bx >= x0 && bx <= x1 && by >= y0 && by <= y1)) return true
+  // Both ends are outside: it touches the box unless all four corners lie on one side of its line.
+  const dx = bx - ax
+  const dy = by - ay
+  const a = (x0 - ax) * dy - (y0 - ay) * dx
+  const b = (x1 - ax) * dy - (y0 - ay) * dx
+  const c = (x1 - ax) * dy - (y1 - ay) * dx
+  const d = (x0 - ax) * dy - (y1 - ay) * dx
+  return !((a > 0 && b > 0 && c > 0 && d > 0) || (a < 0 && b < 0 && c < 0 && d < 0))
+}
 
 type Rgb = [number, number, number]
 
@@ -149,6 +169,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   const byIso = new Map(places.map((place, index) => [place.iso, index]))
   const symbols = places.flatMap((place, index) => (place.draw === 'symbol' ? [index] : []))
   const shapes = places.flatMap((place, index) => (place.draw === 'shape' ? [index] : []))
+  const home = places.findIndex((place) => place.status === 'home' && place.draw === 'shape')
   const ink = hex(options.colors.ink)
   const paper = hex(options.colors.paper)
   const accent = hex(options.colors.accent)
@@ -331,13 +352,17 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   const goal = new Float32Array(places.length).fill(1)
   let fading = false
   const plateSize = [0, 0] // the tag's plate in CSS pixels, unscaled; 0 = not measured for these words yet
-  let tagSide: 'left' | 'right' = 'right' // the side the plate opens to right now
-  let tagHeld = false // the plate could not turn inward (it would lie on its own shape) and fades where it is
+  let spots: Spot[] = [] // the ways the marked place's tag can stand, the bake's choice first
+  let spotNow = 0 // the one it stands in
+  let spotSet = -1 // the one the elements are set up for
+  const clip = [-Infinity, Infinity] // what one can see of the box, left to right in its own pixels
 
   type Down = { id: number; x: number; y: number; x0: number; y0: number; armed: boolean; far: number; touch: boolean; caught: boolean }
   let down: Down | null = null
   let samples: { t: number; yaw: number; pitch: number }[] = []
   let pointer: [number, number] | null = null // the mouse, in CSS pixels of the box
+  let client: [number, number] | null = null // the mouse, in the window: the page can scroll under it
+  let scrolled = 0 // the frame that reads the hover again after a scroll
 
   // ---- where things are ------------------------------------------------------------------------
   const spot = [0, 0, 0]
@@ -406,6 +431,32 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   // ---- marking ---------------------------------------------------------------------------------
   /** Where the bake put the place's tag for this page: the phone's globe and plate are others than the desktop's. */
   const tagOf = (place: AtlasPlace) => (options.tag === 'phone' ? (place.tagPhone ?? place.tag) : place.tag)
+  /**
+   * Every way the place's tag can stand, best first: the bake's choice, its second choice (the
+   * other side, on a foot of its own), each of them turned to the other side, a town's tag above
+   * instead of below, and all of that on longer stems. The bake judged the first two in the view
+   * the place is marked in; the live globe is also dragged, sized and hovered in other views, and
+   * takes the first one that has room (see placeTag).
+   */
+  function spotsOf(place: AtlasPlace): Spot[] {
+    const baked = tagOf(place)
+    const turned = (spot: Spot): Spot => ({ ...spot, side: spot.side === 'left' ? 'right' : 'left' })
+    const first: Spot = { at: baked.at, side: baked.side, stem: baked.stem, drop: baked.drop === true }
+    const second: Spot | null = baked.alt ? { at: baked.alt.at, side: baked.alt.side, stem: baked.alt.stem, drop: baked.alt.drop === true } : null
+    const feet = second ? [first, second] : [first]
+    if (place.draw === 'symbol') feet.push({ ...first, drop: !first.drop })
+    const list = [...feet, ...feet.map(turned)]
+    for (const stem of TAG_STEMS) for (const foot of feet) if (stem > foot.stem) list.push({ ...foot, stem }, turned({ ...foot, stem }))
+    return list
+  }
+  function setSpot(index: number) {
+    const spot = spots[index]
+    spotSet = index
+    tag.dataset.side = spot.side
+    if (spot.drop) tag.dataset.drop = ''
+    else delete tag.dataset.drop
+    tag.style.setProperty('--stem', `${spot.stem}px`)
+  }
   function refreshMark() {
     const next = hovered >= 0 ? hovered : asked >= 0 ? asked : pressed
     if (next === marked) return
@@ -416,12 +467,10 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       const place = places[marked]
       tagCode.textContent = place.iso
       tagName.textContent = place.name
-      const baked = tagOf(place)
-      tag.dataset.side = tagSide = baked.side
-      tagHeld = false
-      if (baked.drop) tag.dataset.drop = ''
-      else delete tag.dataset.drop
-      tag.style.setProperty('--stem', `${baked.stem}px`)
+      spots = spotsOf(place)
+      spotNow = 0
+      setSpot(0)
+      delete tag.dataset.hide
       plateSize[0] = 0 // new words: measure the plate again
       if (place.status === 'home') tag.dataset.home = ''
       else delete tag.dataset.home
@@ -479,84 +528,150 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     if (live) root.dataset.live = ''
     else delete root.dataset.live
   }
+  // ---- the tag ---------------------------------------------------------------------------------
+  /** A place's outlines where they are on screen right now: x, y per point, in the order of its rings; NaN behind the limb. */
+  const outlines: (Float32Array | undefined)[] = []
+  function outline(index: number): Float32Array {
+    const place = places[index]
+    const rings = place.rings ?? []
+    const first = place.vertices?.[0] ?? 0
+    let out = outlines[index]
+    if (!out) out = outlines[index] = new Float32Array(rings.reduce((sum, ring) => sum + ring[1], 0) * 2)
+    const cy = Math.cos(yaw)
+    const sy = Math.sin(yaw)
+    const cp = Math.cos(pitch)
+    const sp = Math.sin(pitch)
+    const half = size / 2
+    const xyz = atlas.fillPosition
+    let o = 0
+    for (const [start, count] of rings)
+      for (let i = (first + start) * 3, end = i + count * 3; i < end; i += 3, o += 2) {
+        const x1 = xyz[i] * cy + xyz[i + 2] * sy
+        const z1 = -xyz[i] * sy + xyz[i + 2] * cy
+        const depth = xyz[i + 1] * sp + z1 * cp
+        if (depth < HORIZON) {
+          out[o] = Number.NaN
+          continue
+        }
+        const k = (half * FOCAL) / (CAMERA.distance - depth)
+        out[o] = half + x1 * k
+        out[o + 1] = half - (xyz[i + 1] * cp - z1 * sp) * k
+      }
+    return out
+  }
+  /** Does a box on screen lie on a place as it is drawn right now? `points` is outline(index), worked out once per frame. */
+  function liesOn(index: number, points: Float32Array, x0: number, y0: number, x1: number, y1: number): boolean {
+    const place = places[index]
+    let o = 0
+    for (const [, count] of place.rings ?? []) {
+      for (let k = 0, j = count - 1; k < count; j = k++) {
+        const a = o + j * 2
+        const b = o + k * 2
+        if (points[a] !== points[a] || points[b] !== points[b]) continue // behind the limb
+        if (crosses(points[a], points[a + 1], points[b], points[b + 1], x0, y0, x1, y1)) return true
+      }
+      o += count * 2
+    }
+    // No outline runs through the box: it is all inside the place or all outside.
+    const under = fromScreen((x0 + x1) / 2, (y0 + y1) / 2, size, yaw, pitch)
+    return under !== null && insidePlace(place, atlas.fillLonLat, under[0], under[1])
+  }
+
+  /** Where one of the marked place's spots is in this view: foot, plate, and how far out it reaches. */
+  const where = { x: 0, y: 0, edge: 0, x0: 0, y0: 0, x1: 0, y1: 0, out: 0 }
+  /** Fills `where` for a spot. False when its foot is behind the limb. */
+  function locate(stand: Spot): boolean {
+    const place = places[marked]
+    if (place.draw === 'symbol') {
+      if (!symbolSpot(marked)) return false
+      const d = symbolSize(size) * (LIMB_FADE.small + (1 - LIMB_FADE.small) * spot[2])
+      const clear = d / 2 + d / 6 + 2 // the stem starts clear of the symbol
+      where.x = spot[0]
+      where.y = spot[1] + (stand.drop ? clear : -clear)
+      where.edge = spot[2]
+    } else {
+      const foot = project(stand.at[0], stand.at[1], yaw, pitch, size)
+      where.edge = nearLimb(foot[2])
+      where.x = foot[0]
+      where.y = foot[1]
+    }
+    if (where.edge <= 0) return false
+    // The plate at the size the foot alone would give it: it only gets smaller from there, and a
+    // smaller plate on the same foot is further in.
+    const grown = 0.8 + 0.2 * where.edge
+    where.x0 = where.x + (stand.side === 'right' ? 0 : 1 - plateSize[0]) * grown
+    where.x1 = where.x0 + plateSize[0] * grown
+    const near = where.y + (stand.drop ? stand.stem : -stand.stem) * grown
+    const far = near + (stand.drop ? plateSize[1] : -plateSize[1]) * grown
+    where.y0 = Math.min(near, far)
+    where.y1 = Math.max(near, far)
+    // How far out the plate's farthest corner is, as a share of the limb's radius ...
+    const middle = size / 2
+    const radius = middle * CAMERA.limb
+    where.out = Math.hypot(Math.max(Math.abs(where.x0 - middle), Math.abs(where.x1 - middle)), Math.max(Math.abs(where.y0 - middle), Math.abs(where.y1 - middle))) / radius
+    // ... and where the box itself is cut off (the phone's globe runs off both sides of the screen),
+    // that edge counts like the limb: SCREEN_EDGE px before it there is no tag left, SCREEN_FADE px
+    // earlier it starts to fade and looks for another spot.
+    if (clip[0] > 0 || clip[1] < size) {
+      const gap = Math.min(where.x0 - clip[0], clip[1] - where.x1)
+      where.out = Math.max(where.out, TAG_ROOM.gone - ((gap - SCREEN_EDGE) * (TAG_ROOM.gone - TAG_ROOM.full)) / SCREEN_FADE)
+    }
+    return true
+  }
   /**
    * The tag of the marked place. Its foot stands on the place; its plate is 80 to 160 px wide and
-   * must stay on the globe with all four corners (TAG_ROOM in format.ts): near the edge it opens
-   * towards the middle of the disc, fades and shrinks, and is gone before a corner reaches the limb.
+   * must stay on the globe with all four corners (TAG_ROOM in format.ts), on the part of the globe
+   * one can see, and off the shape it names. It stands where the bake put it while that holds.
+   * When it does not (near the edge, on a smaller globe, in a view the bake never saw), it moves
+   * to the first of its other spots that has room, and comes back when the first has room again.
+   * When none has, it fades and shrinks where it is and is gone before a corner reaches the edge.
+   * The home shape is the one orange on the plate: no tag lies on it while another spot is free.
    */
   function placeTag() {
     if (marked < 0) return
     const place = places[marked]
-    const at = tagOf(place)
-    const drop = at.drop === true
-    let x: number
-    let y: number
-    let edge: number
-    if (place.draw === 'symbol') {
-      if (!symbolSpot(marked)) {
-        tag.style.visibility = 'hidden'
-        return
-      }
-      const d = symbolSize(size) * (LIMB_FADE.small + (1 - LIMB_FADE.small) * spot[2])
-      const clear = d / 2 + d / 6 + 2 // the stem starts clear of the symbol
-      x = spot[0]
-      y = spot[1] + (drop ? clear : -clear)
-      edge = spot[2]
-    } else {
-      const foot = project(at.at[0], at.at[1], yaw, pitch, size)
-      edge = nearLimb(foot[2])
-      x = foot[0]
-      y = foot[1]
-    }
-    if (edge <= 0) {
-      tag.style.visibility = 'hidden'
-      return
-    }
     if (!plateSize[0]) {
       plateSize[0] = plate.offsetWidth
       plateSize[1] = plate.offsetHeight
     }
-    // How far out the plate's farthest corner is, as a share of the limb's radius. Judged at the
-    // size the foot alone would give it: the plate only gets smaller from there, and a smaller
-    // plate on the same foot is further in.
-    const middle = size / 2
-    const grown = 0.8 + 0.2 * edge
-    const stem = at.stem
-    const reach = (side: 'left' | 'right') => {
-      const x0 = x - middle + (side === 'right' ? 0 : 1 - plateSize[0]) * grown
-      const x1 = x0 + plateSize[0] * grown
-      const y0 = y - middle + (drop ? stem : -stem) * grown
-      const y1 = y0 + (drop ? plateSize[1] : -plateSize[1]) * grown
-      return Math.hypot(Math.max(Math.abs(x0), Math.abs(x1)), Math.max(Math.abs(y0), Math.abs(y1))) / (middle * CAMERA.limb)
+    const own = place.draw === 'shape' ? outline(marked) : null
+    const orange = home >= 0 && home !== marked ? outline(home) : null
+    /** 0: the spot is free. 1: its plate lies on the home shape. 2: on the shape it names. 3: no room, or behind the limb. */
+    const state = (index: number, moving: boolean) => {
+      if (!locate(spots[index]) || where.out > (moving ? TAG_ROOM.back : TAG_ROOM.turn)) return 3
+      const pad = moving ? CLEAR.enter : CLEAR.stay
+      if (own && liesOn(marked, own, where.x0 - pad, where.y0 - pad, where.x1 + pad, where.y1 + pad)) return 2
+      if (orange && liesOn(home, orange, where.x0 - pad, where.y0 - pad, where.x1 + pad, where.y1 + pad)) return 1
+      return 0
     }
-    /** Would the plate lie on the shape it names? Then it stays where the bake put it and fades there. */
-    const onItself = (side: 'left' | 'right') => {
-      if (place.draw !== 'shape') return false
-      const x0 = x + (side === 'right' ? 0 : 1 - plateSize[0]) * grown
-      const y0 = y + (drop ? stem : -stem) * grown
-      for (let i = 0; i <= 4; i++)
-        for (let j = 0; j <= 2; j++) {
-          const under = fromScreen(x0 + (plateSize[0] * grown * i) / 4, y0 + ((drop ? plateSize[1] : -plateSize[1]) * grown * j) / 2, size, yaw, pitch)
-          if (under && insidePlace(place, atlas.fillLonLat, under[0], under[1])) return true
+    // A spot is left only for a better one, and it takes more room to move to a spot than to stay
+    // on it: a tag that moved stays there until the bake's spot is good again.
+    let now = state(spotNow, false)
+    const first = spotNow === 0 ? now : state(0, true)
+    if (spotNow !== 0 && first <= 1 && first <= now) {
+      spotNow = 0
+      now = first
+    } else if (now > 0) {
+      for (let i = 1; i < spots.length && now > 0; i++) {
+        if (i === spotNow) continue
+        const there = state(i, true)
+        if (there < now && there <= 1) {
+          spotNow = i
+          now = there
         }
-      return false
-    }
-    const baked = at.side
-    const inward = x < middle ? 'right' : 'left'
-    // The side is decided once, when the baked side runs out of room, and holds until it has room
-    // again: a tag that turned stays turned, one that could not turn fades where it is.
-    let side = baked
-    if (baked === inward) tagHeld = false
-    else if (tagSide === baked && !tagHeld) {
-      if (reach(baked) > TAG_ROOM.turn) {
-        if (onItself(inward)) tagHeld = true
-        else side = inward
       }
-    } else if (reach(baked) <= TAG_ROOM.back) tagHeld = false
-    else if (!tagHeld) side = inward
-    if (side !== tagSide) tag.dataset.side = tagSide = side
-    const out = Math.max(0, Math.min(1, (TAG_ROOM.gone - reach(side)) / (TAG_ROOM.gone - TAG_ROOM.full)))
-    const left = Math.min(edge, out * out * (3 - 2 * out))
+    }
+    if (spotNow !== spotSet) setSpot(spotNow)
+    if (!locate(spots[spotNow])) {
+      tag.style.visibility = 'hidden'
+      return
+    }
+    // A plate that would lie on its own shape is not shown, not even while it fades for want of
+    // room: the shape is what it points at.
+    if (now === 2 || (now === 3 && own && liesOn(marked, own, where.x0, where.y0, where.x1, where.y1))) tag.dataset.hide = ''
+    else delete tag.dataset.hide
+    const out = Math.max(0, Math.min(1, (TAG_ROOM.gone - where.out) / (TAG_ROOM.gone - TAG_ROOM.full)))
+    const left = Math.min(where.edge, out * out * (3 - 2 * out))
     if (left <= 0) {
       tag.style.visibility = 'hidden'
       return
@@ -565,7 +680,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     const step = window.devicePixelRatio || 1
     tag.style.visibility = 'visible'
     tag.style.opacity = left.toFixed(3)
-    tag.style.transform = `translate(${Math.round(x * step) / step}px, ${Math.round(y * step) / step}px) scale(${(0.8 + 0.2 * left).toFixed(3)})`
+    tag.style.transform = `translate(${Math.round(where.x * step) / step}px, ${Math.round(where.y * step) / step}px) scale(${(0.8 + 0.2 * left).toFixed(3)})`
   }
   function draw() {
     if (!warm || lost || !size || dead) return
@@ -728,6 +843,9 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
   function onDown(event: PointerEvent) {
     if (down) return // a second finger is not for the globe
+    // Until the first frame is drawn the box shows the still picture: a press on it presses nothing.
+    // (Acted on, it would turn a globe nobody sees yet, and the list would never hear of it.)
+    if (!warm) return
     // Ctrl and a click is the context menu on a Mac: the page never hears that button go up.
     if (event.pointerType === 'mouse' && (event.button !== 0 || event.ctrlKey)) return
     const touch = event.pointerType !== 'mouse'
@@ -744,9 +862,12 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     wake()
   }
   function onMove(event: PointerEvent) {
-    if (event.pointerType === 'mouse') pointer = local(event)
+    if (event.pointerType === 'mouse') {
+      pointer = local(event)
+      client = [event.clientX, event.clientY]
+    }
     if (!down) {
-      if (event.pointerType === 'mouse') read(false)
+      if (event.pointerType === 'mouse' && warm) read(false)
       return
     }
     if (event.pointerId !== down.id) return
@@ -845,14 +966,39 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
   function onLeave(event: PointerEvent) {
     if (event.pointerType !== 'mouse') return
+    leave()
+  }
+  function leave() {
     over = false
-    pointer = null
+    pointer = client = null
     read(false)
     touched('mouse')
     scheduleIdle()
   }
+  /**
+   * The page scrolled (the wheel is the page's, on the globe too). A mouse that rests on the globe
+   * hears nothing of it, so the place under it is read again here, once per frame.
+   */
+  function onScroll() {
+    if (!over || !client || down || scrolled) return
+    scrolled = requestAnimationFrame(() => {
+      scrolled = 0
+      if (dead || !over || !client || down || !size) return
+      const rect = root.getBoundingClientRect()
+      const scale = rect.width ? size / rect.width : 1
+      const x = (client[0] - rect.left) * scale
+      const y = (client[1] - rect.top) * scale
+      // The disc slid away from under the mouse: that is a leave nobody told us about.
+      if (Math.hypot(x - size / 2, y - size / 2) > size / 2) return leave()
+      pointer = [x, y]
+      read(true)
+    })
+  }
   function onKey(event: KeyboardEvent) {
     if (event.key !== 'Escape' || pressed < 0 || !onScreen) return
+    // Escape closes one thing. When a layer above the page took it (the command palette), or one
+    // is open and about to (the menu), the pressed place stays.
+    if (event.defaultPrevented || document.querySelector('[aria-modal="true"], dialog[open]')) return
     press(-1, 'escape')
   }
 
@@ -882,8 +1028,34 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     lineMaterial.uniforms.uWidth.value = [1, 1, size < NARROW ? 0.75 : 1, 1]
     lineMaterial.uniforms.uSymbol.value = symbolSize(size)
     plateSize[0] = 0
+    see()
     draw() // in the same step: setting the size empties the canvas
     return true
+  }
+  /**
+   * What one can see of the box, left to right: a parent may cut it off (the phone's globe is
+   * wider than the screen), and so does the window. A tag keeps inside it (see locate).
+   * Sideways only: up and down the page scrolls, and nothing stays cut off.
+   */
+  function see() {
+    const rect = root.getBoundingClientRect()
+    if (!rect.width || !size) return
+    let left = 0
+    let right = document.documentElement.clientWidth
+    for (let node = root.parentElement; node; node = node.parentElement) {
+      if (getComputedStyle(node).overflowX === 'visible') continue
+      const cut = node.getBoundingClientRect()
+      left = Math.max(left, cut.left)
+      right = Math.min(right, cut.right)
+    }
+    const scale = size / rect.width
+    clip[0] = (left - rect.left) * scale
+    clip[1] = (right - rect.left) * scale
+  }
+  const onWindowSize = () => {
+    see()
+    dirty = true
+    wake()
   }
   const sizes = new ResizeObserver((entries) => resize(entries[entries.length - 1].contentRect.width))
   sizes.observe(root)
@@ -932,6 +1104,9 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   root.addEventListener('pointerleave', onLeave)
   document.addEventListener('keydown', onKey)
   document.addEventListener('visibilitychange', onVisibility)
+  // capture: a scroll does not bubble, and the globe may stand in a scroller of its own one day.
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true })
+  window.addEventListener('resize', onWindowSize)
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onRestored)
 
@@ -980,6 +1155,8 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     },
     onPointerMark(listener) {
       listeners.add(listener)
+      // The mouse may have rested on the globe before anybody listened: say what it points at now.
+      if (hovered >= 0) listener({ iso: places[hovered].iso, source: 'hover' })
       return () => listeners.delete(listener)
     },
     setReducedMotion(next) {
@@ -1029,6 +1206,9 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       root.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('scroll', onScroll, { capture: true })
+      window.removeEventListener('resize', onWindowSize)
+      cancelAnimationFrame(scrolled)
       canvas.removeEventListener('webglcontextlost', onLost)
       canvas.removeEventListener('webglcontextrestored', onRestored)
       listeners.clear()
