@@ -53,6 +53,8 @@ export default function AppDetail({ params }: { params: Params }) {
   const competition = competitions.find((item) => item.id === app.competition)
   // A long name in the usual size is wider than its column, and its mask would cut the end off.
   const nameSize = app.name.length > 9 ? 'md:text-[min(8.4vw,12.5rem)]' : ''
+  // With the command the head is taller. It is set closer then, so the film or the line to try still shows on the first screen.
+  const close = app.installCommand !== undefined
 
   return (
     <article aria-labelledby="app-name">
@@ -67,12 +69,12 @@ export default function AppDetail({ params }: { params: Params }) {
         }
         right={app.year}
       >
-        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end">
+        <div className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end ${close ? 'xl:mt-[3vh]' : ''}`}>
           <div className="md:col-span-8">
             <m.div initial={landing ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
             </m.div>
-            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${HEAD_TITLE} ${nameSize}`} />
+            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${close ? 'xl:mt-6' : ''} ${HEAD_TITLE} ${nameSize}`} />
             <m.p
               className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/75"
               initial={{ opacity: 0 }}
@@ -84,7 +86,7 @@ export default function AppDetail({ params }: { params: Params }) {
             {app.installCommand && (
               // The field is as wide as its command, and a command is read before it is run: only where the whole of it fits.
               <m.div
-                className="mt-8 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
+                className="mt-6 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
@@ -100,7 +102,7 @@ export default function AppDetail({ params }: { params: Params }) {
       </PageHead>
 
       {(gallery.length > 0 || app.film) && (
-        <Sheet ground="ink" over="orange" aria-label={app.film ? 'Film and screenshots' : 'Screenshots'} className="px-5 py-14 md:px-12 md:py-[12vh]">
+        <Sheet ground="ink" over="orange" aria-label={app.film ? 'Film and screenshots' : 'Screenshots'} className={`px-5 py-14 md:px-12 md:py-[12vh] ${close ? 'md:pt-[6vh]' : ''}`}>
           {app.tryLines && (
             <div className="mb-16 md:mb-[12vh]">
               <Suspense fallback={<div className="h-[calc(17.6vw+11.675rem)] min-[53.3rem]:h-[calc(17.6vw+7.25rem)]" />}>
