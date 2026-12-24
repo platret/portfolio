@@ -110,16 +110,29 @@
 .press-copy__check { width: 1rem; height: 1rem; scale: 0.25; opacity: 0; transition: scale 0.3s var(--ease-out-expo), opacity 0.3s var(--ease-out-expo); }
 span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
 
-/* Screenshots: phones share one row, wide ones fill whole rows whatever their number is. */
-.press-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-top: 1rem; }
-.press-shots + .press-shots { margin-top: 1.75rem; }
+/* Screenshots, each whole and in its own shape, tops aligned: phones share one row, wide ones fill whole rows whatever
+   their number is. */
+.press-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; margin-top: 1rem; }
+.press-shots + .press-shots { margin-top: 0.5rem; }
+/* The foot of the last links does not add to the space before the files. */
+.press-shots:last-child { margin-bottom: -1.25rem; }
 /* An odd number of wide ones: the first takes a row, the others stand in pairs. */
 @media (max-width: 47.99rem) {
   .press-shots:not([data-phones="true"]) > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  /* An odd number of phones: the last one has its words beside it, so no half row stays empty. */
+  .press-shots[data-phones="true"] > li:last-child:nth-child(odd) {
+    --shot: calc(50% - 0.5rem);
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 1rem;
+    padding-bottom: 1.25rem;
+  }
+  .press-shots[data-phones="true"] > li:last-child:nth-child(odd) > .press-shot__frame { grid-row: span 2; }
 }
-/* The hidden words in a link are positioned: kept inside their own tile. */
+/* The link's area over the picture is measured on the tile. */
 .press-shots > li { position: relative; }
-.press-shot { display: block; }
 .press-shot__frame {
   position: relative;
   display: block;
@@ -129,31 +142,37 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   box-shadow: 0 0 0 1px rgb(11 11 11 / 0.12);
 }
 .press-shot__frame[data-phone="true"] { border-radius: 1.375rem; }
-.press-shot__frame img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; object-position: top; }
-.press-shot__frame[data-phone="true"] img { aspect-ratio: 0.46; }
-.press-shot__facts {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.press-shot__frame img { display: block; width: 100%; height: auto; }
+.press-shot__caption {
   margin-top: 0.625rem;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 }
-.press-shot__caption {
-  margin-top: 0.25rem;
+.press-shot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  /* The foot is part of the link, so a finger has 44px even beside the picture. */
+  min-height: 2.75rem;
+  padding-block: 0.25rem 1.25rem;
   color: color-mix(in srgb, currentColor 65%, transparent);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.005em;
-  text-wrap: pretty;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
+.press-shot svg { color: var(--color-ink); }
+.press-shot::after { content: ''; position: absolute; top: 0; left: 0; width: var(--shot, 100%); aspect-ratio: var(--shape); }
+/* The link is the picture and the line of facts: the ring goes around the picture. */
+.press-shot:focus-visible { outline: none; }
+.press-shots > li:has(.press-shot:focus-visible) .press-shot__frame { outline: 2px solid var(--ring, var(--color-accent)); outline-offset: 3px; }
 
 /* Files, one per line. */
 .press-files { margin-top: 0.75rem; font-family: var(--font-sans); border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
@@ -181,7 +200,7 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
 .press-use { display: grid; gap: 1rem; margin-top: 1.5rem; font-family: var(--font-sans); font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.34; letter-spacing: -0.022em; text-wrap: pretty; }
 
 @media (hover: hover) and (pointer: fine) {
-  .press-shot__facts svg, .press-file svg, .press-zip svg { transition: translate 0.35s var(--ease-out-expo); }
+  .press-shot svg, .press-file svg, .press-zip svg { transition: translate 0.35s var(--ease-out-expo); }
   :is(.press-shot, .press-file, .press-zip):hover svg { translate: 0 3px; }
   .press-zip:hover, .press-copy[data-state="rest"]:hover { background: #333230; }
   .press-pill:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
@@ -217,7 +236,7 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .press-copy, .press-copy__words > span, .press-shot__facts svg, .press-file svg, .press-zip svg { transition: none; }
+  .press-copy, .press-copy__words > span, .press-shot svg, .press-file svg, .press-zip svg { transition: none; }
   .press-copy:active { scale: none; opacity: 0.85; }
   .press-copy__check { scale: 1; transition: opacity 0.16s linear; }
   :is(.press-shot, .press-file, .press-zip):hover svg { translate: none; }

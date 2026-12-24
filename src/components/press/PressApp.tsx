@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import files from 'virtual:press'
 import type { App, AppShot } from '../../content/apps'
 import { fileFacts, kitCaption, kitShots, press, priceOf, type PressFile } from '../../content/press'
@@ -56,32 +56,34 @@ function Facts({ app }: { app: App }) {
   )
 }
 
+/** The picture whole, in its own shape, then its caption, then the link that saves the original file. The link covers the
+ *  picture as well (press.css). The caption stays outside it, so it can be selected and pasted. */
 function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile }) {
   const { width, height } = shotSize(shot)
   const copies = copiesOf(app, shot, width)
   const phone = shot.frame === 'phone'
   return (
-    <li>
-      <a href={asset(file.file)} download={file.name} data-cursor="hover" className="press-shot">
-        <span className="press-shot__frame" data-phone={phone}>
-          <span className="sr-only">Download the screenshot: </span>
-          <img
-            src={asset(copies[0].file)}
-            srcSet={copySet(copies, asset)}
-            sizes={phone ? '(min-width: 64rem) 15vw, (min-width: 48rem) 22vw, 44vw' : '(min-width: 64rem) 31vw, (min-width: 48rem) 45vw, 92vw'}
-            alt={shot.alt}
-            width={width}
-            height={height}
-            loading="lazy"
-            decoding="async"
-          />
-        </span>
-        <span className="press-shot__facts">
-          {fileFacts(file)}
-          <Arrow to="down" className="h-4 w-4" />
-        </span>
-      </a>
+    <li style={{ '--shape': `${width} / ${height}` } as CSSProperties}>
+      <div className="press-shot__frame" data-phone={phone}>
+        <img
+          src={asset(copies[0].file)}
+          srcSet={copySet(copies, asset)}
+          sizes={phone ? '(min-width: 64rem) 15vw, (min-width: 48rem) 22vw, 44vw' : '(min-width: 64rem) 31vw, (min-width: 48rem) 45vw, 92vw'}
+          alt={shot.alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <p className="press-shot__caption">{kitCaption(app, shot)}</p>
+      <a href={asset(file.file)} download={file.name} data-cursor="hover" className="press-shot">
+        <span>
+          <span className="sr-only">Download: {file.label} </span>
+          {fileFacts(file)}
+        </span>
+        <Arrow to="down" className="h-4 w-4" />
+      </a>
     </li>
   )
 }
@@ -124,6 +126,9 @@ export function PressApp({ app, children }: { app: App; children?: ReactNode }) 
         <div>
           <h3 className="label">
             {shots.length === 1 ? 'Screenshot' : 'Screenshots'}
+            <span className="press-quiet">
+              , {phone ? 'tap' : 'press'} {shots.length === 1 ? 'it' : 'one'} to download
+            </span>
           </h3>
           {groups.map((group) => (
             <ul key={group[0].file} className="press-shots" data-phones={group[0].frame === 'phone'} data-count={group.length}>
