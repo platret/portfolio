@@ -63,10 +63,10 @@ export function Figures() {
   return (
     <section aria-labelledby="figures-title" className="ground-paper px-5 py-20 md:px-12 md:py-[16vh]">
       <div className="flex items-baseline justify-between">
-        <h2 id="figures-title" className="label text-ink/55">
+        <h2 id="figures-title" className="label text-ink/60">
           Competitions
         </h2>
-        <Link to="/competitions" className="label inline-flex min-h-11 items-center text-ink/55 transition-colors duration-500 hover:text-ink">
+        <Link to="/competitions" className="label inline-flex min-h-11 items-center text-ink/60 transition-colors duration-500 hover:text-ink">
           All results →
         </Link>
       </div>

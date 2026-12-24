@@ -120,7 +120,7 @@ export default function AppDetail({ params }: { params: Params }) {
             <ol>
               {app.highlights.map((line, i) => (
                 <li key={line} className="hairline grid grid-cols-[2rem_minmax(0,1fr)] border-t py-4 text-[0.8rem] leading-[1.6] md:text-sm">
-                  <span className="tabular-nums text-ink/45">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="tabular-nums text-ink/60">{String(i + 1).padStart(2, '0')}</span>
                   {line}
                 </li>
               ))}

@@ -112,6 +112,9 @@
 :root {
   --header-h: 3.5rem;
   --gutter: 1.25rem;
+  /* How strong the header's quiet type is: 6.5:1 on ink, and still 5.3:1 while something white passes
+     under the bar. The ink header sets its own. */
+  --quiet: 60%;
 }
 
 @media (min-width: 48rem) {
@@ -597,8 +600,10 @@ img[data-margin="true"] { scale: 1.26; }
   mask-image: linear-gradient(to bottom, transparent, #000 45%);
 }
 
-/* Over the orange hero the header is ink: the paper and the accent it is written in turn ink. */
+/* Over the orange hero the header is ink: the paper and the accent it is written in turn ink.
+   Ink at half strength is 2.7:1 on the orange; at 80% it is 4.7:1 there and 10:1 on paper. */
 .site-header[data-tone="ink"] {
+  --quiet: 80%;
   --color-paper: #0b0b0b;
   --color-accent: #0b0b0b;
   color: var(--color-paper);

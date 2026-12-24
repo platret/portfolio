@@ -11,6 +11,8 @@ import { Link, usePending, useRoute } from '../router/router'
 import { Blade } from './Blade'
 
 const LABEL = 'text-[0.7rem] uppercase tracking-[0.08em] md:text-xs'
+// 12 px type: its strength follows the ground (--quiet in index.css), so it reads on ink, paper and orange alike.
+const QUIET = 'text-[color-mix(in_srgb,var(--color-paper)_var(--quiet),transparent)]'
 const ITEM = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-paper'
 // Wait for the menu or the palette to release the scroll lock before scrolling.
 const AFTER_CLOSE = 60
@@ -229,7 +231,7 @@ export function Header() {
         <Link to="/" aria-current={isHome ? 'page' : undefined} onClick={() => open && close()} className={`${ITEM} relative text-paper`}>
           <Blade className="mr-2 size-7 shrink-0 text-accent" />
           Alex<span className="sr-only">, home</span>
-          <span aria-hidden="true" className="ml-4 hidden text-paper/50 lg:inline">
+          <span aria-hidden="true" className={`ml-4 hidden lg:inline ${QUIET}`}>
             Portfolio 2026
           </span>
         </Link>
@@ -240,7 +242,7 @@ export function Header() {
               const state = current(item.id, item.to)
               return (
                 <li key={item.id}>
-                  <Link to={item.to} aria-current={state} className={`${ITEM} ${state ? 'text-paper' : 'text-paper/50'}`}>
+                  <Link to={item.to} aria-current={state} className={`${ITEM} ${state ? 'text-paper' : QUIET}`}>
                     <Dot on={Boolean(state)} />
                     {item.label}
                   </Link>
@@ -251,7 +253,7 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-6 md:flex">
-          <a href="#contact" onClick={contact} className={`${ITEM} text-paper/50`}>
+          <a href="#contact" onClick={contact} className={`${ITEM} ${QUIET}`}>
             Contact
           </a>
           {!touch && (

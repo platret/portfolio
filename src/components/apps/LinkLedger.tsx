@@ -2,7 +2,8 @@ import type { App } from '../../content/apps'
 import { linkLabel, repoLabel } from '../../lib/apps'
 
 const ROW = 'hairline grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-3.5 text-[0.75rem] lg:text-sm'
-const LABEL = 'text-paper/55'
+// The ledger stands on the orange, where small ink type needs 80% to reach 4.5:1.
+const LABEL = 'text-paper/80'
 
 function LinkRow({ label, value, href, wrap = false }: { label: string; value: string; href: string; wrap?: boolean }) {
   return (
@@ -25,7 +26,7 @@ function TextRow({ label, value, dim = false }: { label: string; value: string; 
   return (
     <li className={ROW}>
       <span className={LABEL}>{label}</span>
-      <span className={`min-w-0 text-balance text-right ${dim ? 'text-paper/50' : 'text-paper'}`}>{value}</span>
+      <span className={`min-w-0 text-balance text-right ${dim ? 'text-paper/80' : 'text-paper'}`}>{value}</span>
     </li>
   )
 }

@@ -70,7 +70,7 @@ export default function About() {
                   {item.clock && (
                     <>
                       {' '}
-                      <Clock zone={item.clock} className="text-ink/55" />
+                      <Clock zone={item.clock} className={QUIET} />
                     </>
                   )}
                 </dd>
