@@ -49,6 +49,8 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
 
   function note(i: number) {
     if (i === current.current) return
+    // The Pause button of a loop goes away with its picture. The focus must not fall out of the viewer with it.
+    if (row.current?.querySelector(':focus')) popup.current?.focus({ preventScroll: true })
     current.current = i
     setAt(i)
     setNear(([from, to]) => [Math.min(from, i - 1), Math.max(to, i + 1)])
