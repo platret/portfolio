@@ -287,7 +287,8 @@ async function onPop(event: PopStateEvent) {
   // Between a list and an app's page the icon travels, unless the browser has already shown the
   // way back itself (a swipe) or the page still has to be fetched.
   const fromHead = state.route.id === 'app'
-  const travels = fromHead !== (route.id === 'app') && !event.hasUAVisualTransition && arrived.has(route)
+  const list = fromHead ? route.id : state.route.id
+  const travels = (list === 'apps' || list === 'home') && (fromHead || route.id === 'app') && !event.hasUAVisualTransition && arrived.has(route)
   const app = fromHead ? state.params.slug : params.slug
   let Component: PageComponent
   try {
