@@ -114,6 +114,8 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
           ref={popup}
           initialFocus={popup}
           finalFocus={returnTo}
+          // It covers the whole window, so a screen reader stays inside as well.
+          aria-modal="true"
           data-travels={travels || undefined}
           data-lenis-prevent
           onKeyDown={onKeyDown}
@@ -147,11 +149,14 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
             {shots.map((shot, i) => {
               const { width, height } = shotSize(shot)
               const on = i === at
+              const close = i >= near[0] && i <= near[1]
+              // What the strip already shows, or the smallest copy where it has not got that far.
+              const preview = previews[i] ?? (close ? asset(copiesOf(app, shot, width)[0].file) : undefined)
               const still = (
                 <>
-                  {previews[i] && <img src={previews[i]} alt="" decoding="sync" className="absolute inset-0 size-full" />}
+                  {preview && <img src={preview} alt="" decoding="sync" className="absolute inset-0 size-full" />}
                   <img
-                    src={i >= near[0] && i <= near[1] ? asset(shot.file) : undefined}
+                    src={close ? asset(shot.file) : undefined}
                     alt={shot.alt}
                     width={width}
                     height={height}
