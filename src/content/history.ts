@@ -142,7 +142,7 @@ export const history: HistoryItem[] = [
     title: 'Tabbit',
     kind: 'built',
     app: 'tabbit',
-    detail: 'Shipped my first Mac app as open source: free AI autocomplete for every app, running on the Mac itself. Swift, SwiftUI and a local model.',
+    detail: 'Shipped a Mac app as open source: free AI autocomplete for every app, running on the Mac itself. Swift, SwiftUI and a local model.',
     to: '/apps/tabbit',
   },
   {
