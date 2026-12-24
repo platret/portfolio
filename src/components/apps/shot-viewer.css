@@ -52,7 +52,8 @@ html:has(.shot-view[data-open]) { background-color: #0a0a0a !important; }
   color: rgb(242 240 235 / 0.8);
   transition: color 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.shot-view__button[aria-disabled="true"] { opacity: 0.3; }
+/* The colours and not the whole button: its focus ring has to stay clear. */
+.shot-view__button[aria-disabled="true"] { color: rgb(242 240 235 / 0.24); border-color: rgb(242 240 235 / 0.06); }
 @media (hover: hover) {
   .shot-view__button:not([aria-disabled="true"]):hover { color: #f2f0eb; border-color: rgb(242 240 235 / 0.5); }
 }
