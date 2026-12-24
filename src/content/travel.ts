@@ -69,9 +69,9 @@ export function travelCounts(list: readonly Place[] = places) {
     places: list.length,
     /** Places that are not regions, home included: the number in the heading (20). */
     countries: list.length - regions,
-    /** Regions of another country (2). */
+    /** Regions of another country (2). The line above the list says "20 countries, 2 regions". */
     regions,
-    /** Places that are not home, regions included: the index head says "21 visited, 1 home". */
+    /** Places that are not home, regions included. */
     visited: list.length - home,
     home,
   }

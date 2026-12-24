@@ -74,7 +74,7 @@ export function Travel() {
         <m.div {...enter} className="travel-index lg:col-span-6 lg:row-start-2 lg:mt-12 lg:self-end xl:col-span-5">
           <p className="travel-head label flex justify-between gap-4 pb-2.5 text-ink/60">
             <span className="tabular-nums">
-              {COUNTS.visited} visited, {COUNTS.home} home
+              {COUNTS.countries} countries, {COUNTS.regions} regions
             </span>
             <span>{travelText.distance}</span>
           </p>

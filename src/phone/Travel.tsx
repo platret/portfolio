@@ -50,7 +50,7 @@ export function Travel() {
       </div>
 
       <p className={`mt-9 text-[0.9375rem] tabular-nums ${QUIET}`}>
-        {COUNTS.visited} visited, {COUNTS.home} home.
+        {COUNTS.countries} countries, {COUNTS.regions} regions.
         <br />
         Nearest first, in {travelText.distance}.
       </p>
