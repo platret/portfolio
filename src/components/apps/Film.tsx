@@ -34,8 +34,11 @@ export function Film({ film, name, className = '' }: Props) {
 
   function end() {
     const el = video.current
+    if (!el) return
     // In full screen or picture in picture the browser's player stays: resetting would close it.
-    if (!el || document.fullscreenElement === el || document.pictureInPictureElement === el) return
+    // An iPhone's full-screen player is not the document's fullscreenElement: the video itself says so.
+    const iphoneFull = (el as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen
+    if (iphoneFull || document.fullscreenElement === el || document.pictureInPictureElement === el) return
     refocus.current = document.activeElement === el
     setStarted(false)
     el.load() // The poster shows again.
