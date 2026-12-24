@@ -125,8 +125,13 @@ const SCREEN_EDGE = 8 // px a tag's plate keeps from where the box is cut off (t
 const SCREEN_FADE = 12 // and over this many px before that it fades, as it does towards the limb
 const CLEAR = { enter: 4, stay: 1 } // px around a plate that must be free of the shape it names: more to move there than to stay
 
-/** One way a tag can stand: where its foot is, to which side its plate opens, how long its stem is, and whether it hangs below the foot. */
-type Spot = { at: readonly [number, number]; side: 'left' | 'right'; stem: number; drop: boolean }
+/**
+ * One way a tag can stand: where its foot is, to which side its plate opens, how long its stem is, and whether it hangs below the foot.
+ * `slide` is only there on a spot the live globe found by itself (findSpot): the share of the plate that lies left of the stem.
+ */
+type Spot = { at: readonly [number, number]; side: 'left' | 'right'; stem: number; drop: boolean; slide?: number }
+/** What findSpot tries: columns across the place, stems, and shares of the plate left of the stem. */
+const SEARCH = { columns: 10, stems: [14, 32, 58], slides: [0.5, 1, 0] }
 
 /** Does the segment a-b touch the box x0..x1, y0..y1? */
 function crosses(ax: number, ay: number, bx: number, by: number, x0: number, y0: number, x1: number, y1: number): boolean {
@@ -353,8 +358,10 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   let fading = false
   const plateSize = [0, 0] // the tag's plate in CSS pixels, unscaled; 0 = not measured for these words yet
   let spots: Spot[] = [] // the ways the marked place's tag can stand, the bake's choice first
+  let ownSpots = 0 // how many of them come from the bake; one found by findSpot may follow
   let spotNow = 0 // the one it stands in
-  let spotSet = -1 // the one the elements are set up for
+  let spotSet: Spot | null = null // the one the elements are set up for
+  let slideSet = 0 // px the plate is moved along its stem
   const clip = [-Infinity, Infinity] // what one can see of the box, left to right in its own pixels
 
   type Down = { id: number; x: number; y: number; x0: number; y0: number; armed: boolean; far: number; touch: boolean; caught: boolean }
@@ -451,7 +458,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
   function setSpot(index: number) {
     const spot = spots[index]
-    spotSet = index
+    spotSet = spot
     tag.dataset.side = spot.side
     if (spot.drop) tag.dataset.drop = ''
     else delete tag.dataset.drop
@@ -468,6 +475,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       tagCode.textContent = place.iso
       tagName.textContent = place.name
       spots = spotsOf(place)
+      ownSpots = spots.length
       spotNow = 0
       setSpot(0)
       delete tag.dataset.hide
@@ -578,7 +586,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
   }
 
   /** Where one of the marked place's spots is in this view: foot, plate, and how far out it reaches. */
-  const where = { x: 0, y: 0, edge: 0, x0: 0, y0: 0, x1: 0, y1: 0, out: 0 }
+  const where = { x: 0, y: 0, edge: 0, x0: 0, y0: 0, x1: 0, y1: 0, out: 0, slide: 0 }
   /** Fills `where` for a spot. False when its foot is behind the limb. */
   function locate(stand: Spot): boolean {
     const place = places[marked]
@@ -600,6 +608,14 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     // smaller plate on the same foot is further in.
     const grown = 0.8 + 0.2 * where.edge
     where.x0 = where.x + (stand.side === 'right' ? 0 : 1 - plateSize[0]) * grown
+    where.slide = 0
+    if (stand.slide !== undefined) {
+      // A plate that slides along its stem: as far left as asked, then back inside what one can see.
+      const wide = plateSize[0] * grown
+      const free = where.x - stand.slide * (wide - 1)
+      where.x0 = Math.max(clip[0] + SCREEN_EDGE, Math.min(clip[1] - SCREEN_EDGE - wide, free))
+      where.slide = (where.x0 - where.x) / grown
+    }
     where.x1 = where.x0 + plateSize[0] * grown
     const near = where.y + (stand.drop ? stand.stem : -stand.stem) * grown
     const far = near + (stand.drop ? plateSize[1] : -plateSize[1]) * grown
@@ -612,11 +628,78 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     // ... and where the box itself is cut off (the phone's globe runs off both sides of the screen),
     // that edge counts like the limb: SCREEN_EDGE px before it there is no tag left, SCREEN_FADE px
     // earlier it starts to fade and looks for another spot.
-    if (clip[0] > 0 || clip[1] < size) {
+    if (stand.slide !== undefined) {
+      if (where.x < where.x0 || where.x > where.x1 - 1) where.out = 2 // slid off its stem: the foot is at the very edge of the screen, or past it
+    } else if (clip[0] > 0 || clip[1] < size) {
       const gap = Math.min(where.x0 - clip[0], clip[1] - where.x1)
       where.out = Math.max(where.out, TAG_ROOM.gone - ((gap - SCREEN_EDGE) * (TAG_ROOM.gone - TAG_ROOM.full)) / SCREEN_FADE)
     }
     return true
+  }
+  /**
+   * None of the marked place's spots has room, but the place is still in view: half of Norway at the
+   * edge of a phone's screen. This looks for a foot on the part one can see (the place's highest and
+   * lowest points in a few columns, or the town itself) from which a plate, slid along its stem as
+   * far as it must, stays on the screen, inside the limb and off the place. Null when there is none.
+   */
+  function findSpot(own: Float32Array | null, orange: Float32Array | null): Spot | null {
+    const place = places[marked]
+    const feet: { at: readonly [number, number]; drop: boolean }[] = []
+    if (!own) feet.push({ at: place.label, drop: false }, { at: place.label, drop: true })
+    else {
+      const middle = size / 2
+      const reach = middle * CAMERA.limb * TAG_ROOM.full
+      const left = Math.max(clip[0] + SCREEN_EDGE, 0)
+      const right = Math.min(clip[1] - SCREEN_EDGE, size)
+      const seen = (o: number) => own[o] > left && own[o] < right && Math.hypot(own[o] - middle, own[o + 1] - middle) < reach
+      let west = Infinity
+      let east = -Infinity
+      for (let o = 0; o < own.length; o += 2)
+        if (seen(o)) {
+          west = Math.min(west, own[o])
+          east = Math.max(east, own[o])
+        }
+      if (west > east) return null
+      const top = new Int32Array(SEARCH.columns).fill(-1)
+      const bottom = new Int32Array(SEARCH.columns).fill(-1)
+      for (let o = 0; o < own.length; o += 2) {
+        if (!seen(o)) continue
+        const column = Math.min(SEARCH.columns - 1, Math.floor(((own[o] - west) / Math.max(1, east - west)) * SEARCH.columns))
+        if (top[column] < 0 || own[o + 1] < own[top[column] + 1]) top[column] = o
+        if (bottom[column] < 0 || own[o + 1] > own[bottom[column] + 1]) bottom[column] = o
+      }
+      // outline() keeps the points in the order of the rings: back from there to degrees.
+      const degrees = (o: number): readonly [number, number] => {
+        let k = o / 2
+        for (const [start, count] of place.rings ?? []) {
+          if (k < count) {
+            const i = ((place.vertices?.[0] ?? 0) + start + k) * 2
+            return [atlas.fillLonLat[i], atlas.fillLonLat[i + 1]]
+          }
+          k -= count
+        }
+        return place.label
+      }
+      // From the middle of what one can see outwards.
+      const order = Array.from(top.keys()).sort((a, b) => Math.abs(a - (SEARCH.columns - 1) / 2) - Math.abs(b - (SEARCH.columns - 1) / 2))
+      for (const [drop, edge] of [[false, top], [true, bottom]] as const) for (const column of order) if (edge[column] >= 0) feet.push({ at: degrees(edge[column]), drop })
+    }
+    let second: Spot | null = null
+    for (const stem of SEARCH.stems)
+      for (const foot of feet)
+        for (const slide of SEARCH.slides) {
+          const spot: Spot = { ...foot, side: 'right', stem, slide }
+          if (!locate(spot) || where.out > TAG_ROOM.back) continue
+          const { x, y, x0, y0, x1, y1 } = where
+          if (own) {
+            if (liesOn(marked, own, x0 - CLEAR.enter, y0 - CLEAR.enter, x1 + CLEAR.enter, y1 + CLEAR.enter)) continue
+            // Nor may the stem run over the place on its way to the plate.
+            if (liesOn(marked, own, x - 0.5, foot.drop ? y + 2 : y1, x + 0.5, foot.drop ? y0 : y - 2)) continue
+          }
+          if (!orange || !liesOn(home, orange, x0 - CLEAR.enter, y0 - CLEAR.enter, x1 + CLEAR.enter, y1 + CLEAR.enter)) return spot
+          second ??= spot
+        }
+    return second
   }
   /**
    * The tag of the marked place. Its foot stands on the place; its plate is 80 to 160 px wide and
@@ -624,7 +707,9 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
    * one can see, and off the shape it names. It stands where the bake put it while that holds.
    * When it does not (near the edge, on a smaller globe, in a view the bake never saw), it moves
    * to the first of its other spots that has room, and comes back when the first has room again.
-   * When none has, it fades and shrinks where it is and is gone before a corner reaches the edge.
+   * When none has, it looks for a new foot on the part of the place one can still see (findSpot).
+   * Only when that fails too (the place is at the limb, or off the screen) it fades and shrinks
+   * where it is and is gone before a corner reaches the edge.
    * The home shape is the one orange on the plate: no tag lies on it while another spot is free.
    */
   function placeTag() {
@@ -660,8 +745,14 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
           now = there
         }
       }
+      const found = now > 1 ? findSpot(own, orange) : null
+      if (found) {
+        spots[ownSpots] = found
+        spotNow = ownSpots
+        now = 0
+      }
     }
-    if (spotNow !== spotSet) setSpot(spotNow)
+    if (spots[spotNow] !== spotSet) setSpot(spotNow)
     if (!locate(spots[spotNow])) {
       tag.style.visibility = 'hidden'
       return
@@ -678,6 +769,11 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     }
     // Whole device pixels, so the letters stay sharp.
     const step = window.devicePixelRatio || 1
+    const slide = Math.round(where.slide * step) / step
+    if (slide !== slideSet) {
+      slideSet = slide
+      plate.style.translate = slide ? `${slide}px 0` : ''
+    }
     tag.style.visibility = 'visible'
     tag.style.opacity = left.toFixed(3)
     tag.style.transform = `translate(${Math.round(where.x * step) / step}px, ${Math.round(where.y * step) / step}px) scale(${(0.8 + 0.2 * left).toFixed(3)})`
