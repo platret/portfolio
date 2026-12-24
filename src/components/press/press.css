@@ -70,13 +70,14 @@
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 1rem;
-  /* A link's area (.hit) is 45px high. A row is 46px, so two links one under the other never overlap. */
+  /* A link's area (.hit, set below) is 45px high. A row is 46px, so two links one under the other never overlap. */
   padding-block: 0.75rem;
   border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 .press-facts > div:first-child { border-top: 0; }
 .press-facts dt { color: color-mix(in srgb, currentColor 65%, transparent); }
 .press-facts dd { overflow-wrap: anywhere; }
+.press-facts .hit::after { inset-block: -0.8125rem; }
 
 /* The texts to copy. */
 .press-text__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
