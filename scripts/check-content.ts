@@ -14,10 +14,12 @@ import { BAKED_HASH, LABEL_POINTS } from '../src/components/globe/points.ts'
 import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
 import { chapters, history } from '../src/content/history.ts'
-import { nav } from '../src/content/nav.ts'
-import { ogAppPath, ogSitePath } from '../src/content/og.ts'
+import { nav, pressPage } from '../src/content/nav.ts'
+import { ogAppPath, ogPressPath, ogSitePath } from '../src/content/og.ts'
+import { kitShots, markFiles, MAX_KIT_SHOTS, press, wordCount } from '../src/content/press.ts'
 import { site } from '../src/content/site.ts'
 import { places, travelHash } from '../src/content/travel.ts'
+import { imageSize } from './image-size.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = (path: string) => join(root, 'public', path)
@@ -36,37 +38,6 @@ const TOLERANCE = 2
 /** Fingerprints of the screenshots the smaller copies were drawn from. Written by `npm run shots`. */
 const SHOTS = 'Run `npm run shots` and commit public/images/apps/ and scripts/shots.json.'
 const drawnFrom = JSON.parse(readFileSync(join(root, 'scripts/shots.json'), 'utf8')) as Record<string, string>
-
-type Size = { width: number; height: number }
-
-/** Pixel size from a PNG IHDR chunk or a JPEG SOF segment. Null for anything else. */
-function imageSize(file: string): Size | null {
-  const data = readFileSync(file)
-  if (data.length > 24 && data.readUInt32BE(0) === 0x89504e47) {
-    return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
-  }
-  if (data.length > 4 && data[0] === 0xff && data[1] === 0xd8) {
-    let at = 2
-    while (at + 9 < data.length) {
-      if (data[at] !== 0xff) {
-        at++
-        continue
-      }
-      const marker = data[at + 1]
-      // Start-of-frame markers carry the size. 0xC4, 0xC8 and 0xCC are other segments.
-      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-        return { width: data.readUInt16BE(at + 7), height: data.readUInt16BE(at + 5) }
-      }
-      // Markers without a length field.
-      if (marker === 0xff || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd9)) {
-        at += marker === 0xff ? 1 : 2
-        continue
-      }
-      at += 2 + data.readUInt16BE(at + 2)
-    }
-  }
-  return null
-}
 
 function checkFile(owner: string, field: string, path: string): boolean {
   if (SYNC_DUPLICATE.test(path)) {
@@ -211,7 +182,7 @@ checkFile('site.ts', 'portrait.src', site.portrait.src)
 
 // Internal links written in the content files. A typo would quietly render the Not found page.
 
-const pages = new Set<string>(['/', ...nav.map((item) => item.to)])
+const pages = new Set<string>(['/', ...nav.map((item) => item.to), pressPage.to])
 /** Anchors each page has, besides #main and #contact, which every page has. */
 const anchors: Record<string, Set<string>> = {
   '/': new Set(['intro']),
@@ -240,6 +211,39 @@ history.forEach((item) => {
 })
 site.now.forEach((item) => checkLink(`site.ts, now, ${item.label}`, item.to))
 checkLink('site.ts, status', site.status.to)
+
+// The press kit. Its zips are made by the build (scripts/press.ts); here its texts are held against apps.ts.
+
+const WORDS = { short: [40, 60], long: [105, 135] } as const
+for (const slug of Object.keys(press)) if (!slugs.has(slug)) errors.push(`press.ts: "${slug}" is not the slug of an app.`)
+for (const app of apps) {
+  const who = `press.ts, ${app.slug}`
+  const kit = press[app.slug]
+  if (!kit) {
+    errors.push(`${who}: is missing. Every app has a press kit: write its short and its long text.`)
+    continue
+  }
+  const page = JSON.stringify(app)
+  for (const field of ['short', 'long'] as const) {
+    const [min, max] = WORDS[field]
+    const words = wordCount(kit[field])
+    if (words < min || words > max) errors.push(`${who}: the ${field} text has ${words} words, write ${min} to ${max}.`)
+    // A version, a date or a count that apps.ts does not have (any more) is a claim nobody can check.
+    for (const figure of kit[field].match(/\d+(?:[.,]\d+)*/g) ?? []) {
+      if (!page.includes(figure)) errors.push(`${who}: the ${field} text says "${figure}", which is nowhere in the app's entry in apps.ts.`)
+    }
+  }
+  for (const file of kit.shots ?? []) if (!app.screenshots.some((shot) => shot.file === file)) errors.push(`${who}: "${file}" is not one of the app's screenshots in apps.ts.`)
+  if (kitShots(app).length > MAX_KIT_SHOTS) errors.push(`${who}: offers ${kitShots(app).length} screenshots, choose up to ${MAX_KIT_SHOTS}.`)
+  for (const icon of kit.icons ?? []) {
+    if (!checkFile(who, 'icon', icon)) continue
+    const size = imageSize(pub(icon))
+    if (!icon.endsWith('.png') || !size) errors.push(`${who}: icon "${icon}" must be a PNG.`)
+    else if (size.width !== size.height) errors.push(`${who}: icon "${icon}" is ${size.width} x ${size.height}, not square.`)
+  }
+}
+markFiles.forEach((mark) => checkFile('press.ts, markFiles', mark.name, mark.file))
+if (!existsSync(pub(ogPressPath))) errors.push('press.ts: the share card of the press kit is missing. Draw it: npm run og -- press')
 
 // The places on the globe. The list in travel.ts and the baked files in public/globe/ must be the same age:
 // the globe is drawn from the files, the list on the page from travel.ts.
