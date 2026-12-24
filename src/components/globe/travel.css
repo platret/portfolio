@@ -203,23 +203,29 @@
   outline-offset: 2px;
   transition: background-color 0.12s linear, color 0.12s linear, scale 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.16s ease;
 }
-.travel-pill__of { color: rgb(11 11 11 / 0.65); }
+.travel-pill__of,
+.travel-pill__km { color: rgb(11 11 11 / 0.65); }
+/* A size down, so a pill still reads as its name first. */
+.travel-pill__km {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
 .travel-pill .travel-row__symbol { color: rgb(11 11 11 / 0.7); }
 .travel-pill[data-home] { background: #ff4a17; }
-.travel-pill[data-home] .travel-pill__of { color: #0b0b0b; }
+.travel-pill[data-home] .travel-pill__km { color: #0b0b0b; }
 .travel-pill[data-on] { background: rgb(11 11 11 / 0.16); }
 .travel-pill[aria-pressed='true'] {
   background: #0b0b0b;
   color: #f2f0eb;
 }
-.travel-pill[aria-pressed='true'] :is(.travel-pill__of, .travel-row__symbol) { color: rgb(242 240 235 / 0.72); }
+.travel-pill[aria-pressed='true'] :is(.travel-pill__of, .travel-pill__km, .travel-row__symbol) { color: rgb(242 240 235 / 0.72); }
 /* Home, pressed: it stays the orange it is on the globe and takes an ink ring. */
 .travel-pill[data-home][aria-pressed='true'] {
   background: #ff4a17;
   color: #0b0b0b;
   box-shadow: inset 0 0 0 2px #0b0b0b;
 }
-.travel-pill[data-home][aria-pressed='true'] .travel-pill__of { color: #0b0b0b; }
+.travel-pill[data-home][aria-pressed='true'] .travel-pill__km { color: #0b0b0b; }
 
 /* The globe on the phone is wider than the screen and runs off both sides, so Europe is bigger.
    Top and bottom of the limb stay whole: on a low screen (a phone on its side) the height sets the

@@ -1,13 +1,13 @@
 import { Globe } from '../components/globe/Globe'
 import { COUNTS, isSymbol, ROWS, useTravel } from '../components/globe/useTravel'
 import '../components/globe/travel.css'
-import { travelText } from '../content/travel'
+import { formatKm, travelText } from '../content/travel'
 import { HEADING, QUIET, TEXT } from './ui'
 
 /**
  * Where I've been, on the phone: the globe runs off both sides of the screen, the places are
- * pills under it. One face, no mono; the kilometres are left to the desktop page and to the
- * names a screen reader hears. See useTravel for how pills and globe mark each other, and for
+ * pills under it. One face, no mono; the kilometres stand quietly after each name, and the line
+ * above the pills says once what they are. See useTravel for how pills and globe mark each other, and for
  * how a tap on a pill brings the globe back into view.
  */
 export function Travel() {
@@ -50,7 +50,9 @@ export function Travel() {
       </div>
 
       <p className={`mt-9 text-[0.9375rem] tabular-nums ${QUIET}`}>
-        {COUNTS.visited} visited, {COUNTS.home} home. Nearest first.
+        {COUNTS.visited} visited, {COUNTS.home} home.
+        <br />
+        Nearest first, in {travelText.distance}.
       </p>
       {/* role="list": Safari drops the list when its markers are styled away. */}
       <ul role="list" aria-label="Places, nearest first" className="travel-pills mt-3" onKeyDown={onKeyDown}>
@@ -62,7 +64,8 @@ export function Travel() {
               <button {...row(item)} className="travel-pill press" data-home={home ? '' : undefined}>
                 {place.name}
                 {isSymbol(place.iso) && <i className="travel-row__symbol" />}
-                {(home || place.of) && <span className="travel-pill__of">{home ? travelText.home.toLowerCase() : place.of}</span>}
+                {place.of && <span className="travel-pill__of">{place.of}</span>}
+                <span className="travel-pill__km">{home ? travelText.home.toLowerCase() : formatKm(item.km)}</span>
               </button>
             </li>
           )
