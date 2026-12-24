@@ -55,6 +55,9 @@ export type App = {
   installUrl?: string
   /** The words shown in the Install row: 'Download DMG from GitHub Releases'. */
   installLabel?: string
+  /** The Homebrew command that installs it, on one line and word for word as the app's public README gives it
+   *  (several lines joined with ' && '). A copy field on the app page from 1024 px. Needs installUrl. */
+  installCommand?: string
   /** True when the code exists but is private. Shows 'Private repository' instead of a link. */
   isPrivateRepo: boolean
   /** Path under public/, e.g. 'images/apps/afterdrop/icon.png'. Leave out for the lettered plate. */
@@ -324,6 +327,7 @@ export const apps: App[] = [
     liveUrl: 'https://backstage.alexplatret.com',
     installUrl: 'https://github.com/platret/backstage/releases/latest',
     installLabel: 'Download DMG from GitHub Releases (macOS 14+)',
+    installCommand: 'brew trust platret/tap && brew install --cask platret/tap/backstage',
     isPrivateRepo: false,
     icon: 'images/apps/backstage/icon.png',
     card: { tint: '#3b0b16', light: true, cover: 'images/apps/backstage/02-stage.jpg' },
@@ -392,6 +396,7 @@ export const apps: App[] = [
     liveUrl: 'https://tabbit.alexplatret.com',
     installUrl: 'https://github.com/platret/tabbit/releases/latest',
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
+    installCommand: 'brew tap platret/tap && brew trust platret/tap && brew install --cask tabbit',
     isPrivateRepo: false,
     icon: 'images/apps/tabbit/icon.png',
     iconMargin: true,

@@ -4,6 +4,7 @@ import { AppPager } from '../components/apps/AppPager'
 import { Film } from '../components/apps/Film'
 import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
+import CopyField from '../components/design/CopyField'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { SignName } from '../components/Bubble'
 import { MaskedLines } from '../components/MaskedLines'
@@ -70,6 +71,17 @@ export default function AppDetail({ params }: { params: Params }) {
             >
               {app.tagline}
             </m.p>
+            {app.installCommand && (
+              // The field is as wide as its command. Where the column is narrower the end is cut off with dots; the whole command is copied.
+              <m.div
+                className="mt-8 hidden lg:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
+              >
+                <CopyField command={app.installCommand} tone="#ff4a17" label="Copy the Homebrew command" sound={false} autoplay={false} />
+              </m.div>
+            )}
           </div>
           <m.div className="md:col-span-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}>
             <LinkLedger app={app} />

@@ -99,6 +99,10 @@ for (const app of apps) {
   if (!app.status.trim()) errors.push(`${who}: status is empty.`)
   if (app.highlights.length < 3 || app.highlights.length > 5) errors.push(`${who}: has ${app.highlights.length} highlights, write three to five.`)
   if (app.installUrl && !app.installLabel) errors.push(`${who}: installUrl is set without installLabel.`)
+  if (app.installCommand !== undefined) {
+    if (!app.installUrl) errors.push(`${who}: installCommand is set without installUrl.`)
+    if (!/^brew \S.*\S$/.test(app.installCommand)) errors.push(`${who}: installCommand must be one line that starts with "brew ". Join several commands with " && ".`)
+  }
   if (app.isPrivateRepo && app.repoUrl) errors.push(`${who}: isPrivateRepo is true but repoUrl is set. A private repository gets no link.`)
   if (app.competition && !competitionIds.has(app.competition)) errors.push(`${who}: competition "${app.competition}" is not an id in competitions.ts.`)
 
