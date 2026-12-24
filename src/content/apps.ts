@@ -76,8 +76,9 @@ export type App = {
   featured?: number
   /** Id of an entry in competitions.ts when the app was built for one. */
   competition?: string
-  /** Two short paragraphs under the description: what I built and one decision I stand by. */
-  story?: { built: string; choice: string }
+  /** Two short paragraphs under the description: what I built and one decision I stand by. `code` is an optional
+   *  link under them to the file or folder in the app's public repository (its repoUrl) that shows the decision. */
+  story?: { built: string; choice: string; code?: { label: string; url: string } }
   /** A film with sound, played with controls above the screenshots (and on the home page when the
    *  app is the SPOTLIGHT). An H.264 + AAC MP4 under public/, its poster and its pixel size.
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
@@ -417,6 +418,7 @@ export const apps: App[] = [
     story: {
       built: 'The whole app: the event tap and Accessibility layer that find the cursor in any app, the overlay that draws the ghost text, the local inference engine, onboarding and settings in SwiftUI, and the website.',
       choice: 'Local or nothing. Autocomplete reads every word you type, so the model runs on the Mac and the app only goes online to download it. That is also what lets it be free.',
+      code: { label: 'Read the engine', url: 'https://github.com/platret/tabbit/blob/main/Tabbit/Engine/CompletionEngine.swift' },
     },
     screenshots: [
       {

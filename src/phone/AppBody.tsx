@@ -73,6 +73,14 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
               <p className={`mt-2.5 ${TEXT}`}>
                 <RichText text={app.story.choice} skip={app.slug} />
               </p>
+              {app.story.code && (
+                <p className="mt-3.5 text-[1.0625rem] leading-[1.55] tracking-[-0.01em]">
+                  <a href={app.story.code.url} target="_blank" rel="noreferrer" className="hit phone-link">
+                    {app.story.code.label}
+                    <span className="sr-only">, opens in a new tab</span>
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         )}

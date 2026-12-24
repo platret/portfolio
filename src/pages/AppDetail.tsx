@@ -5,6 +5,7 @@ import { Film } from '../components/apps/Film'
 import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
 import CopyField from '../components/design/CopyField'
+import { Arrow } from '../components/Arrow'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { SignName } from '../components/Bubble'
 import { MaskedLines } from '../components/MaskedLines'
@@ -121,6 +122,19 @@ export default function AppDetail({ params }: { params: Params }) {
                   <dt className="label text-ink">One deliberate choice</dt>
                   <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
                     <RichText text={app.story.choice} skip={app.slug} />
+                    {app.story.code && (
+                      <a
+                        href={app.story.code.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-cursor="hover"
+                        className="hit mt-4 flex w-fit items-center whitespace-nowrap gap-1.5 border-b border-ink/40 text-ink transition-[border-color] duration-[600ms] ease-out-expo hover:border-ink"
+                      >
+                        {app.story.code.label}
+                        <Arrow to="out" className="h-3.5 w-3.5" />
+                        <span className="sr-only">, opens in a new tab</span>
+                      </a>
+                    )}
                   </dd>
                 </div>
               </dl>
