@@ -39,6 +39,10 @@ export function bringIntoStrip(strip: HTMLElement, frame: Element, behavior: Scr
   strip.scrollBy({ left: box.left - left, behavior })
 }
 
+/** The picture that was open when its strip went away. Turning a phone sideways, to see a wide screenshot larger, swaps
+ *  the page for its other layout (onLayout in router.tsx): the strip that takes the place opens it again. */
+let cutOff: { file: string; since: number } | null = null
+
 let moving: ViewTransition | null = null
 
 /** One picture in two places: the browser moves it from `from` to the element `update` returns.
@@ -87,7 +91,8 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
   const picture = () => document.querySelector('.shot-view__item[data-current] .shot-view__picture')
   const canTravel = (el: Element | null): el is Element => el !== null && 'startViewTransition' in document && !calm() && inWindow(el)
 
-  async function show(i: number) {
+  /** `again`: the page changed its layout under an open viewer, whose history entry is still there. */
+  async function show(i: number, again = false) {
     let Viewer: Viewer
     try {
       Viewer = (await load()).ShotViewer
@@ -104,7 +109,7 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
       const img = thumb(n)?.closest('figure, li')?.querySelector('img')
       return img?.complete && !img.currentSrc.startsWith('data:') ? img.currentSrc : undefined
     })
-    const moves = canTravel(from)
+    const moves = !again && canTravel(from)
     const update = () => {
       flushSync(() => {
         setOpened({ id: since.current, Viewer, first: i, previews })
@@ -116,7 +121,8 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
     if (moves) travel('open', from, update)
     else update()
     // The same address again, so the router sees nothing new when Back takes it off.
-    if (!(history.state as Entry)?.shot) history.pushState({ ...history.state, shot: true }, '', window.location.href)
+    if (again) history.replaceState({ ...history.state, shot: true }, '', window.location.href)
+    else if (!(history.state as Entry)?.shot) history.pushState({ ...history.state, shot: true }, '', window.location.href)
   }
 
   function hide(fade = false) {
@@ -157,6 +163,24 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
       lockScroll(false)
     }
   }, [open])
+
+  // Once each, when the strip goes away and when it comes: a strip keeps its app and its screenshots for life.
+  /* oxlint-disable react-hooks/exhaustive-deps */
+  useLayoutEffect(() => {
+    return () => {
+      if (isOpen.current) cutOff = { file: shots[at.current].file, since: performance.now() }
+      isOpen.current = false
+    }
+  }, [])
+  useEffect(() => {
+    const last = cutOff
+    if (!last || performance.now() - last.since > 1000) return
+    const i = shots.findIndex((shot) => shot.file === last.file)
+    if (i < 0) return
+    cutOff = null
+    void show(i, true)
+  }, [])
+  /* oxlint-enable react-hooks/exhaustive-deps */
 
   const link = (i: number) => ({
     'aria-haspopup': 'dialog' as const,

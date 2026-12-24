@@ -119,6 +119,26 @@ html:has(.shot-view[data-open]) { background-color: #0a0a0a !important; }
   .shot-view__item { padding-inline: 7rem; }
 }
 
+/* A phone on its side: the picture takes the whole height, the count and the buttons stand beside it.
+   There is no room for the caption; the picture is described to screen readers all the same. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .shot-view { --side: 1rem; grid-template-rows: minmax(0, 1fr); }
+  .shot-view__head,
+  .shot-view__foot {
+    position: absolute;
+    inset-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    pointer-events: none;
+  }
+  .shot-view__head { top: 1rem; }
+  .shot-view__foot { bottom: 1rem; min-height: 0; justify-content: flex-end; }
+  .shot-view__foot > div { flex-direction: column; }
+  .shot-view__head > *,
+  .shot-view__foot > * { pointer-events: auto; }
+  .shot-view__caption { display: none; }
+  .shot-view__row { padding-block: 0.5rem; }
+  .shot-view__item { padding-inline: 4.75rem; }
+}
+
 /* Without a picture that travels: a plain fade, also for people who asked for reduced motion. */
 .shot-view:not([data-travels]) { transition: opacity 0.15s linear; }
 .shot-view:not([data-travels])[data-open] { animation: shot-ground 0.15s linear; }
