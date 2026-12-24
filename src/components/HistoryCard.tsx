@@ -45,7 +45,7 @@ export function HistoryCard({ item, wide }: { item: HistoryItem; wide: boolean }
           </p>
         )}
 
-        <h3 className={`text-balance font-bold leading-[1.02] tracking-[-0.04em] ${item.figure && !app ? 'mt-7 text-[1.5rem] md:text-[1.75rem]' : 'mt-5 text-[1.75rem] md:text-[2.2rem]'}`}>
+        <h3 className={`text-balance font-bold leading-[1.02] tracking-[-0.04em] ${item.figure && !app ? 'mt-7 text-[1.5rem] md:text-[1.75rem]' : 'mt-5 text-[1.75rem] md:text-[2.2rem] lg:max-xl:text-[1.75rem]'}`}>
           {item.to ? (
             <Link to={item.to} className="app-card__link">
               {item.title}
