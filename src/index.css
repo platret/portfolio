@@ -1176,6 +1176,8 @@ html:has(.app-sheet__backdrop) { overflow: visible !important; }
   .app-sheet[data-ending-style] { transform: none; opacity: 0; }
   .app-sheet { transition: transform 0.2s ease, opacity 0.2s ease; }
   .press, .bubble, .bubble-stack > span, .portrait__card, .portrait__stage img, .portrait__stage img[data-on="true"] { transition: none; }
-  .press:active, .bubble-word:active .bubble, .bubble-word:hover .bubble { scale: none; rotate: none; }
+  .press:active { scale: none; }
+  /* Over every rule above that moves a picture, also the longer ones for the stacked logos. */
+  .bubble-word:is(:hover, :active) :is(.bubble, .bubble-stack > span) { scale: none !important; rotate: none !important; translate: none !important; }
   .tap:active, :is(.app-card, .history-card--link):has(.app-card__link:active) { scale: none; opacity: 0.85; }
 }
