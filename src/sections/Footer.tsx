@@ -2,7 +2,9 @@ import { Bubble } from '../components/Bubble'
 import CopyField from '../components/design/CopyField'
 import PowderLight from '../components/design/PowderLight'
 import { LatestCommit } from '../components/LatestCommit'
+import { pressPage } from '../content/nav'
 import { site } from '../content/site'
+import { Link } from '../router/router'
 
 const LINK = 'inline-flex min-h-11 items-center transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-ink/60 pointer-fine:min-h-6'
 
@@ -59,6 +61,9 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             <span>
               <span className="font-sans">©</span> 2026 {site.name}
             </span>
+            <Link to={pressPage.to} className={LINK}>
+              {pressPage.label}
+            </Link>
             <span>{site.location}</span>
           </div>
         </div>

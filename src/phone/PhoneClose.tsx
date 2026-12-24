@@ -1,7 +1,9 @@
 import { Blade } from '../components/Blade'
 import { LatestCommit } from '../components/LatestCommit'
+import { pressPage } from '../content/nav'
 import { site } from '../content/site'
 import { copyText, openPalette } from '../lib/ui'
+import { Link } from '../router/router'
 
 const SMALL = 'press inline-flex min-h-11 items-center text-[1rem] font-medium text-[#f2f0eb]/85'
 
@@ -39,6 +41,11 @@ export function PhoneClose() {
             <button type="button" onClick={openPalette} className={SMALL}>
               Search
             </button>
+          </li>
+          <li>
+            <Link to={pressPage.to} className={SMALL}>
+              {pressPage.label}
+            </Link>
           </li>
         </ul>
         <LatestCommit look="phone" />

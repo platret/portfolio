@@ -5,6 +5,7 @@ import { Bubble } from '../components/Bubble'
 import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type App } from '../content/apps'
 import { competitions } from '../content/competitions'
+import { pressPage } from '../content/nav'
 import { signOf } from '../lib/signs'
 import { Link } from '../router/router'
 import { AppButtons } from './AppEntry'
@@ -161,6 +162,14 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
               </dd>
             </div>
           )}
+          <div className={FACT}>
+            <dt className={QUIET}>For writers</dt>
+            <dd>
+              <Link to={`${pressPage.to}#${app.slug}`} className="hit phone-link">
+                {pressPage.label}
+              </Link>
+            </dd>
+          </div>
         </dl>
       </div>
     </>

@@ -14,6 +14,7 @@ import { HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
 import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
+import { pressPage } from '../content/nav'
 import { appBySlug, shelfOf } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { iconIsLanding } from '../router/iconTravel'
@@ -204,6 +205,18 @@ export default function AppDetail({ params }: { params: Params }) {
                   </dd>
                 </div>
               )}
+              <div className={FACT}>
+                <dt className="text-paper/60">For writers</dt>
+                <dd className="text-right">
+                  <Link
+                    to={`${pressPage.to}#${app.slug}`}
+                    data-cursor="hover"
+                    className="border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper"
+                  >
+                    {pressPage.label}
+                  </Link>
+                </dd>
+              </div>
             </dl>
             <div aria-hidden="true" className="hairline border-t" />
           </div>
