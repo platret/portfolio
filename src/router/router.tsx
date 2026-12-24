@@ -352,9 +352,10 @@ export async function navigate(to: string, opts: { replace?: boolean; scroll?: b
     if (hash) {
       if (hash !== state.hash) {
         rememberScroll()
-        const key = newKey()
-        history.pushState({ key }, '', url)
-        setState({ ...state, hash, key, action: 'push' })
+        const key = opts.replace ? state.key : newKey()
+        if (opts.replace) history.replaceState({ key }, '', url)
+        else history.pushState({ key }, '', url)
+        setState({ ...state, hash, key, action: opts.replace ? 'replace' : 'push' })
       }
       scrollToId(decode(hash.slice(1)))
       return
