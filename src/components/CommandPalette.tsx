@@ -6,7 +6,6 @@ import { site } from '../content/site'
 import { orderedApps } from '../lib/apps'
 import { useIsTouch } from '../hooks/useIsTouch'
 import { goToContact, lockScroll, scrollToTop } from '../lib/scroll'
-import { EASE_OUT } from '../lib/motion'
 import { copyText, isMac, PALETTE_EVENT, ROUTE_EVENT } from '../lib/ui'
 import { navigate } from '../router/router'
 
@@ -188,8 +187,8 @@ export function CommandPalette() {
           className="fixed inset-0 z-[85] flex items-start justify-center bg-ink/70 px-4 pt-[14vh] backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, transition: { duration: 0.09, ease: 'linear' } }}
+          transition={{ duration: 0.12, ease: 'linear' }}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) hide()
           }}
@@ -199,10 +198,10 @@ export function CommandPalette() {
             aria-modal="true"
             aria-label="Command menu"
             className="w-full max-w-[560px] overflow-hidden rounded-[14px] border border-paper/15 bg-[#121212] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)]"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: EASE_OUT }}
+            // It opens from the keyboard, so it has to be there at once. It leaves with the backdrop.
+            initial={{ opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
           >
             <div className="flex items-center gap-3 border-b border-paper/10 px-4">
               <span aria-hidden="true" className="text-accent">›</span>
