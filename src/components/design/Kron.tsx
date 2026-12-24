@@ -296,7 +296,9 @@ export default function Kron({
       // the note lives in the gap left of the last row; when the type takes that, in the gap right of row 2
       if (noteEl) {
         noteEl.style.cssText = "";
-        const tight = w3 ? w3.l - L < Math.max(190, W * 0.17) : true;
+        // until Inter Tight is here the last row is set in Arial, which leaves 0.86 of the gap: the note goes where it will stay
+        const early = !(document.fonts?.check('700 100px "Inter Tight"') ?? true);
+        const tight = w3 ? w3.l - L < Math.max(190, W * 0.17) * (early ? 0.86 : 1) : true;
         if (W > 640 && tight) {
           const g = w1 ? Rt - w1.r : 0;
           if (g > Math.max(200, F * 0.9)) noteEl.style.cssText = `left:${Math.round(w1!.r + F * 0.16)}px;top:${Math.round(rowBox[1].top + F * 0.085)}px;bottom:auto;width:${Math.round(Math.min(g - F * 0.3, W * 0.17))}px`;
