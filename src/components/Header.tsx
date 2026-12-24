@@ -85,11 +85,13 @@ function toGround(css: string): Ground | null {
   return ground
 }
 
-/** The first solid background under the middle of the bar that spans (nearly) the whole width,
- *  so a section's ground counts and a picture or a card passing under the bar does not. */
+/** The first solid background under the middle of the bar that is as wide as the bar's own row,
+ *  so a section's ground counts and a picture or a card passing under the bar does not, not even
+ *  one that fills the page between its margins. The row keeps clear of a scrollbar and of the notch
+ *  just as the sections do; the 2 px are for rounding. */
 function groundUnder(header: HTMLElement): Ground {
   const y = header.offsetHeight / 2
-  const wide = window.innerWidth * 0.9
+  const wide = (header.firstElementChild ?? header).getBoundingClientRect().width - 2
   for (const hit of document.elementsFromPoint(window.innerWidth / 2, y)) {
     if (header.contains(hit)) continue
     for (let node: Element | null = hit; node; node = node.parentElement) {
