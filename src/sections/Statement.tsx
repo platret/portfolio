@@ -3,6 +3,7 @@ import { Arrow } from '../components/Arrow'
 import { PortraitBubble, SignName, StackBubble, ZurichButton } from '../components/Bubble'
 import { Pop } from '../components/RichText'
 import type { Sign } from '../content/marks'
+import { ownSet } from '../content/pictures'
 import { site } from '../content/site'
 import { useInView } from '../hooks/useInView'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -42,6 +43,8 @@ function PortraitDoor() {
         <span className="portrait__card" />
         <span className="portrait__stage">
           <img
+            sizes="(min-width: 1280px) 17vw, 23vw"
+            srcSet={ownSet('images/alex.webp', asset)}
             src={asset('images/alex.webp')}
             alt={site.portrait.alt}
             width={830}

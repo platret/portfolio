@@ -4,6 +4,7 @@ import RoleCards from '../components/design/RoleCards'
 import { Sheet } from '../components/PageHead'
 import { RichText } from '../components/RichText'
 import { apps } from '../content/apps'
+import { smaller } from '../content/pictures'
 import { roles, site } from '../content/site'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { asset } from '../lib/paths'
@@ -37,9 +38,9 @@ export default function About() {
           onCta={() => navigate('/apps')}
           frame="#ff4a17"
           paper="lined"
-          portrait={asset(site.portrait.src)}
-          street={asset('images/apps/sponsuno/copies/01-home-1080.webp')}
-          desk={asset('images/rochade/mein-umzug.jpg')}
+          portrait={asset(smaller(site.portrait.src, 480))}
+          street={asset('images/apps/sponsuno/copies/01-home-720.webp')}
+          desk={asset('images/apps/rochade/copies/mein-umzug-500.webp')}
           captions={["that's me", 'Sponsuno, 2026', 'ROCHADE, in 24h']}
           tags={[
             { text: 'Frontend, mostly', tone: '#a9e5c5', hand: false },

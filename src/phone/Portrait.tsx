@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ownSet, SIZES } from '../content/pictures'
 import { site } from '../content/site'
 import { asset } from '../lib/paths'
 
@@ -12,12 +13,27 @@ const PICTURES = [
  *  A tap sends that picture down behind the card and brings up the next one. */
 export function Portrait() {
   const [at, setAt] = useState(0)
+  // The two behind the card cannot be seen yet: they wait until the one in front of it is there, or is tapped away.
+  const [rest, setRest] = useState(false)
   return (
-    <button type="button" aria-label={`${PICTURES[at].alt}. Show another picture.`} onClick={() => setAt((i) => (i + 1) % PICTURES.length)} className="portrait">
+    <button type="button" aria-label={`${PICTURES[at].alt}. Show another picture.`} onClick={() => { setRest(true); setAt((i) => (i + 1) % PICTURES.length) }} className="portrait">
       <span className="portrait__card" />
       <span className="portrait__stage">
         {PICTURES.map(({ file, width, height }, i) => (
-          <img key={file} src={asset(`images/${file}.webp`)} alt="" width={width} height={height} data-on={i === at} className={`portrait__${file}`} />
+          <img
+            key={file}
+            sizes={i === 0 ? SIZES.portrait : undefined}
+            srcSet={i === 0 ? ownSet('images/alex.webp', asset) : undefined}
+            src={i === 0 || rest ? asset(`images/${file}.webp`) : undefined}
+            fetchPriority={i === 0 ? 'high' : undefined}
+            onLoad={i === 0 ? () => setRest(true) : undefined}
+            onError={i === 0 ? () => setRest(true) : undefined}
+            alt=""
+            width={width}
+            height={height}
+            data-on={i === at}
+            className={`portrait__${file}`}
+          />
         ))}
       </span>
       <span aria-hidden="true" className="portrait__hint">

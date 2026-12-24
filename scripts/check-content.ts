@@ -16,6 +16,7 @@ import { competitions, hackathon, programme } from '../src/content/competitions.
 import { chapters, history } from '../src/content/history.ts'
 import { nav, pressPage } from '../src/content/nav.ts'
 import { ogAppPath, ogPressPath, ogSitePath } from '../src/content/og.ts'
+import { appCopies, ownCopies, type SmallCopy } from '../src/content/pictures.ts'
 import { kitShots, markFiles, MAX_KIT_SHOTS, press, wordCount } from '../src/content/press.ts'
 import { site } from '../src/content/site.ts'
 import { places, travelHash } from '../src/content/travel.ts'
@@ -35,8 +36,8 @@ const MAX_ICON_BYTES = 60 * 1024
 const MAX_ICON_WIDTH = 256
 const TOLERANCE = 2
 
-/** Fingerprints of the screenshots the smaller copies were drawn from. Written by `npm run shots`. */
-const SHOTS = 'Run `npm run shots` and commit public/images/apps/ and scripts/shots.json.'
+/** Fingerprints of the pictures the smaller copies were drawn from. Written by `npm run shots`. */
+const SHOTS = 'Run `npm run shots` and commit public/images/ and scripts/shots.json.'
 const drawnFrom = JSON.parse(readFileSync(join(root, 'scripts/shots.json'), 'utf8')) as Record<string, string>
 
 function checkFile(owner: string, field: string, path: string): boolean {
@@ -49,6 +50,17 @@ function checkFile(owner: string, field: string, path: string): boolean {
     return false
   }
   return true
+}
+
+const fingerprint = (path: string) => createHash('sha256').update(readFileSync(pub(path))).digest('hex').slice(0, 16)
+
+/** The copies of icons, posters and portraits (content/pictures.ts): there, and drawn from the picture as it is now. */
+function checkCopies(owner: string, copies: SmallCopy[]) {
+  for (const copy of copies) {
+    if (!existsSync(pub(copy.from))) continue // Reported where the picture itself is checked.
+    if (!existsSync(pub(copy.file))) errors.push(`${owner}: "${copy.from}" has no copy "${copy.file}". ${SHOTS}`)
+    else if (drawnFrom[copy.from] !== fingerprint(copy.from)) errors.push(`${owner}: "${copy.from}" has changed since "${copy.file}" was drawn. ${SHOTS}`)
+  }
 }
 
 // Apps
@@ -150,11 +162,12 @@ for (const app of apps) {
     const real = existsSync(pub(shot.file)) ? imageSize(pub(shot.file)) : null
     if (!real) continue // Reported above.
     const missing = copiesOf(app, shot, real.width).filter((copy) => !existsSync(pub(copy.file)))
-    const now = createHash('sha256').update(readFileSync(pub(shot.file))).digest('hex').slice(0, 16)
     if (missing.length) errors.push(`${who}: "${shot.file}" has no copy ${missing.map((copy) => `${copy.width} px`).join(', ')} wide. ${SHOTS}`)
-    else if (drawnFrom[shot.file] !== now) errors.push(`${who}: "${shot.file}" has changed since its smaller copies were drawn. ${SHOTS}`)
+    else if (drawnFrom[shot.file] !== fingerprint(shot.file)) errors.push(`${who}: "${shot.file}" has changed since its smaller copies were drawn. ${SHOTS}`)
   }
+  checkCopies(who, appCopies(app))
 }
+checkCopies('pictures.ts', ownCopies)
 
 if (!existsSync(pub(ogSitePath))) errors.push('The site share card is missing. Draw it: npm run og')
 

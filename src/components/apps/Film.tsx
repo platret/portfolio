@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AppFilm } from '../../content/apps'
+import { posterCopy } from '../../content/pictures'
+import { useIsMobile } from '../../hooks/useIsTouch'
 import { asset } from '../../lib/paths'
 import './film.css'
 
@@ -18,6 +20,7 @@ export function Film({ film, name, className = '' }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const [started, setStarted] = useState(false)
+  const phone = useIsMobile()
   // The focus was on the film when it ended: it goes back to the button once that can take it.
   const refocus = useRef(false)
 
@@ -56,7 +59,7 @@ export function Film({ film, name, className = '' }: Props) {
         <video
           ref={video}
           src={asset(film.file)}
-          poster={asset(film.poster)}
+          poster={asset(posterCopy(film.poster, phone ? 'phone' : 'desktop'))}
           width={film.width}
           height={film.height}
           controls={started}

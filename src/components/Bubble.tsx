@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { marks, photos, type Mark, type MarkId, type PhotoId, type Sign } from '../content/marks'
+import { iconCopy } from '../content/pictures'
 import { useClock } from '../hooks/useClock'
 import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
@@ -26,9 +27,10 @@ export function Bubble({ sign, lazy = false }: { sign: Sign; lazy?: boolean }) {
   if ('mark' in sign) return <MarkBubble id={sign.mark} lazy={lazy} />
   if ('app' in sign) {
     const app = appBySlug(sign.app)
-    return app?.icon ? (
+    const icon = app && iconCopy(app)
+    return icon ? (
       <span className="bubble">
-        <img src={asset(app.icon)} data-margin={app.iconMargin} alt="" width={96} height={96} loading="lazy" decoding="async" className="size-full object-cover" />
+        <img src={asset(icon)} data-margin={app?.iconMargin} alt="" width={96} height={96} loading="lazy" decoding="async" className="size-full object-cover" />
       </span>
     ) : null
   }

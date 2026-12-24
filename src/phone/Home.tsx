@@ -4,6 +4,7 @@ import { PortraitBubble, StackBubble, ZurichButton } from '../components/Bubble'
 import { Pop, RichText } from '../components/RichText'
 import { apps } from '../content/apps'
 import type { Sign } from '../content/marks'
+import { ownSet, SIZES } from '../content/pictures'
 import { site } from '../content/site'
 import { countWord, showcaseApps } from '../lib/apps'
 import { asset } from '../lib/paths'
@@ -24,7 +25,16 @@ function PhoneHero() {
     <section aria-label="Intro" className="phone-hero">
       <h1 tabIndex={-1} className="outline-none">
         <span className="sr-only">{site.name}, full-stack developer in Zurich</span>
-        <img src={asset('images/name.webp')} alt="" width={1200} height={442} fetchPriority="high" className="phone-hero__name" />
+        <img
+          sizes={SIZES.name}
+          srcSet={ownSet('images/name.webp', asset)}
+          src={asset('images/name.webp')}
+          alt=""
+          width={1200}
+          height={442}
+          fetchPriority="high"
+          className="phone-hero__name"
+        />
       </h1>
 
       <div className="px-5">
@@ -126,6 +136,8 @@ export default function Home() {
           </h2>
           <div className="flex items-start gap-4">
             <img
+              sizes="33vw"
+              srcSet={ownSet(site.portrait.src, asset)}
               src={asset(site.portrait.src)}
               alt={site.portrait.alt}
               width={800}

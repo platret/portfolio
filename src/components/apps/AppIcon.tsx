@@ -1,4 +1,5 @@
 import type { App } from '../../content/apps'
+import { iconCopy } from '../../content/pictures'
 import { monogramOf } from '../../lib/apps'
 import { asset } from '../../lib/paths'
 import type { IconPlace } from '../../router/iconTravel'
@@ -19,6 +20,7 @@ type Props = {
 /** The app's icon, or a plate with its initial when it has none.
  *  Decorative everywhere: the app's name is always next to it. */
 export function AppIcon({ app, size, className, eager = false, place }: Props) {
+  const icon = iconCopy(app)
   return (
     <span
       className={`app-icon ${className ?? ''}`}
@@ -26,8 +28,8 @@ export function AppIcon({ app, size, className, eager = false, place }: Props) {
       data-app={place && app.slug}
       data-place={place}
     >
-      {app.icon ? (
-        <img src={asset(app.icon)} data-margin={app.iconMargin} alt="" width={size} height={size} decoding="async" loading={eager ? 'eager' : 'lazy'} />
+      {icon ? (
+        <img src={asset(icon)} data-margin={app.iconMargin} alt="" width={size} height={size} decoding="async" loading={eager ? 'eager' : 'lazy'} />
       ) : (
         <span className="app-icon__monogram" aria-hidden="true">
           {monogramOf(app)}
