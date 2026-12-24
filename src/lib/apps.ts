@@ -18,12 +18,6 @@ export const shelves: ShelfDef[] = SHELVES.filter((shelf) => appsOf(shelf).lengt
 /** apps sorted by shelf order, stable inside a shelf: the order of the command palette. */
 export const orderedApps: App[] = shelves.flatMap(appsOf)
 
-/** The icons of the home page's Apps row, in the order their `featured` numbers give. */
-export const featuredApps: App[] = apps
-  .filter((app) => app.featured !== undefined)
-  .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
-  .slice(0, 8)
-
 /** Every app in the order of the Apps page: SHOWCASE first, then any app it does not name. */
 export const showcaseApps: App[] = [...SHOWCASE.map(appBySlug).filter((app): app is App => app !== undefined), ...orderedApps.filter((app) => !SHOWCASE.includes(app.slug))]
 

@@ -72,7 +72,7 @@ export type App = {
 
   /** One or two characters for the lettered plate. Defaults to the first character of name. */
   monogram?: string
-  /** Position of the icon in the Apps row on the home page: 1 is first. Eight at most, no number twice. */
+  /** Keeps the app in the list beside the film on the home page. A number from 1 to 8, none twice; the order is SHOWCASE. */
   featured?: number
   /** Id of an entry in competitions.ts when the app was built for one. */
   competition?: string
