@@ -88,6 +88,8 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
   const since = useRef(0)
 
   const thumb = (i: number) => strip.current?.querySelector<HTMLElement>(`[data-shot="${i}"]`) ?? null
+  /** The link of a picture lies around it, or over it where it is a loop. */
+  const linkOf = (i: number) => thumb(i)?.closest('a') ?? thumb(i)?.querySelector('a') ?? null
   const picture = () => document.querySelector('.shot-view__item[data-current] .shot-view__picture')
   const canTravel = (el: Element | null): el is Element => el !== null && 'startViewTransition' in document && !calm() && inWindow(el)
 
@@ -213,7 +215,7 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
         if (performance.now() - since.current > SETTLE) hide()
       }}
       onGone={() => setOpened(null)}
-      returnTo={() => thumb(at.current)?.closest('a') ?? thumb(opened.first)?.closest('a') ?? null}
+      returnTo={() => linkOf(at.current) ?? linkOf(opened.first)}
     />
   )
 

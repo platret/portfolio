@@ -44,7 +44,11 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
               {/* The box cuts off what lies outside it, so it draws the ring of the link inside. */}
               <div className={`overflow-hidden bg-[#141614] outline-offset-3 has-[a:focus-visible]:outline-2 shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
                 {shot.video ? (
-                  <div data-shot={i}>
+                  <div data-shot={i} className="relative">
+                    {/* Over the loop and under its Pause button: a link may not hold a button. */}
+                    <a {...viewer.link(i)} href={asset(shot.file)} target="_blank" rel="noreferrer" className="absolute inset-0 z-[1]">
+                      <span className="sr-only">Open the full-size screenshot: {shot.alt}</span>
+                    </a>
                     <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} corner="top" />
                   </div>
                 ) : (
