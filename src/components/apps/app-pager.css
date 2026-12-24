@@ -1,0 +1,108 @@
+/* The next apps at the foot of an app's page. Imported by AppPager.tsx, not by src/index.css.
+   After "Work rows" from Construct Design (tobiadonadon.com): exactly one band is open. Every band is
+   drawn at its open height and the one below lies over it, so opening one only moves the bands under it.
+   The block keeps its height. */
+
+.app-bands {
+  --row: clamp(6rem, 8.6vw, 9rem);
+  --open: clamp(14.5rem, 20vw, 20rem);
+  --side: 2rem;
+  --icon: 4.5rem;
+  --gap: 1.5rem;
+  position: relative;
+  height: calc(3 * var(--row) + var(--open));
+  /* Clip, not hidden: the last band reaches past the foot, and focus must not scroll it into view in here. */
+  overflow: clip;
+  border-radius: 1.75rem;
+}
+
+.app-band {
+  position: absolute;
+  inset: 0 0 auto;
+  /* A little more than its open height, so no seam shows between two bands on a fraction of a pixel. */
+  height: calc(var(--row) + var(--open) + 2px);
+  transform: translateY(calc(var(--i) * var(--row)));
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.app-band[data-below] { transform: translateY(calc(var(--i) * var(--row) + var(--open))); }
+
+.app-band__head {
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--gap);
+  height: var(--row);
+  padding: 0 var(--side);
+  background: var(--tint);
+}
+
+/* The link covers the band, so the band is one target with one name. */
+.app-band__link::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 2px;
+  z-index: 1;
+}
+/* The ring stands around the head: over a screenshot it could get lost. */
+.app-band__link:focus-visible { outline: none; }
+.app-band:has(.app-band__link:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem 0.5rem auto;
+  height: calc(var(--row) - 1rem);
+  z-index: 2;
+  border: 2px solid currentColor;
+  border-radius: 1.25rem;
+  pointer-events: none;
+}
+
+/* The arrow says which band is open: it fills with the band's text colour and tips to the corner. */
+.app-band__arrow {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  transition: background-color 0.3s linear;
+}
+.app-band__arrow svg { transition: transform 0.6s var(--ease-out-expo), color 0.3s linear; }
+.app-band[data-open] .app-band__arrow { background: currentColor; }
+.app-band[data-open] .app-band__arrow svg { color: var(--tint); transform: rotate(-45deg); }
+
+.app-band__line {
+  /* As wide as the band leaves beside the screens. */
+  width: 44%;
+  padding: 0.75rem 1rem 0 calc(var(--side) + var(--icon) + var(--gap));
+}
+
+.app-band .stage {
+  position: absolute;
+  right: 0;
+  top: var(--row);
+  width: 56%;
+  height: var(--open);
+  z-index: -1;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+/* Flat on the band: the cards' soft shadow would end in a straight line at the edge of this narrower stage. */
+.app-band .stage__window,
+.app-band .stage__phone { box-shadow: 0 0 0 1px rgb(11 11 11 / 0.12); }
+/* While a band is closed its screens wait behind its head and come out with the opening. That also keeps the
+   last band's pictures inside the block: clipped away in full, the browser would not load them ahead. */
+.app-band:not([data-open]) .stage { transform: translateY(-4rem); }
+
+@media (max-width: 64rem) {
+  .app-bands {
+    --side: 1.5rem;
+    --icon: 3.5rem;
+    --gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-band,
+  .app-band .stage,
+  .app-band__arrow,
+  .app-band__arrow svg { transition: none; }
+}

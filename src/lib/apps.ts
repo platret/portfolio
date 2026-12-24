@@ -15,7 +15,7 @@ export const appsOf = (shelf: ShelfDef): App[] => apps.filter((app) => shelfOf(a
 /** Shelves that hold at least one app, in display order. */
 export const shelves: ShelfDef[] = SHELVES.filter((shelf) => appsOf(shelf).length > 0)
 
-/** apps sorted by shelf order, stable inside a shelf: the order of the index and of the pager. */
+/** apps sorted by shelf order, stable inside a shelf: the order of the command palette. */
 export const orderedApps: App[] = shelves.flatMap(appsOf)
 
 /** The icons of the home page's Apps row, in the order their `featured` numbers give. */
@@ -30,11 +30,10 @@ export const showcaseApps: App[] = [...SHOWCASE.map(appBySlug).filter((app): app
 /** Small counts in words, as headings say them: 'Six'. Larger ones stay figures. */
 export const countWord = (n: number): string => ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n)
 
-/** The apps before and after this one in index order. Wraps around at both ends. */
-export function neighbours(slug: string): { prev: App; next: App } {
-  const i = orderedApps.findIndex((app) => app.slug === slug)
-  const n = orderedApps.length
-  return { prev: orderedApps[(i - 1 + n) % n], next: orderedApps[(i + 1) % n] }
+/** The `count` apps after this one in the order of the Apps page, going on at the start after the last. */
+export function nextApps(slug: string, count: number): App[] {
+  const i = showcaseApps.findIndex((app) => app.slug === slug)
+  return Array.from({ length: Math.min(count, showcaseApps.length - 1) }, (_, k) => showcaseApps[(i + 1 + k) % showcaseApps.length])
 }
 
 export const monogramOf = (app: App): string => app.monogram ?? app.name.charAt(0).toUpperCase()

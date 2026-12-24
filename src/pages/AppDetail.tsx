@@ -178,7 +178,7 @@ export default function AppDetail({ params }: { params: Params }) {
       </Sheet>
 
       <Sheet ground="ink" over="paper" aria-label="More apps" className="px-5 pb-10 pt-12 md:px-12 md:pb-[6vh] md:pt-[8vh]">
-        <AppPager slug={app.slug} />
+        <AppPager key={app.slug} slug={app.slug} />
       </Sheet>
     </article>
   )

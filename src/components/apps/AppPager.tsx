@@ -1,50 +1,58 @@
-import type { App } from '../../content/apps'
-import { neighbours } from '../../lib/apps'
+import { useState, type CSSProperties } from 'react'
+import { KIND_LABEL } from '../../content/apps'
+import { countWord, nextApps, showcaseApps } from '../../lib/apps'
 import { Link } from '../../router/router'
+import { Arrow } from '../Arrow'
 import { AppIcon } from './AppIcon'
+import { AppStage } from './AppStage'
+import './app-pager.css'
 
-function Side({ app, rel, label, end = false }: { app: App; rel: 'prev' | 'next'; label: string; end?: boolean }) {
-  return (
-    <Link
-      to={`/apps/${app.slug}`}
-      rel={rel}
-      data-cursor="hover"
-      className={`hairline group flex flex-col gap-4 border-t py-6 -outline-offset-2 md:py-8 ${end ? 'md:items-end md:text-right' : ''}`}
-    >
-      <span className="text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 md:text-xs">{label}</span>
-      <span className={`flex items-center gap-4 ${end ? 'md:flex-row-reverse' : ''}`}>
-        <AppIcon app={app} size={48} className="w-10 md:w-12" />
-        <span
-          className={`font-display text-[1.75rem] leading-[1.05] tracking-[-0.02em] transition-transform duration-[600ms] ease-out-expo ${
-            end ? 'motion-safe:md:group-hover:-translate-x-1.5' : 'motion-safe:group-hover:translate-x-1.5'
-          }`}
-        >
-          {app.name}
-        </span>
-      </span>
-    </Link>
-  )
-}
-
-/** Previous and next app in index order, wrapping at both ends, and the way back to the index. */
+/** The next three apps in the order of the Apps page, as bands in their own colours, and the way back to all of them.
+ *  One band is always open. A mouse or the keyboard opens another; a press anywhere goes to the app, on a touch
+ *  screen with the first tap. */
 export function AppPager({ slug }: { slug: string }) {
-  const { prev, next } = neighbours(slug)
+  const [open, setOpen] = useState(0)
 
   return (
-    <nav aria-label="More apps">
-      <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
-        <Side app={prev} rel="prev" label="Previous" />
-        <Side app={next} rel="next" label="Next" end />
-      </div>
-      <div className="hairline border-t">
-        <Link
-          to="/apps"
-          data-cursor="hover"
-          className="inline-flex min-h-12 items-center text-[0.7rem] uppercase tracking-[0.08em] text-paper/50 transition-[color,border-color] duration-[600ms] ease-out-expo hover:text-paper md:text-xs"
-        >
-          All apps
-        </Link>
-      </div>
+    <nav aria-labelledby="next-apps">
+      <h2 id="next-apps" className="label text-paper/60">
+        Next apps
+      </h2>
+      <ul className="app-bands mt-6 font-sans">
+        {nextApps(slug, 3).map((app, i) => (
+          <li
+            key={app.slug}
+            className="app-band"
+            data-open={i === open || undefined}
+            data-below={i > open || undefined}
+            style={{ '--i': i, '--tint': app.card.tint, backgroundColor: app.card.tint, color: app.card.light ? '#ffffff' : '#0b0b0b' } as CSSProperties}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(i)}
+            onFocus={() => setOpen(i)}
+          >
+            <div className="app-band__head">
+              <AppIcon app={app} size={72} className="w-full" />
+              <h3 className="font-display text-[clamp(2.25rem,4vw,4.25rem)] leading-none tracking-[-0.05em]">
+                <Link to={`/apps/${app.slug}`} className="app-band__link">
+                  {app.name}
+                </Link>
+              </h3>
+              <p className="text-[0.95rem] opacity-75 lg:text-[1.05rem]">{KIND_LABEL[app.kind]}</p>
+              <span aria-hidden="true" className="app-band__arrow">
+                <Arrow className="h-5 w-5" />
+              </span>
+            </div>
+            <p className="app-band__line text-pretty text-[1.1rem] leading-[1.35] tracking-[-0.01em] lg:text-[1.3rem]">{app.tagline}</p>
+            <AppStage app={app} />
+          </li>
+        ))}
+      </ul>
+      <Link
+        to="/apps"
+        data-cursor="hover"
+        className="label mt-4 inline-flex min-h-12 items-center text-paper/60 transition-colors duration-[600ms] ease-out-expo hover:text-paper"
+      >
+        All {countWord(showcaseApps.length).toLowerCase()} apps
+      </Link>
     </nav>
   )
 }
