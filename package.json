@@ -10,7 +10,7 @@
     "dev": "vite",
     "check": "node scripts/check-content.ts",
     "build": "npm run check && tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --ignore-pattern .claude",
     "preview": "vite preview",
     "og": "node scripts/og.ts",
     "shots": "node scripts/shots.ts",
