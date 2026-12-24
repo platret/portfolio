@@ -26,7 +26,8 @@ export default function Apps() {
       <PhoneHead title={`${countWord(apps.length)} apps.`}>
         <p>Some are finished, some are still prototypes. Each one says which. Tap one to open it.</p>
       </PhoneHead>
-      <div className="phone-filter mt-6">
+      {/* The row slides sideways: a pill the keyboard reaches is brought fully into view. */}
+      <div className="phone-filter mt-6" onFocus={(e) => (e.target as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })}>
         <KindFilter current={current} />
       </div>
       <ul ref={list} className="mt-7 space-y-14 px-4">

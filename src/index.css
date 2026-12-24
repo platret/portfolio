@@ -1085,6 +1085,8 @@ img[data-margin="true"] { scale: 1.26; }
   /* Room for a pill's focus ring above and below, as in .phone-shots. */
   padding: 0.375rem var(--gutter);
   margin-block: -0.375rem;
+  /* A pill brought into view by the keyboard keeps the gutter beside it. */
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 .phone-filter ul::-webkit-scrollbar { display: none; }
