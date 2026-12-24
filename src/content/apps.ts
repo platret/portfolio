@@ -304,7 +304,7 @@ export const apps: App[] = [
     competition: 'zentralhack',
     story: {
       built: 'Together with Francesco Rocca: a solver, an iPhone app and a website that share one database and one TypeScript package.',
-      choice: 'A fixed rule for who comes first. When not everyone fits, the plan with the fewest conflicts wins, and whoever has to move out first comes first. Every household left over is told which flat is missing and for which dates.',
+      choice: 'A fixed rule for who gets a flat. When not everyone fits, the plan with the fewest conflicts wins, and whoever has to move out earliest has priority. Every household left over is told which flat is missing and for which dates.',
       code: { label: 'Read the solver', url: 'https://github.com/platret/ROCHADE/tree/main/packages/shared/src/solver' },
     },
     screenshots: [
