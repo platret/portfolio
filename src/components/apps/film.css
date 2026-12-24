@@ -73,10 +73,12 @@
   .film-pill__disc { width: 2.5rem; height: 2.5rem; }
   .film-pill__length { font-size: 0.9375rem; }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .film-play:hover .film-pill__disc { scale: 1.06; }
 }
-.film-play:active .film-pill__disc { scale: 0.97; transition-duration: 0.12s; }
+@media (prefers-reduced-motion: no-preference) {
+  .film-play:active .film-pill__disc { scale: 0.97; transition-duration: 0.12s; }
+}
 
 /* Home: while the pointer rests on an app that covers the film, the way back, where the play button is. */
 .home-preview__back {
@@ -87,7 +89,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-preview__back,
-  .film-play,
-  .film-pill__disc { transition: none; }
-  .film-play .film-pill__disc { scale: none; }
+  .film-play { transition: none; }
 }
