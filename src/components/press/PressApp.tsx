@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import files from 'virtual:press'
 import type { App, AppShot } from '../../content/apps'
 import { fileFacts, kitCaption, kitShots, press, priceOf, type PressFile } from '../../content/press'
@@ -58,8 +59,8 @@ function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile })
   )
 }
 
-/** One app's kit: its card with the zip and the facts on the left, texts and files on the right. */
-export function PressApp({ app }: { app: App }) {
+/** One app's kit: its card with the zip and the facts on the left, texts and files on the right, `children` under them. */
+export function PressApp({ app, children }: { app: App; children?: ReactNode }) {
   const kit = files.kits[app.slug]
   const text = press[app.slug]
   const shots = kitShots(app)
@@ -127,6 +128,7 @@ export function PressApp({ app }: { app: App }) {
           </h3>
           <FileRows label={`${app.name}: files`} files={[...kit.icons, kit.card, ...(kit.film ? [kit.film] : [])]} />
         </div>
+        {children}
       </div>
     </article>
   )

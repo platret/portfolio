@@ -1,4 +1,5 @@
 import { AppIcon } from '../components/apps/AppIcon'
+import { Arrow } from '../components/Arrow'
 import { PressApp } from '../components/press/PressApp'
 import { PressMaker, PressMark, PressUse } from '../components/press/PressEnds'
 import { pressPage } from '../content/nav'
@@ -17,7 +18,7 @@ export default function Press() {
         <p>For writing about one of my apps: texts to copy, icons, screenshots and links. Tap an icon to jump to its kit.</p>
       </PhoneHead>
       <div className="px-5">
-        <nav aria-label="Jump to an app" className="mt-8">
+        <nav id="all-apps" tabIndex={-1} aria-label="Jump to an app" className="mt-8 scroll-mt-8 outline-none">
           <ul className="grid grid-cols-4 gap-x-3 gap-y-5">
             {showcaseApps.map((app) => (
               <li key={app.slug}>
@@ -38,7 +39,13 @@ export default function Press() {
         </section>
 
         {showcaseApps.map((app) => (
-          <PressApp key={app.slug} app={app} />
+          <PressApp key={app.slug} app={app}>
+            {/* One kit is several screens long: the way back to the other icons. */}
+            <Link to={`${pressPage.to}#all-apps`} className="press-pill press gap-2 justify-self-start">
+              All apps
+              <Arrow to="up" />
+            </Link>
+          </PressApp>
         ))}
 
         <section aria-labelledby="mark" className="border-t border-ink/20 pt-12">
