@@ -55,7 +55,10 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         <div className="px-5 pb-[clamp(8rem,min(24vh,22vw),14rem)] md:px-12">
           <LatestCommit look="wide" />
           <div className="flex items-baseline justify-between gap-6 border-t border-ink/20 pt-5 text-[0.7rem] text-ink/80 md:text-xs">
-            <span>© 2026 {site.name}</span>
+            {/* The pixel font squeezes its © into a sliver: the sign alone is set in the text face. */}
+            <span>
+              <span className="font-sans">©</span> 2026 {site.name}
+            </span>
             <span>{site.location}</span>
           </div>
         </div>

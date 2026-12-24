@@ -383,7 +383,7 @@ export const apps: App[] = [
     status: 'Out now, v0.4.2, free and open source',
     highlights: [
       'Grey suggestions at the cursor in every app: Tab takes a word, backtick takes it all',
-      'Typo fixes in place, and ⌥` rewrites a selection in another tone or translates it',
+      'Typo fixes in place, and Option-backtick rewrites a selection in another tone or translates it',
       'Runs on the Mac: models through llama.cpp, Ollama, LM Studio or Apple Intelligence',
       'Free and MIT licensed: no subscription, no account, no telemetry, passwords always skipped',
       'Native Swift and SwiftUI with more than 700 unit tests',
@@ -435,7 +435,7 @@ export const apps: App[] = [
         frame: 'none',
         width: 1600,
         height: 1000,
-        caption: 'Select text, press ⌥`, pick a tone. The same local model rewrites it.',
+        caption: 'Select text, press Option-backtick, pick a tone. The same local model rewrites it.',
       },
       {
         file: 'images/apps/tabbit/04-translate.jpg',
