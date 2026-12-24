@@ -1,10 +1,12 @@
 import { AppDock } from '../components/apps/AppDock'
 import { PageHead, Sheet } from '../components/PageHead'
+import { Arrow } from '../components/Arrow'
 import { PressApp } from '../components/press/PressApp'
 import { PressMaker, PressMark, PressUse } from '../components/press/PressEnds'
 import { apps } from '../content/apps'
 import { pressPage } from '../content/nav'
 import { showcaseApps } from '../lib/apps'
+import { Link } from '../router/router'
 
 const H2 = 'font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]'
 
@@ -25,7 +27,10 @@ export default function Press() {
       />
 
       <div className="relative">
-        <AppDock to={(slug) => `${pressPage.to}#${slug}`} label="Jump to an app" />
+        {/* The dock stands half above this line, so the way back stops that much earlier. */}
+        <div id="all-apps" tabIndex={-1} className="scroll-mt-[calc(var(--header-h)+6.5rem)]">
+          <AppDock to={(slug) => `${pressPage.to}#${slug}`} label="Jump to an app" />
+        </div>
         <Sheet ground="paper" aria-label="The apps" className="px-5 pb-[4vh] pt-36 md:px-12">
           <section aria-labelledby="maker" className="grid gap-x-8 gap-y-6 pb-[clamp(3rem,7vw,6rem)] lg:grid-cols-12">
             <h2 id="maker" className="label text-ink/65 lg:col-span-5">
@@ -36,7 +41,13 @@ export default function Press() {
             </div>
           </section>
           {showcaseApps.map((app) => (
-            <PressApp key={app.slug} app={app} />
+            <PressApp key={app.slug} app={app}>
+              {/* The page is many screens long: the way back to the other icons, as on the phone. */}
+              <Link to={`${pressPage.to}#all-apps`} data-cursor="hover" className="press-pill tap gap-2 justify-self-start">
+                All apps
+                <Arrow to="up" />
+              </Link>
+            </PressApp>
           ))}
         </Sheet>
       </div>
