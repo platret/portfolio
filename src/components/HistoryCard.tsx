@@ -27,7 +27,7 @@ export function HistoryCard({ item, wide }: { item: HistoryItem; wide: boolean }
       initial={{ y: 36 }}
       whileInView={{ y: 0 }}
       viewport={{ once: true, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: DUR.slow, ease: EASE_OUT }}
+      transition={{ duration: DUR.base, ease: EASE_OUT }}
     >
       <div className={`flex flex-1 flex-col p-5 md:p-7 ${app ? 'pb-0 md:pb-0' : ''}`}>
         <div className="flex items-center justify-between gap-4">
