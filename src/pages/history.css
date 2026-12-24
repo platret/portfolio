@@ -30,3 +30,41 @@
   .history__year:last-child,
   .history__year:last-child > ol { min-height: calc(var(--year-room) + 1rem); }
 }
+
+/* The digit turns, the words under it fade. */
+.year-words { animation: year-words 0.2s ease-out; }
+@keyframes year-words { from { opacity: 0; } }
+
+/* The steps of the year. The square of the one being read hangs in the margin, so every title keeps the edge. */
+.year-step {
+  position: relative;
+  display: block;
+  width: fit-content;
+  padding-block: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--color-ink) 62%, transparent);
+  transition: color 0.2s ease-out;
+}
+.year-step:hover,
+.year-step[aria-current] { color: var(--color-ink); }
+.year-step:focus-visible { outline-color: var(--color-ink); outline-offset: 0; }
+.year-step::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2rem);
+  left: -0.95rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: #ff4a17;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.year-step[aria-current]::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .year-words { animation: none; }
+  .year-step,
+  .year-step::before { transition: none; }
+}

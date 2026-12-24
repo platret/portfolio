@@ -1,8 +1,10 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HistoryCard } from '../components/HistoryCard'
 import { PageHead, Sheet } from '../components/PageHead'
 import { SectionDock } from '../components/SectionDock'
-import { chapters, history, type HistoryItem } from '../content/history'
+import { chapters, history, stepId, type HistoryItem } from '../content/history'
 import { useActiveSection } from '../hooks/useActiveSection'
+import { Link } from '../router/router'
 import './history.css'
 
 const years = [...new Set(history.map((item) => item.year))]
@@ -21,14 +23,93 @@ function rowsOf(year: string) {
   return rows
 }
 
+const longest = Math.max(...years.map((year) => stepsOf(year).length))
+
+/** Pixels down the screen at which a step counts as the one being read: a little below the place
+ *  a link to it lands (152), and above the row after it, however short the cards. */
+const READ_AT = 280
+
+/** Ids of the steps being read: every card of the row that last passed READ_AT, or the year's first row. */
+function useStepsInView(year: string): string[] {
+  const [row, setRow] = useState(0)
+
+  useEffect(() => {
+    const cards = rowsOf(year).map(([first]) => document.getElementById(stepId(first)))
+    const read = () => setRow(Math.max(0, cards.findLastIndex((card) => card !== null && card.getBoundingClientRect().top <= READ_AT)))
+    let observer: IntersectionObserver | undefined
+    const watch = () => {
+      observer?.disconnect()
+      observer = new IntersectionObserver(read, { rootMargin: `1000000px 0px ${READ_AT - window.innerHeight}px 0px` })
+      for (const card of cards) if (card) observer.observe(card)
+    }
+    watch()
+    window.addEventListener('resize', watch)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', watch)
+    }
+  }, [year])
+
+  const rows = rowsOf(year)
+  return (rows[row] ?? rows[0]).map(stepId)
+}
+
+/** What happened in the year, each a link to its card. A window too short for the longest year's list
+ *  shows the number of steps instead, in every year. */
+function YearSteps({ year }: { year: string }) {
+  const steps = stepsOf(year)
+  const reading = useStepsInView(year)
+  const list = useRef<HTMLOListElement>(null)
+  const [fits, setFits] = useState(true)
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = list.current
+      const stop = el?.closest('.year-stop')
+      if (!el || !stop) return
+      const above = Number.parseFloat(getComputedStyle(stop).top) + el.getBoundingClientRect().top - stop.getBoundingClientRect().top
+      setFits(above + (el.offsetHeight / el.children.length) * longest + 16 <= window.innerHeight)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (list.current) observer.observe(list.current)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  return (
+    <nav aria-label={`Steps of ${year}`} className="relative font-sans">
+      <ol ref={list} className={`mt-3 ${fits ? '' : 'invisible absolute'}`}>
+        {steps.map((item) => {
+          const id = stepId(item)
+          return (
+            <li key={id}>
+              <Link to={`/history#${id}`} replace aria-current={reading.includes(id) ? 'true' : undefined} className="year-step">
+                {item.title}
+              </Link>
+            </li>
+          )
+        })}
+      </ol>
+      {!fits && (
+        <p aria-hidden="true" className="mt-1.5 text-[1rem] text-ink/65">
+          {steps.length} {steps.length === 1 ? 'step' : 'steps'}
+        </p>
+      )}
+    </nav>
+  )
+}
+
 /** The big year beside the cards. Every year starts with the same three digits,
  *  so only the last one turns, like the wheel of an odometer. */
 function YearWheel({ year }: { year: string }) {
   const at = Math.max(0, years.indexOf(year))
-  const count = stepsOf(year).length
   return (
-    <div aria-hidden="true" className="year-stop">
-      <p className="year-wheel font-display">
+    <div className="year-stop">
+      <p aria-hidden="true" className="year-wheel font-display">
         {year.slice(0, 3)}
         <span className="year-wheel__slot">
           <span className="year-wheel__reel" style={{ transform: `translateY(${-at * 0.82}em)` }}>
@@ -38,10 +119,12 @@ function YearWheel({ year }: { year: string }) {
           </span>
         </span>
       </p>
-      <p className="mt-6 font-sans text-[1.5rem] font-bold leading-[1.1] tracking-[-0.035em]">{chapters[year]}</p>
-      <p className="mt-1.5 font-sans text-[1rem] text-ink/65">
-        {count} {count === 1 ? 'step' : 'steps'}
-      </p>
+      <div key={year} className="year-words">
+        <p aria-hidden="true" className="mt-6 font-sans text-[1.5rem] font-bold leading-[1.1] tracking-[-0.035em]">
+          {chapters[year]}
+        </p>
+        <YearSteps year={year} />
+      </div>
     </div>
   )
 }

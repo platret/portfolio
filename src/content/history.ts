@@ -30,6 +30,9 @@ const KIND: Record<HistoryItem['kind'], string> = { competition: 'Competition', 
 export const kindLine = (item: HistoryItem): string =>
   item.upcoming ? 'Up next' : [item.stage ?? KIND[item.kind], item.month].filter(Boolean).join(', ')
 
+/** The anchor of a step: '/history#switchboard'. */
+export const stepId = (item: HistoryItem): string => item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
 /** One line per year, shown under the big number. */
 export const chapters: Record<string, string> = {
   '2022': 'The first lines of code.',

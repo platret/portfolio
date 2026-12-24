@@ -1,6 +1,6 @@
 import { AppStage } from '../components/apps/AppStage'
 import { RichText } from '../components/RichText'
-import { chapters, history, kindLine, type HistoryItem } from '../content/history'
+import { chapters, history, kindLine, stepId, type HistoryItem } from '../content/history'
 import { appBySlug } from '../lib/apps'
 import { Link } from '../router/router'
 import { NAME, PhoneHead, QUIET, TEXT } from './ui'
@@ -11,7 +11,7 @@ const years = [...new Set(history.map((item) => item.year))]
 function Step({ item }: { item: HistoryItem }) {
   const app = item.app ? appBySlug(item.app) : undefined
   return (
-    <li className={item.upcoming ? 'rounded-[1.375rem] border-2 border-dashed border-ink/30 p-5' : 'border-t border-ink/15 pt-5'}>
+    <li id={stepId(item)} className={item.upcoming ? 'rounded-[1.375rem] border-2 border-dashed border-ink/30 p-5' : 'border-t border-ink/15 pt-5'}>
       <p className={`mb-1.5 text-[0.9375rem] ${QUIET}`}>{kindLine(item)}</p>
       <div className="flex items-start justify-between gap-5">
         <h3 className={`text-balance ${NAME}`}>{item.title}</h3>
