@@ -29,13 +29,21 @@ const longest = Math.max(...years.map((year) => stepsOf(year).length))
  *  a link to it lands (152), and above the row after it, however short the cards. */
 const READ_AT = 280
 
-/** Ids of the steps being read: every card of the row that last passed READ_AT, or the year's first row. */
+/** The card that opens each row of a year. */
+const rowCards = (year: string) => rowsOf(year).map(([first]) => document.getElementById(stepId(first)))
+
+/** Index of the last row that has passed READ_AT, or the year's first row. */
+const rowInView = (cards: (HTMLElement | null)[]) =>
+  Math.max(0, cards.findLastIndex((card) => card !== null && card.getBoundingClientRect().top <= READ_AT))
+
+/** Ids of the steps being read: every card of the row in view. Read at once, so that a year reached
+ *  from below opens on its last step and the mark does not run there from the first. */
 function useStepsInView(year: string): string[] {
-  const [row, setRow] = useState(0)
+  const [row, setRow] = useState(() => rowInView(rowCards(year)))
 
   useEffect(() => {
-    const cards = rowsOf(year).map(([first]) => document.getElementById(stepId(first)))
-    const read = () => setRow(Math.max(0, cards.findLastIndex((card) => card !== null && card.getBoundingClientRect().top <= READ_AT)))
+    const cards = rowCards(year)
+    const read = () => setRow(rowInView(cards))
     let observer: IntersectionObserver | undefined
     const watch = () => {
       observer?.disconnect()
@@ -81,25 +89,27 @@ function YearSteps({ year }: { year: string }) {
   }, [])
 
   return (
-    <nav aria-label={`Steps of ${year}`} className="relative font-sans">
-      <ol ref={list} className={`mt-3 ${fits ? '' : 'invisible absolute'}`}>
-        {steps.map((item) => {
-          const id = stepId(item)
-          return (
-            <li key={id}>
-              <Link to={`/history#${id}`} replace aria-current={reading.includes(id) ? 'true' : undefined} className="year-step">
-                {item.title}
-              </Link>
-            </li>
-          )
-        })}
-      </ol>
+    <>
+      <nav aria-label={`Steps of ${year}`} className={`mt-3 font-sans ${fits ? '' : 'invisible absolute'}`}>
+        <ol ref={list}>
+          {steps.map((item) => {
+            const id = stepId(item)
+            return (
+              <li key={id}>
+                <Link to={`/history#${id}`} replace aria-current={reading.includes(id) ? 'true' : undefined} className="year-step">
+                  {item.title}
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
       {!fits && (
-        <p aria-hidden="true" className="mt-1.5 text-[1rem] text-ink/65">
+        <p aria-hidden="true" className="mt-1.5 font-sans text-[1rem] text-ink/65">
           {steps.length} {steps.length === 1 ? 'step' : 'steps'}
         </p>
       )}
-    </nav>
+    </>
   )
 }
 
