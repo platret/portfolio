@@ -64,10 +64,13 @@ function buildCommands(): Command[] {
 }
 
 // Every typed character must appear in order; earlier, tighter matches score higher.
+// A hit in the label scores above 1000, one in the hint or the keywords from 500 to 1000, a loose one 50 at most.
 function score(command: Command, query: string) {
   if (!query) return 1
   const hay = `${command.label} ${command.hint ?? ''} ${command.keywords ?? ''}`.toLowerCase()
   const q = query.toLowerCase().trim()
+  const inLabel = command.label.toLowerCase().indexOf(q)
+  if (inLabel !== -1) return 2000 - inLabel
   const direct = hay.indexOf(q)
   if (direct !== -1) return 1000 - direct
   let pos = -1
@@ -99,8 +102,12 @@ export function CommandPalette() {
     const direct = scored.filter((r) => r.s > 500)
     const pool = direct.length ? direct : scored
     if (!query) return pool.map((r) => r.c)
+    // Groups with a hit in a label come first, so Enter does not run a word found in some app's tagline.
+    // Whole groups move, not single commands: each keeps its one heading.
+    const named = new Set(pool.filter((r) => r.s > 1000).map((r) => r.c.group))
+    const place = (group: Command['group']) => GROUPS.indexOf(group) + (named.has(group) ? 0 : GROUPS.length)
     return pool
-      .sort((a, b) => GROUPS.indexOf(a.c.group) - GROUPS.indexOf(b.c.group) || b.s - a.s)
+      .sort((a, b) => place(a.c.group) - place(b.c.group) || b.s - a.s)
       .map((r) => r.c)
   }, [commands, query])
 
