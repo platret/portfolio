@@ -7,7 +7,7 @@ import { BASE, href } from '../lib/paths'
 import { focusTarget, jumpTo, scroll, scrollToId, scrollToTop, topOf } from '../lib/scroll'
 import { ROUTE_EVENT } from '../lib/ui'
 import LoadError from '../pages/LoadError'
-import { changePage, pressedIcon } from './iconTravel'
+import { changePage, pressedIcon, standingIcon } from './iconTravel'
 import { decode, match, type PageComponent, type Params, type RouteDef } from './routes'
 
 // A small router that owns the moment a page changes: load the chunk first, then swap,
@@ -233,7 +233,7 @@ function onHashChange() {
   if (legacy) void navigate(legacy, { replace: true })
 }
 
-async function onPop() {
+async function onPop(event: PopStateEvent) {
   const legacy = legacyTarget()
   if (legacy) {
     void navigate(legacy, { replace: true })
@@ -284,6 +284,11 @@ async function onPop() {
 
   const id = ++navigation
   const { route, params } = match(pathname)
+  // Between a list and an app's page the icon travels, unless the browser has already shown the
+  // way back itself (a swipe) or the page still has to be fetched.
+  const fromHead = state.route.id === 'app'
+  const travels = fromHead !== (route.id === 'app') && !event.hasUAVisualTransition && arrived.has(route)
+  const app = fromHead ? state.params.slug : params.slug
   let Component: PageComponent
   try {
     Component = await load(route, id)
@@ -293,8 +298,14 @@ async function onPop() {
     return
   }
   if (id !== navigation) return
-  setState({ route, params, pathname, search, hash, Component, key, action: 'pop', commit: state.commit + 1, sheet: null })
-  setPending(false)
+  await changePage(
+    () => {
+      setState({ route, params, pathname, search, hash, Component, key, action: 'pop', commit: state.commit + 1, sheet: null })
+      setPending(false)
+    },
+    travels ? standingIcon(app, fromHead) : undefined,
+    () => id === navigation,
+  )
 }
 
 /** `from` is the link that was pressed: an app's icon next to it travels to the app's page. */
