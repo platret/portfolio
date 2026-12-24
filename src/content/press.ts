@@ -18,7 +18,8 @@ export type PressKit = {
   icons?: string[]
   /** `file` of three to five of the app's screenshots. Defaults to its first five. */
   shots?: string[]
-  /** A caption for the kit alone, by `file`: for a screenshot whose caption on the app's page speaks as me, or that has none there. */
+  /** A caption for the kit alone, by `file`: for a screenshot whose caption on the app's page speaks as me, or that has none there.
+   *  The kit draws no browser frame, so a picture of the app's website has to say so here. */
   captions?: Record<string, string>
   /** What a writer has to know before showing the film, such as what in it is staged. In the words of the app's own site. */
   filmNote?: string
@@ -33,7 +34,9 @@ export const press: Record<string, PressKit> = {
     long: 'An AI agent that tests an app has to open it, click and type, and normally it does that on the screen you are working on. Backstage gives it a second macOS account that stays signed in behind yours, with its own desktop, pointer and keyboard. You can watch it live from the menu bar, stop every agent with one click, or take control. The second account starts empty: no files, no sign-ins. It works with Claude Code, Codex, Grok Build, opencode and Pi, or any agent that can run a command. It prevents accidents, but it is not a sandbox against an agent that breaks the rules on purpose. Backstage is Alex’s fork of Atlas, an open-source project by InsaneArts, who had the idea and built the original.',
     icons: ['images/apps/backstage/icon-1024.png', 'images/apps/backstage/icon-512.png'],
     captions: {
-      'images/apps/backstage/02-stage.jpg': 'Behind the desktop you work on, the agent clicks through the app it just built.',
+      'images/apps/backstage/02-stage.jpg': 'The website: behind the desktop you work on, the agent clicks through the app it just built.',
+      'images/apps/backstage/03-setup.jpg': 'The website: setup creates the second account and checks each step.',
+      'images/apps/backstage/01-hero.jpg': 'The website: the whole idea in one line, on a stage.',
       'images/apps/backstage/04-control.jpg': 'The menu bar panel: an agent at work, stopped, and with the user in control.',
     },
     // Word for word from the film section of backstage.alexplatret.com.
