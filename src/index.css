@@ -1075,6 +1075,8 @@ img[data-margin="true"] { scale: 1.26; }
 }
 .phone-bar__item:active { scale: 0.94; }
 .phone-bar a:focus-visible { outline-color: #f2f0eb; outline-offset: -3px; }
+/* On the orange of the current page paper is too faint, and ink needs some of the orange outside it too. */
+.phone-bar a[aria-current]:focus-visible { outline-color: #0b0b0b; outline-offset: -5px; }
 
 /* The filter is one row that slides, not three that push the apps down. */
 .phone-filter ul {
