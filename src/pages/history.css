@@ -26,9 +26,8 @@
     top: calc(var(--header-h) + 6.5rem);
     height: 0;
   }
-  /* The last stop is as tall as the year beside it. Its card fills the height. */
-  .history__year:last-child,
-  .history__year:last-child > ol { min-height: calc(var(--year-room) + 1rem); }
+  /* The last stop is as tall as the year beside it. Its card keeps its own height, the rest is paper. */
+  .history__year:last-child { min-height: calc(var(--year-room) + 1rem); }
 }
 
 /* The digit turns, the words under it fade. */
