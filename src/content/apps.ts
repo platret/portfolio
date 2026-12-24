@@ -492,9 +492,9 @@ export const apps: App[] = [
       {
         file: 'images/apps/tabbit/02-demo.jpg',
         video: 'images/apps/tabbit/02-demo.mp4',
-        alt: 'The Tabbit website: “AI autocomplete for your whole Mac.” above a mail draft being typed. Grey words appear after the cursor, a typo is struck out in red with the fix in green, and the bunny sits at the caret',
+        alt: 'The Tabbit website: “AI autocomplete for your whole Mac.” above a mail draft being typed. The next words stand in grey after the cursor, with the orange bunny in front of them',
         frame: 'browser',
-        caption: 'The website. The mail types itself until you click into it, then the keys are yours.',
+        caption: 'The website. On tabbit.alexplatret.com you can click into the mail and press Tab yourself.',
       },
       {
         file: 'images/apps/tabbit/03-rewrite.jpg',
