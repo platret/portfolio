@@ -33,10 +33,12 @@ export function AppEntry({ app, eager = false, level = 3 }: { app: App; eager?: 
   )
 }
 
-/** Download, website and code, as far as the app has them. `all` adds the code when there are two others already. */
+/** Download, demo, website and code, as far as the app has them. `all` adds the code when there are two others already. */
 export function AppButtons({ app, all = false, className = '' }: { app: App; all?: boolean; className?: string }) {
+  const demo = app.pages?.find((page) => page.demo)
   const links = [
     app.installUrl && { label: 'Download', href: app.installUrl },
+    demo && { label: 'Try the demo', href: demo.url },
     app.liveUrl && { label: 'Website', href: app.liveUrl },
     app.repoUrl && { label: 'Code', href: app.repoUrl },
   ].filter((link): link is { label: string; href: string } => Boolean(link))

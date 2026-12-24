@@ -84,8 +84,9 @@ export type App = {
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
   film?: AppFilm
   /** Pages of the app's own site that answer a question of their own: how to start, what changed, a demo.
-   *  Each is a row right after the website. Two at most, so the links still fit beside the name. */
-  pages?: { label: string; value: string; url: string }[]
+   *  Each is a row right after the website. Two at most, so the links still fit beside the name. `demo` marks the app
+   *  itself running in the browser: on a phone it is then a button too, before the website. */
+  pages?: { label: string; value: string; url: string; demo?: boolean }[]
   /** Other places the app is listed, such as app directories. Shown as rows under the links. */
   listings?: { label: string; url: string }[]
   /** The project this one started from as a fork. Shown as its own row, so the credit is never missed. */
@@ -179,7 +180,7 @@ export const apps: App[] = [
     ],
     repoUrl: 'https://github.com/platret/lernspur-preview',
     liveUrl: 'https://lernspur.alexplatret.com',
-    pages: [{ label: 'Try it', value: 'Demo in the browser, in German', url: 'https://lernspur.alexplatret.com/walkthrough' }],
+    pages: [{ label: 'Try it', value: 'Demo in the browser, in German', url: 'https://lernspur.alexplatret.com/walkthrough', demo: true }],
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
     card: { tint: '#2f5743', light: true },
