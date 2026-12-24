@@ -48,7 +48,7 @@ Image paths are written relative to `public/` (`images/portrait.png`) and resolv
 2. Put `icon.png` in it, 256 px wide or smaller (`sips -Z 256 icon.png`). Leave it out if the app has no icon: the page then shows a plate with the first letter of the name.
 3. Put the screenshots in the same folder. JPEG or PNG, any number, also none.
 4. Add one object to the `apps` array in `src/content/apps.ts`. The comments on the `App` type explain every field. Where you put it inside its group is where it appears on the index.
-5. Draw its share card: `npm run og -- <slug>` (see Share cards below).
+5. Draw its share card: `npm run og -- <slug>` (see Share cards below), and the smaller copies of its screenshots: `npm run shots` (`brew install webp` once). Commit `copies/` and `scripts/shots.json` with it; run it again when a screenshot changes.
 6. Run `npm run check`. It names the app and the field when a file is missing, a tagline is longer than 80 characters, a screenshot is not the size its frame expects or the share card is missing, and it prints the `width` and `height` to add.
 
 Rules the check cannot see:
@@ -92,6 +92,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
+- `scripts/shots.ts`: draws the WebP copies `AppStage` serves instead of the full screenshots (`npm run shots`). Which ones and how wide is in `src/components/apps/stage.ts`
 - `scripts/globe.ts`: bakes the globe's files from `travel.ts` and world-atlas (`npm run globe`)
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
 

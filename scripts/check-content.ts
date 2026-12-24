@@ -2,10 +2,12 @@
 // Run with `npm run check` (Node 22.18 or later runs this TypeScript file directly).
 // A mistyped image path would otherwise fail silently: the hosts answer unknown paths with index.html.
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
+import { copiesOf, stagedShots } from '../src/components/apps/stage.ts'
 import { MAGIC, VERSION } from '../src/components/globe/format.ts'
 import type { AtlasHeader } from '../src/components/globe/format.ts'
 import { BAKED_HASH, LABEL_POINTS } from '../src/components/globe/points.ts'
@@ -30,6 +32,10 @@ const MAX_FEATURED = 8
 const MAX_ICON_BYTES = 60 * 1024
 const MAX_ICON_WIDTH = 256
 const TOLERANCE = 2
+
+/** Fingerprints of the screenshots the smaller copies were drawn from. Written by `npm run shots`. */
+const SHOTS = 'Run `npm run shots` and commit public/images/apps/ and scripts/shots.json.'
+const drawnFrom = JSON.parse(readFileSync(join(root, 'scripts/shots.json'), 'utf8')) as Record<string, string>
 
 type Size = { width: number; height: number }
 
@@ -158,6 +164,16 @@ for (const app of apps) {
       errors.push(`${where}: "${shot.file}" is ${real.width} x ${real.height}, not ${expected.width} x ${expected.height}. Add width: ${real.width}, height: ${real.height}.`)
     }
   })
+
+  // The smaller copies AppStage serves. A stale one would show the old screenshot, a missing one nothing.
+  for (const shot of stagedShots(app)) {
+    const real = existsSync(pub(shot.file)) ? imageSize(pub(shot.file)) : null
+    if (!real) continue // Reported above.
+    const missing = copiesOf(app, shot, real.width).filter((copy) => !existsSync(pub(copy.file)))
+    const now = createHash('sha256').update(readFileSync(pub(shot.file))).digest('hex').slice(0, 16)
+    if (missing.length) errors.push(`${who}: "${shot.file}" has no copy ${missing.map((copy) => `${copy.width} px`).join(', ')} wide. ${SHOTS}`)
+    else if (drawnFrom[shot.file] !== now) errors.push(`${who}: "${shot.file}" has changed since its smaller copies were drawn. ${SHOTS}`)
+  }
 }
 
 if (!existsSync(pub(ogSitePath))) errors.push('The site share card is missing. Draw it: npm run og')

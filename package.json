@@ -13,6 +13,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "og": "node scripts/og.ts",
+    "shots": "node scripts/shots.ts",
     "globe": "node scripts/globe.ts"
   },
   "dependencies": {
