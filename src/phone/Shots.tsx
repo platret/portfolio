@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { App, AppShot } from '../content/apps'
 import { ShotVideo } from '../components/apps/ShotVideo'
 import { copiesOf, copySet } from '../components/apps/stage'
-import { useShotViewer } from '../components/apps/useShotViewer'
+import { bringIntoStrip, useShotViewer } from '../components/apps/useShotViewer'
 import { shotSize } from '../lib/apps'
 import { asset } from '../lib/paths'
 
@@ -33,7 +33,14 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
             />
           )
           return (
-            <li key={shot.file} className={phone ? 'w-[min(58vw,15rem)]' : 'w-[84vw]'}>
+            <li
+              key={shot.file}
+              // The browser leaves a picture alone that is a sliver in view, so the keyboard would stand on one that cannot be seen.
+              onFocus={(event) => {
+                if (ref.current && event.target.matches(':focus-visible')) bringIntoStrip(ref.current, event.currentTarget)
+              }}
+              className={phone ? 'w-[min(58vw,15rem)]' : 'w-[84vw]'}
+            >
               {/* The box cuts off what lies outside it, so it draws the ring of the link inside. */}
               <div className={`overflow-hidden bg-[#141614] outline-offset-3 has-[a:focus-visible]:outline-2 shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
                 {shot.video ? (
