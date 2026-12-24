@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import type { App } from '../../content/apps'
 import { linkLabel, pagesInLedger, repoLabel } from '../../lib/apps'
 
-const ROW = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 border-t text-[0.75rem] xl:gap-6 xl:text-sm'
+const ROW = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-2 border-t text-[0.75rem] lg:gap-3 xl:gap-6 xl:text-sm'
 const QUIET = 'min-h-12 py-3.5'
 // The first link leads: the site's own face, a step larger, in a row a little higher. Weight, not a colour.
 const LEAD = 'min-h-14 py-4'
@@ -25,7 +25,7 @@ function LinkRow({ label, value, href, className, lead }: Row & { lead: boolean 
     <li className={className}>
       <a href={href} target="_blank" rel="noreferrer" title={href} data-cursor="hover" className={`${ROW} ${lead ? LEAD : QUIET} group -outline-offset-2 active:bg-paper/10`}>
         <span className={`${LABEL} transition-[color,border-color] duration-[600ms] ease-out-expo group-hover:text-paper`}>{label}</span>
-        <span className="flex min-w-0 items-baseline justify-end gap-2 text-right text-paper">
+        <span className="flex min-w-0 items-baseline justify-end gap-1 text-right lg:gap-2 text-paper">
           <span className={`min-w-0 text-balance [overflow-wrap:anywhere] ${lead ? 'font-sans text-base font-semibold tracking-[-0.015em]' : ''}`}>{breakable(value)}</span>
           <span aria-hidden="true" className="flex-none text-accent transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
             ↗

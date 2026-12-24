@@ -76,7 +76,7 @@ export default function AppDetail({ params }: { params: Params }) {
         }
         right={app.year}
       >
-        <div className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end ${close ? 'xl:mt-[3vh]' : ''}`}>
+        <div className={`mt-10 grid grid-cols-1 gap-x-4 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end lg:gap-x-8 ${close ? 'xl:mt-[3vh]' : ''}`}>
           <div className="md:col-span-8">
             <m.div initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
