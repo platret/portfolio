@@ -296,6 +296,11 @@ export const apps: App[] = [
     card: { tint: '#a9d3cb' },
     featured: 6,
     competition: 'zentralhack',
+    story: {
+      built: 'Together with Francesco Rocca: a solver, an iPhone app and a website that share one database and one TypeScript package.',
+      choice: 'A fixed rule for who comes first. When not everyone fits, the plan with the fewest conflicts wins, and whoever has to move out first comes first. Every household left over is told which flat is missing and for which dates.',
+      code: { label: 'Read the solver', url: 'https://github.com/platret/ROCHADE/tree/main/packages/shared/src/solver' },
+    },
     screenshots: [
       { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses', frame: 'browser' },
       { file: 'images/rochade/mein-umzug.jpg', alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist', frame: 'phone', width: 603, height: 1311 },
@@ -342,6 +347,11 @@ export const apps: App[] = [
     },
     basedOn: { label: 'Atlas by InsaneArts', url: 'https://github.com/InsaneArts/atlas' },
     featured: 1,
+    story: {
+      built: 'The part after something goes wrong: a killed agent no longer blocks the next one, services start again by themselves, and Stop holds until I press Resume. Also the new setup, the icon and the disk image.',
+      choice: 'No switch for secrets. In Atlas a setting allowed copying sign-ins into the second account. I took it out: what Backstage recognises as a secret is refused, every time.',
+      code: { label: 'Changes since Atlas', url: 'https://github.com/platret/backstage/blob/main/CHANGELOG.md#020---2026-12-20' },
+    },
     screenshots: [
       {
         file: 'images/apps/backstage/01-hero.jpg',
@@ -489,6 +499,11 @@ export const apps: App[] = [
     icon: 'images/apps/switchboard/icon.png',
     card: { tint: '#98a6ff' },
     featured: 5,
+    story: {
+      built: 'The host in Node and TypeScript, the web app, and one SwiftUI codebase for the Mac and the iPhone app. Each of them keeps in step with the host over one WebSocket.',
+      choice: 'No answer means no. A request nobody answers within ten minutes is denied, and the agent is told why. I can make that limit shorter, but not longer.',
+      code: { label: 'Read the approval gate', url: 'https://github.com/platret/switchboard/blob/main/host/src/agents/approvals.ts' },
+    },
     screenshots: [
       {
         file: 'images/apps/switchboard/01-web-approval.jpg',
@@ -531,6 +546,11 @@ export const apps: App[] = [
     icon: 'images/apps/smartii/icon-184.png',
     iconMargin: true,
     card: { tint: '#2a1f4d', light: true },
+    story: {
+      built: 'The whole extension: the bar, the screenshot step, the settings page and the requests to seven providers. Also an installer each for Windows and Mac.',
+      choice: 'Never send a picture to a model that cannot read it. A screenshot goes to a model of the same provider that can, and if there is none, the bar says so and names one that works.',
+      code: { label: 'Read the provider file', url: 'https://github.com/platret/Smartii/blob/main/lib/providers.js' },
+    },
     screenshots: [
       { file: 'images/apps/smartii/02-settings-providers.jpg', alt: 'Smartii settings page: pick a provider and add an API key', frame: 'desktop', width: 1440, height: 900 },
     ],
