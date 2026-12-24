@@ -1,7 +1,8 @@
 import { Globe } from '../components/globe/Globe'
+import { TravelKm } from '../components/globe/TravelKm'
 import { COUNTS, isSymbol, ROWS, useTravel } from '../components/globe/useTravel'
 import '../components/globe/travel.css'
-import { formatKm, travelText } from '../content/travel'
+import { travelText } from '../content/travel'
 import { HEADING, QUIET, TEXT } from './ui'
 
 /**
@@ -64,8 +65,13 @@ export function Travel() {
               <button {...row(item)} className="travel-pill press" data-home={home ? '' : undefined}>
                 {place.name}
                 {isSymbol(place.iso) && <i className="travel-row__symbol" />}
-                {place.of && <span className="travel-pill__of">{place.of}</span>}
-                <span className="travel-pill__km">{home ? travelText.home.toLowerCase() : formatKm(item.km)}</span>
+                {place.of && (
+                  <>
+                    <span className="sr-only">, </span>
+                    <span className="travel-pill__of">{place.of}</span>
+                  </>
+                )}
+                <TravelKm row={item} className="travel-pill__km" home={travelText.home.toLowerCase()} />
               </button>
             </li>
           )

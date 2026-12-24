@@ -112,7 +112,8 @@ export function travelRows(points: Readonly<Record<string, LonLat>>, list: reado
 /** "1,010": the kilometres as the list prints them. */
 export const formatKm = (km: number) => km.toLocaleString('en-US')
 
-/** What a screen reader hears for a row: "Germany, about 430 km from Zurich". */
+/** A row as a sentence, in the plain text of the page: "Germany, about 430 km from Zurich". The buttons of the list
+ *  say the same to a screen reader, from what they show. */
 export function rowLabel(row: TravelRow): string {
   const { place, km } = row
   const what = place.kind === 'region' && place.of ? `${place.name}, ${place.of}` : place.name

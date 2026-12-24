@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { scroll } from '../../lib/scroll'
-import { rowLabel, travelCounts, travelRows, type TravelRow } from '../../content/travel'
+import { travelCounts, travelRows, type TravelRow } from '../../content/travel'
 import type { GlobeApi } from './Globe'
 import type { PointerMark } from './mount'
 import { LABEL_POINTS, SYMBOL_PLACES } from './points'
@@ -108,7 +108,6 @@ export function useTravel(perColumn?: number) {
       'data-iso': iso,
       'data-on': pointed === iso ? '' : undefined,
       'aria-pressed': pressed === iso,
-      'aria-label': rowLabel(item),
       tabIndex: iso === stop ? 0 : -1,
       onClick: (event: MouseEvent) => {
         // detail is 0 for Enter and Space, 1 or more for a finger or the mouse.

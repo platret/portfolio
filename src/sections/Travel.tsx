@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
 import { m } from 'framer-motion'
 import { Globe } from '../components/globe/Globe'
+import { TravelKm } from '../components/globe/TravelKm'
 import { COUNTS, isSymbol, ROWS, useTravel } from '../components/globe/useTravel'
 import '../components/globe/travel.css'
-import { formatKm, travelText } from '../content/travel'
+import { travelText } from '../content/travel'
 import { DUR, EASE_OUT } from '../lib/motion'
 
 /** The About page's section heading (the same string as in src/pages/About.tsx). */
@@ -88,13 +89,18 @@ export function Travel() {
               return (
                 <li key={place.iso} data-end={closes ? '' : undefined}>
                   <button {...row(item)} className="travel-row" data-home={home ? '' : undefined}>
-                    <span className="travel-row__code">{place.iso}</span>
+                    <span aria-hidden="true" className="travel-row__code">{place.iso}</span>
                     <span className="travel-row__name">
                       {place.name}
                       {isSymbol(place.iso) && <i className="travel-row__symbol" />}
-                      {place.of && <span className="travel-row__of">{place.of}</span>}
+                      {place.of && (
+                        <>
+                          <span className="sr-only">, </span>
+                          <span className="travel-row__of">{place.of}</span>
+                        </>
+                      )}
                     </span>
-                    <span className="travel-row__km">{home ? travelText.home : formatKm(item.km)}</span>
+                    <TravelKm row={item} className="travel-row__km" home={travelText.home} />
                   </button>
                 </li>
               )

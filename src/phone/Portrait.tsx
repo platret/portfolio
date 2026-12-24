@@ -16,7 +16,7 @@ export function Portrait() {
   // The two behind the card cannot be seen yet: they wait until the one in front of it is there, or is tapped away.
   const [rest, setRest] = useState(false)
   return (
-    <button type="button" aria-label={`${PICTURES[at].alt}. Show another picture.`} onClick={() => { setRest(true); setAt((i) => (i + 1) % PICTURES.length) }} className="portrait">
+    <button type="button" aria-label={`${PICTURES[at].alt}. Tap me to see another picture.`} onClick={() => { setRest(true); setAt((i) => (i + 1) % PICTURES.length) }} className="portrait">
       <span className="portrait__card" />
       <span className="portrait__stage">
         {PICTURES.map(({ file, width, height }, i) => (
