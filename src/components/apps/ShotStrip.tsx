@@ -210,12 +210,16 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
                   <PhoneFrame>{image}</PhoneFrame>
                 </a>
               ) : shot.video && !reduced ? (
-                // A loop is not a link: the pause button lives inside it, and a link may not hold a button.
+                // A loop is not inside a link: the pause button lives in it, and a link may not hold a button. A link lies over it instead.
                 // With reduced motion it is a still like the others, and opens like them.
                 <div className={`shot--wide relative block ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
                   <BrowserFrame domain={shot.domain ?? (app.liveUrl ? linkLabel(app.liveUrl) : undefined)}>
-                    <div data-shot={i}>
-                      <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} />
+                    <div data-shot={i} className="relative">
+                      {/* Over the loop and under its Pause button, so a click opens it like the pictures beside it. */}
+                      <a {...link} className="absolute inset-0 z-[1] -outline-offset-2">
+                        <span className="sr-only">Open the full-size screenshot: {shot.alt}</span>
+                      </a>
+                      <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} described />
                     </div>
                   </BrowserFrame>
                 </div>
