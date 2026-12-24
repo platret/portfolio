@@ -50,8 +50,9 @@ function Preview({ app, film, on }: { app: App; film: AppFilm; on: boolean }) {
 
 /** The apps on the home page, in one band on ink: the newest app and its launch film, and a row for
  *  each of the others. Moving a mouse over a row, or focusing it, puts that app on the screen until
- *  the focus leaves, or the pointer leaves both the rows and the screen. Escape or a click on the
- *  screen brings the film back at once. The rows stand beside the film only where that works: from
+ *  the focus leaves, or the pointer leaves both the rows and the screen. Escape, a click on the
+ *  screen (which says so while the pointer is on it) or moving the focus to the film brings the film
+ *  back at once. The rows stand beside the film only where that works: from
  *  1280 px with a mouse (the `beside:` variant in index.css). Everywhere else they are a grid under
  *  it, and each says what its app is in a line of its own (.home-row__line).
  *  Which app is the newest is SPOTLIGHT in apps.ts; `npm run check` makes sure it has a film. */
@@ -146,13 +147,17 @@ export function HomeApps() {
         </div>
 
         {spot?.film && (
-          <div ref={screen} onPlayCapture={hide} className="relative md:col-span-7 beside:col-span-6">
+          <div ref={screen} onPlayCapture={hide} onFocus={hide} className="relative md:col-span-7 beside:col-span-6">
             <Film film={spot.film} name={spot.name} />
             <div aria-hidden="true" className="home-preview" data-on={on} onPointerEnter={() => setAway(false)} onPointerLeave={leave} onClick={hide}>
               {seen.map((slug) => {
                 const app = appBySlug(slug)
                 return app && spot.film ? <Preview key={slug} app={app} film={spot.film} on={slug === last} /> : null
               })}
+              {/* Where the film's play button is, so two presses on one spot play it. */}
+              <div className="film home-preview__back" style={{ aspectRatio: `${spot.film.width} / ${spot.film.height}` }}>
+                <span className="film-pill film-pill--plain">Back to the film</span>
+              </div>
             </div>
           </div>
         )}
