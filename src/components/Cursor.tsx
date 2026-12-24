@@ -58,8 +58,8 @@ export function Cursor() {
       if (next === tone) return
       tone = next
       inner.style.backgroundColor = next
-      // a faint rim of the other tone keeps it visible over a photograph or a shader too
-      inner.style.boxShadow = `0 0 0 1.5px ${next === INK ? 'rgba(242,240,235,0.6)' : 'rgba(10,10,10,0.35)'}`
+      // a rim of the other tone keeps it visible over a photograph or a shader too, and paper on a white screenshot
+      inner.style.boxShadow = `0 0 0 1.5px ${next === INK ? 'rgba(242,240,235,0.6)' : 'rgba(10,10,10,0.6)'}`
     }
 
     const onMove = (e: PointerEvent) => {
