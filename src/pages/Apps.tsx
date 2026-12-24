@@ -5,6 +5,7 @@ import { Breadcrumb } from '../components/Breadcrumb'
 import { KindFilter } from '../components/apps/KindFilter'
 import { PageHead, Sheet } from '../components/PageHead'
 import { apps } from '../content/apps'
+import { useFadeOnChange } from '../hooks/useFadeOnChange'
 import { appsOf, countWord, shelfById, showcaseApps } from '../lib/apps'
 import { navigate, prefetch, useRoute } from '../router/router'
 
@@ -17,6 +18,7 @@ export default function Apps() {
   const kind = search.get('kind')
   const current = shelfById(kind)
   const shown = current ? showcaseApps.filter((app) => appsOf(current).includes(app)) : showcaseApps
+  const cards = useFadeOnChange<HTMLUListElement>(current?.id)
 
   // An unknown ?kind= shows everything; the address is corrected to match.
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function Apps() {
             <KindFilter current={current} />
           </div>
 
-          <ul className="app-cards mt-7 md:mt-10">
+          <ul ref={cards} className="app-cards mt-7 md:mt-10">
             {shown.map((app, i) => (
               // Wide, narrow, narrow, wide. A last card on its own takes the whole row.
               <AppCard key={app.slug} app={app} wide={i % 4 === 0 || i % 4 === 3} eager={i < EAGER} />

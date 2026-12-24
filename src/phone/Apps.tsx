@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { KindFilter } from '../components/apps/KindFilter'
 import { apps } from '../content/apps'
+import { useFadeOnChange } from '../hooks/useFadeOnChange'
 import { appsOf, countWord, shelfById, showcaseApps } from '../lib/apps'
 import { navigate, useRoute } from '../router/router'
 import { AppEntry } from './AppEntry'
@@ -13,6 +14,7 @@ export default function Apps() {
   const kind = search.get('kind')
   const current = shelfById(kind)
   const shown = current ? showcaseApps.filter((app) => appsOf(current).includes(app)) : showcaseApps
+  const list = useFadeOnChange<HTMLUListElement>(current?.id)
 
   // An unknown ?kind= shows everything; the address is corrected to match.
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function Apps() {
       <div className="phone-filter mt-6">
         <KindFilter current={current} />
       </div>
-      <ul className="mt-7 space-y-14 px-4">
+      <ul ref={list} className="mt-7 space-y-14 px-4">
         {shown.map((app) => (
           <li key={app.slug}>
             <AppEntry app={app} />
