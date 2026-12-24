@@ -845,7 +845,8 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
     if (down) return // a second finger is not for the globe
     // Until the first frame is drawn the box shows the still picture: a press on it presses nothing.
     // (Acted on, it would turn a globe nobody sees yet, and the list would never hear of it.)
-    if (!warm) return
+    // The same goes while the drawing context is lost: the still is back, and the globe behind it must stay put.
+    if (!warm || lost) return
     // Ctrl and a click is the context menu on a Mac: the page never hears that button go up.
     if (event.pointerType === 'mouse' && (event.button !== 0 || event.ctrlKey)) return
     const touch = event.pointerType !== 'mouse'
@@ -867,7 +868,7 @@ export function createGlobe(root: HTMLElement, atlas: Atlas, options: GlobeOptio
       client = [event.clientX, event.clientY]
     }
     if (!down) {
-      if (event.pointerType === 'mouse' && warm) read(false)
+      if (event.pointerType === 'mouse' && warm && !lost) read(false)
       return
     }
     if (event.pointerId !== down.id) return
