@@ -936,15 +936,19 @@ const css = `
 .jno-hint svg { position: absolute; left: 86%; top: -78%; width: 3.6cqi; height: 2.2cqi; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; rotate: -38deg; }
 
 /* ---------- a floor for the smallest type: it scales with the page and was 6 to 8 px on a small laptop */
-@container (min-width: 900px) {
+@container (min-width: 700.02px) {
   .jno-note em { font-size: max(.56cqi, 9px); letter-spacing: .02em; opacity: .8; }
   .jno-note span { font-size: max(.86cqi, 9.5px); }
   .jno-tag:not([data-hand="true"]), .jno-cta { font-size: max(.74cqi, 10px); }
   .jno-open, .jno-size { font-size: max(.68cqi, 10px); }
 }
 /* On the narrowest of these pages the status line would run into the Zurich label: set closer, it clears it. */
-@container (min-width: 900px) and (max-width: 1023px) {
+@container (min-width: 700.02px) and (max-width: 1023px) {
   .jno-open { letter-spacing: 0; }
+}
+/* On a tablet the notes are a little wider, so the small line fits on them. */
+@container (min-width: 700.02px) and (max-width: 899.98px) {
+  .jno-note { width: 11.4cqi; }
 }
 
 /* ---------- the phone: recomposed */
