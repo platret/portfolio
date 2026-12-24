@@ -103,6 +103,8 @@
 }
 .press-copy:active { scale: 0.97; }
 .press-copy[data-state="copied"] { background: #ff4a17; color: #0b0b0b; }
+/* The site's own cursor is a disc over the button: it steps back while the button says what happened. */
+html:has(.press-copy:hover:not([data-state="rest"])) [data-site-cursor] { opacity: 0.3 !important; transition-duration: 0.16s !important; }
 .press-copy__words { display: grid; justify-items: center; }
 .press-copy__words > span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.16s linear; }
 .press-copy__words > span[data-on="true"] { opacity: 1; }
@@ -153,9 +155,6 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
-.press-shot {
-  display: flex;
-  align-items: flex-start;
 /* A phone with larger text: an address in a caption is wider than half the screen. */
 @media (max-width: 17rem) { .press-shot__caption { overflow-wrap: anywhere; } }
 .press-shot {
