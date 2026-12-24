@@ -59,7 +59,8 @@ export type App = {
   isPrivateRepo: boolean
   /** Path under public/, e.g. 'images/apps/afterdrop/icon.png'. Leave out for the lettered plate. */
   icon?: string
-  /** True when the icon file has the clear margin of a Mac icon around its shape. The phone layout fills the tile with the shape. */
+  /** True when the icon file has the clear margin of a Mac icon around its shape: the shape is 206 px of a
+   *  256 px file, or the same share of a smaller one. The site then fills the tile with the shape. */
   iconMargin?: boolean
   /** Any number, including none. Order is display order. */
   screenshots: AppShot[]
@@ -520,7 +521,7 @@ export const apps: App[] = [
     installUrl: 'https://github.com/platret/Smartii/releases/latest',
     installLabel: 'Extension zip from GitHub Releases',
     isPrivateRepo: false,
-    icon: 'images/apps/smartii/icon.png',
+    icon: 'images/apps/smartii/icon-184.png',
     iconMargin: true,
     card: { tint: '#2a1f4d', light: true },
     screenshots: [

@@ -227,6 +227,10 @@ html.lenis, html.lenis body {
   object-fit: cover;
 }
 
+/* A Mac icon file keeps a clear margin: its shape is 206 px of 256. Drawn this much larger it fills the
+   tile like the icons without one (256 / 206, and a little more so no corner of the ground shows). */
+img[data-margin="true"] { scale: 1.26; }
+
 .app-icon__monogram {
   position: absolute;
   left: 14cqw;
@@ -990,7 +994,6 @@ html.lenis, html.lenis body {
 /* An icon fills its tile there, and stands on light grounds without a plate behind it. */
 .phone .app-icon { background: none; }
 .phone .app-icon::after { box-shadow: inset 0 0 0 1px rgb(11 11 11 / 0.08); }
-.phone img[data-margin="true"] { scale: 1.24; }
 /* The whole window, not a piece of it. */
 .phone .stage { --edge: 1rem; }
 .phone .stage__window { --window: calc(100cqw - 2 * var(--edge)); }
