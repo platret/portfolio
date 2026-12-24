@@ -211,6 +211,16 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
+/* The phone pages have one face: without this, each of them would load the mono for a link nobody sees. */
+@media (max-width: 767px) {
+  .skip-link {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+}
+
 .skip-link:focus {
   transform: none;
   opacity: 1;

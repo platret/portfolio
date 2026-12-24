@@ -48,7 +48,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=blade" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The phone pages have no mono type. -->
+    <link rel="preload" media="(min-width: 768px)" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href="https://alexplatret.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Alex — Frontend &amp; Full-stack Developer" />
