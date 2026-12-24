@@ -58,7 +58,7 @@ Rules the check cannot see:
 - A screenshot's `frame` is `phone`, `browser`, `desktop` (a window with the app's name) or `none`. Phone and wide screenshots end up in two separate strips.
 - A `browser` screenshot can carry a `video`: a short muted MP4 loop that plays in place of the still while it is in view, with a pause button. The still stays the poster and is what people with reduced motion see.
 - `card` is the look of the app's card: `tint` is its colour, `light: true` sets light text on a dark tint, `cover` picks the screenshot it shows. `SHOWCASE` is the order of the dock and the cards.
-- `featured: 1` to `featured: 8` puts the icon in the Apps row on the home page, in that order.
+- `featured` (a number from 1 to 8) keeps an app in the list beside the film on the home page. The Apps row further down shows every icon, in the order of `SHOWCASE`.
 - Do not point a path at a file named like `icon 2.png`. Those are iCloud copies.
 
 ## Add a country

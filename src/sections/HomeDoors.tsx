@@ -8,7 +8,7 @@ import { nav, type NavId } from '../content/nav'
 import { site } from '../content/site'
 import { useIsTouch } from '../hooks/useIsTouch'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { featuredApps } from '../lib/apps'
+import { showcaseApps } from '../lib/apps'
 import { EASE_OUT, EASE_OUT_CSS, DUR } from '../lib/motion'
 import { Link } from '../router/router'
 
@@ -41,7 +41,7 @@ export function HomeDoors() {
   const interactive = !touch && !reduced
 
   return (
-    <nav aria-label="Sections" className="px-5 pb-4 md:px-12 md:pb-[4vh]" onPointerLeave={() => setHovered(null)}>
+    <nav aria-label="Sections" className="px-5 pb-4 pt-10 md:px-12 md:pb-[4vh] md:pt-[8vh]" onPointerLeave={() => setHovered(null)}>
       <ul>
         {nav.map((item, i) => {
           const isHover = hovered === i
@@ -80,9 +80,9 @@ export function HomeDoors() {
                       {item.label}
                     </m.span>
                   </span>
-                  {item.id === 'apps' && featuredApps.length > 0 && (
+                  {item.id === 'apps' && showcaseApps.length > 0 && (
                     <span className="mt-4 flex flex-wrap gap-2 md:mt-5">
-                      {featuredApps.map((app) => (
+                      {showcaseApps.map((app) => (
                         <AppIcon key={app.slug} app={app} size={40} className="w-[min(2.5rem,calc((100vw-2.5rem-3.5rem)/8))]" />
                       ))}
                     </span>
