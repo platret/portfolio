@@ -21,16 +21,17 @@ export function Toaster() {
   }, [])
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] max-md:bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] max-md:font-sans z-[96] flex justify-center px-5">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] max-md:bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] max-md:font-sans z-[96] grid justify-items-center px-5">
       <AnimatePresence>
         {message && (
           <m.p
             key={message.id}
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.4, ease: EASE_OUT }}
-            className="flex items-center gap-3 rounded-full border border-paper/15 bg-[#161616]/95 px-4 py-2 text-[0.7rem] text-paper shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+            exit={{ opacity: 0, transition: { duration: 0.16, ease: 'linear' } }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+            // Every toast in the one cell of the grid: a new one takes the old one's place instead of pushing it aside.
+            className="flex [grid-area:1/1] items-center gap-3 rounded-full border border-paper/15 bg-[#161616]/95 px-4 py-2 text-[0.7rem] text-paper shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
             {message.text}
