@@ -35,8 +35,9 @@ export type RouteState = {
   sheet: string | null
 }
 
-/** What the router keeps in history.state. `under` marks the entry of a sheet: the path of the page below it. */
-type Entry = { key?: string; under?: string } | null
+/** What the router keeps in history.state. `under` marks the entry of a sheet: the path of the page below it.
+ *  `shot` marks the entry the screenshot viewer lays on top of that (useShotViewer.tsx). */
+type Entry = { key?: string; under?: string; shot?: true } | null
 
 const STORAGE_KEY = 'portfolio:scroll'
 const PENDING_DELAY = 150
@@ -225,7 +226,8 @@ export function closeSheet() {
   if (!state.sheet) return
   setState({ ...state, sheet: null })
   setHead(state.route.head(state.params, state.search), state.pathname)
-  history.back()
+  // Forward can lead onto the entry of a screenshot that was closed with Back: the sheet's own entry lies under it.
+  history.go((history.state as Entry)?.shot ? -2 : -1)
 }
 
 function onHashChange() {
