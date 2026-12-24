@@ -6,7 +6,7 @@
 // have the file yet does not have its rule either, so that 404 is asked for again.
 
 import { appendFileSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** Cloudflare reads this many rules and no more. */
@@ -18,7 +18,7 @@ export function headers(): Plugin {
     name: 'portfolio-headers',
     apply: 'build',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir)
+      outDir = resolve(config.root, config.build.outDir)
     },
     writeBundle(_, bundle) {
       const file = join(outDir, '_headers')

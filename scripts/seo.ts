@@ -14,7 +14,7 @@
 // Both hosts get the same files. URLs always point at the canonical domain, the one in index.html.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { apps, KIND_LABEL, type App, type AppKind } from '../src/content/apps.ts'
 import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
@@ -185,7 +185,7 @@ export function seo(): Plugin {
     name: 'portfolio-seo',
     apply: 'build',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir)
+      outDir = resolve(config.root, config.build.outDir)
       base = config.base.replace(/\/$/, '')
     },
     generateBundle() {
