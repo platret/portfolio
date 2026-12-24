@@ -18,6 +18,8 @@ export type PressKit = {
   icons?: string[]
   /** `file` of three to five of the app's screenshots. Defaults to its first five. */
   shots?: string[]
+  /** A caption for the kit alone, by `file`: for a screenshot whose caption on the app's page speaks as me, or that has none there. */
+  captions?: Record<string, string>
   /** What a writer has to know before showing the film, such as what in it is staged. In the words of the app's own site. */
   filmNote?: string
 }
@@ -30,6 +32,10 @@ export const press: Record<string, PressKit> = {
       'Backstage is a free, open source Mac app that gives an AI agent a second macOS account. It stays signed in behind yours, with its own desktop, pointer and keyboard. The agent works back there and you get the answer with screenshots while you keep typing. Backstage is a fork of Atlas by InsaneArts.',
     long: 'An AI agent that tests an app has to open it, click and type, and normally it does that on the screen you are working on. Backstage gives it a second macOS account that stays signed in behind yours, with its own desktop, pointer and keyboard. You can watch it live from the menu bar, stop every agent with one click, or take control. The second account starts empty: no files, no sign-ins. It works with Claude Code, Codex, Grok Build, opencode and Pi, or any agent that can run a command. It prevents accidents, but it is not a sandbox against an agent that breaks the rules on purpose. Backstage is Alex’s fork of Atlas, an open-source project by InsaneArts, who had the idea and built the original.',
     icons: ['images/apps/backstage/icon-1024.png', 'images/apps/backstage/icon-512.png'],
+    captions: {
+      'images/apps/backstage/02-stage.jpg': 'Behind the desktop you work on, the agent clicks through the app it just built.',
+      'images/apps/backstage/04-control.jpg': 'The menu bar panel: an agent at work, stopped, and with the user in control.',
+    },
     // Word for word from the film section of backstage.alexplatret.com.
     filmNote: 'This is real Claude Code on a demo app. The bug was planted, the run is sped up and shortened, and the pointers are drawn on top.',
   },
@@ -57,6 +63,13 @@ export const press: Record<string, PressKit> = {
       'images/apps/switchboard/06-ios-home.jpg',
       'images/apps/switchboard/08-ios-approvals.jpg',
     ],
+    captions: {
+      'images/apps/switchboard/01-web-approval.jpg': 'An agent wants to change one line. The edit waits for Deny or Allow.',
+      'images/apps/switchboard/02-web-overview-dark.jpg': 'The board: nine agents in three projects, three of them working.',
+      'images/apps/switchboard/03-web-chat.jpg': 'A finished chat, with the agent’s steps and its code.',
+      'images/apps/switchboard/06-ios-home.jpg': 'The iPhone app: one project and its five agents.',
+      'images/apps/switchboard/08-ios-approvals.jpg': 'The same kind of request on the iPhone.',
+    },
   },
   sponsuno: {
     short:
@@ -68,12 +81,19 @@ export const press: Record<string, PressKit> = {
     short:
       'ROCHADE plans temporary flats for housing cooperatives that renovate. It works out who moves where and when, rebuilds the plan when a construction phase shifts, and says exactly what is missing when no plan fits. Alex and Francesco Rocca built the prototype in 24 hours at ZentralHack 2026.',
     long: 'When a housing cooperative renovates a building, residents move into temporary flats for months. ROCHADE works out who moves where and when, rebuilds the plan when a construction phase shifts, and says exactly what is missing when no plan fits. Alex built it with Francesco Rocca in 24 hours at ZentralHack 2026: an allocation solver, an iPhone app for residents and a website for the cooperative, all on one database. Residents sign in with an access code from a letter and see their move update live. When not everyone fits, the plan with the fewest conflicts wins, and every household left over is told which flat is missing and for which dates. ROCHADE is a hackathon prototype.',
+    captions: {
+      'images/rochade/web.jpg': 'The website, with a live plan of three houses.',
+      'images/rochade/mein-umzug.jpg': 'A resident’s move in the iPhone app: status, dates and next steps.',
+      'images/rochade/siedlung.jpg': 'The estate in the iPhone app, with the renovation as a timeline.',
+      'images/apps/rochade/04-planner.jpg': 'The browser prototype plans in three steps, here for a fictional estate.',
+    },
   },
   smartii: {
     short:
       'Smartii is a browser extension that puts an AI assistant bar at the bottom of any page. Type a question, or let it screenshot the visible tab and send it to the AI provider you picked. It is open source and runs on your own API key with seven providers.',
     long: 'Smartii is a Chromium extension that opens a small assistant bar at the bottom of the page when you press Ctrl+Shift+S. You can type a question, or let it screenshot the visible tab and send it to the AI provider you picked. It runs on your own API key with seven providers: Gemini, Groq, OpenRouter, Hugging Face, Claude, ChatGPT and Perplexity. The key stays in the browser sync storage, and requests go straight to the provider. Alex wrote it in plain JavaScript on Manifest V3 with no build step, and it is MIT licensed. It is not in the Chrome Web Store: the release zip is loaded as an unpacked extension. It runs in Chrome, Edge, Brave and Arc.',
     icons: ['images/apps/smartii/icon.png'],
+    captions: { 'images/apps/smartii/02-settings-providers.jpg': 'The settings page: pick a provider and add an API key.' },
   },
 }
 
@@ -103,6 +123,9 @@ export function kitShots(app: App): AppShot[] {
   const chosen = press[app.slug]?.shots
   return chosen ? app.screenshots.filter((shot) => chosen.includes(shot.file)) : app.screenshots.slice(0, MAX_KIT_SHOTS)
 }
+
+/** What stands under a screenshot in the kit. */
+export const kitCaption = (app: App, shot: AppShot): string => press[app.slug]?.captions?.[shot.file] ?? shot.caption ?? `${shot.alt}.`
 
 /** One file to download, measured from the file itself (scripts/press.ts). */
 export type PressFile = {

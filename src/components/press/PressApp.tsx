@@ -1,6 +1,6 @@
 import files from 'virtual:press'
 import type { App, AppShot } from '../../content/apps'
-import { fileFacts, kitShots, press, priceOf, type PressFile } from '../../content/press'
+import { fileFacts, kitCaption, kitShots, press, priceOf, type PressFile } from '../../content/press'
 import { linkLabel, repoLabel, shotSize } from '../../lib/apps'
 import { asset } from '../../lib/paths'
 import { Link } from '../../router/router'
@@ -53,10 +53,7 @@ function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile })
           <Arrow to="down" className="h-4 w-4" />
         </span>
       </a>
-      {/* A screenshot without a caption is described by its alt text, which is on the picture already. */}
-      <p className="press-shot__caption" aria-hidden={shot.caption ? undefined : true}>
-        {shot.caption ?? `${shot.alt}.`}
-      </p>
+      <p className="press-shot__caption">{kitCaption(app, shot)}</p>
     </li>
   )
 }

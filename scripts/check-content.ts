@@ -247,6 +247,8 @@ for (const app of apps) {
     }
   }
   for (const file of kit.shots ?? []) if (!app.screenshots.some((shot) => shot.file === file)) errors.push(`${who}: "${file}" is not one of the app's screenshots in apps.ts.`)
+  for (const file of Object.keys(kit.captions ?? {})) if (!kitShots(app).some((shot) => shot.file === file)) errors.push(`${who}: has a caption for "${file}", which is not one of the screenshots the kit offers.`)
+  for (const shot of kitShots(app)) if (!shot.caption && !kit.captions?.[shot.file]) errors.push(`${who}: "${shot.file}" has no caption. Write one in \`captions\`.`)
   if (kit.filmNote !== undefined && !app.film) errors.push(`${who}: has a filmNote, but the app has no film.`)
   if (kitShots(app).length > MAX_KIT_SHOTS) errors.push(`${who}: offers ${kitShots(app).length} screenshots, choose up to ${MAX_KIT_SHOTS}.`)
   for (const icon of kit.icons ?? []) {

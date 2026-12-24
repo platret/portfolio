@@ -12,7 +12,7 @@ import type { Plugin } from 'vite'
 import { apps, KIND_LABEL, type App } from '../src/content/apps.ts'
 import { pressPage, SITE_ORIGIN } from '../src/content/nav.ts'
 import { ogAppPath } from '../src/content/og.ts'
-import { kitShots, markFiles, press, pressUse, priceOf, type PressFile, type PressFiles } from '../src/content/press.ts'
+import { kitCaption, kitShots, markFiles, press, pressUse, priceOf, type PressFile, type PressFiles } from '../src/content/press.ts'
 import { imageSize } from './image-size.ts'
 
 const pub = (path: string) => join(import.meta.dirname, '..', 'public', path)
@@ -30,7 +30,7 @@ const kitFiles = (app: App): Omit<PressFiles, 'zip'> => {
       const width = imageSize(pub(file))?.width
       return measured(`Icon, ${width} px`, file, `${app.slug}-icon-${width}${extname(file)}`)
     }),
-    shots: kitShots(app).map((shot) => measured(shot.caption ?? shot.alt, shot.file, `${app.slug}-${basename(shot.file)}`)),
+    shots: kitShots(app).map((shot) => measured(kitCaption(app, shot), shot.file, `${app.slug}-${basename(shot.file)}`)),
     card: measured('Share card', ogAppPath(app.slug), `${app.slug}-share-card.jpg`),
     film: app.film && { ...measured(`Launch film, ${app.film.length}`, app.film.file, `${app.slug}-film.mp4`), note: press[app.slug]?.filmNote },
   }
