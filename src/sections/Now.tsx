@@ -1,7 +1,5 @@
-import { m } from 'framer-motion'
 import { RichText } from '../components/RichText'
 import { site, type NowItem } from '../content/site'
-import { EASE_OUT, DUR } from '../lib/motion'
 import { useClock } from '../hooks/useClock'
 import { Link } from '../router/router'
 
@@ -11,7 +9,7 @@ export function Clock({ zone, className = '' }: { zone: string; className?: stri
   return <span className={`tabular-nums ${className}`}>{time}</span>
 }
 
-function NowRow({ item, index }: { item: NowItem; index: number }) {
+function NowRow({ item }: { item: NowItem }) {
   const value = (
     <span className="block text-balance font-display text-[clamp(1.5rem,3.2vw,3.2rem)] leading-[1] tracking-[-0.04em]">
       <RichText text={item.value} links={!item.to} />
@@ -25,13 +23,7 @@ function NowRow({ item, index }: { item: NowItem; index: number }) {
   )
   const grid = 'grid grid-cols-1 gap-y-3 py-6 md:grid-cols-12 md:items-baseline md:gap-x-8 md:py-8'
   return (
-    <m.li
-      className="border-t border-ink/15"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-      transition={{ duration: DUR.base, ease: EASE_OUT, delay: index * 0.06 }}
-    >
+    <li className="border-t border-ink/15">
       {item.to ? (
         <Link to={item.to} data-cursor="hover" className={`group -outline-offset-2 ${grid}`}>
           <span className="label text-ink/60 md:col-span-3">{item.label}</span>
@@ -48,7 +40,7 @@ function NowRow({ item, index }: { item: NowItem; index: number }) {
           <span className="md:col-span-9">{value}</span>
         </div>
       )}
-    </m.li>
+    </li>
   )
 }
 
@@ -56,8 +48,8 @@ function NowRow({ item, index }: { item: NowItem; index: number }) {
 export function NowList() {
   return (
     <ul className="border-b border-ink/15">
-      {site.now.map((item, i) => (
-        <NowRow key={item.label} item={item} index={i} />
+      {site.now.map((item) => (
+        <NowRow key={item.label} item={item} />
       ))}
     </ul>
   )

@@ -1,4 +1,3 @@
-import { m } from 'framer-motion'
 import { SignName } from '../components/Bubble'
 import Juno from '../components/design/Juno'
 import RoleCards from '../components/design/RoleCards'
@@ -7,7 +6,6 @@ import { RichText } from '../components/RichText'
 import { apps } from '../content/apps'
 import { roles, site } from '../content/site'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { DUR, EASE_OUT } from '../lib/motion'
 import { asset } from '../lib/paths'
 import { navigate } from '../router/router'
 import { NowList } from '../sections/Now'
@@ -70,13 +68,7 @@ export default function About() {
               <span className="text-paper/45">mostly.</span>
             </h2>
           </div>
-          <m.div
-            className="md:col-span-6 md:col-start-7 md:self-end"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-            transition={{ duration: DUR.slow, ease: EASE_OUT }}
-          >
+          <div className="md:col-span-6 md:col-start-7 md:self-end">
             <p className="text-pretty font-sans text-[clamp(1.3rem,1.9vw,1.9rem)] font-medium leading-[1.2] tracking-[-0.02em]">
               {LEAD}{' '}
               <span className="text-paper/55">
@@ -97,7 +89,7 @@ export default function About() {
                 </div>
               ))}
             </dl>
-          </m.div>
+          </div>
         </div>
       </Sheet>
 
