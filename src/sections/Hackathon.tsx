@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { hackathon as hack } from '../content/competitions'
+import { hackathon as hack } from '../content/hackathon'
 import { AppStage } from '../components/apps/AppStage'
 import { Arrow } from '../components/Arrow'
 import { RichText } from '../components/RichText'
-import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { Link } from '../router/router'
 
 const HOURS = 24
 const pad = (n: number) => String(Math.floor(n)).padStart(2, '0')
@@ -15,8 +13,6 @@ function formatElapsed(progress: number) {
   const total = Math.round(progress * HOURS * 3600)
   return `${pad(total / 3600)}:${pad((total % 3600) / 60)}:${pad(total % 60)}`
 }
-
-const app = appBySlug(hack.app)
 
 // Beat i lights up once the clock passes its share of the 24 hours.
 const beatAt = (i: number) => i / hack.beats.length
@@ -114,14 +110,22 @@ export function Hackathon() {
           <p className="mt-5 max-w-[46ch] text-pretty text-[1.1rem] leading-[1.5] text-paper/80">
             <RichText text={hack.text} />
           </p>
+          <p className="mt-4 max-w-[46ch] text-pretty text-[1.1rem] leading-[1.5] text-paper/80">
+            <RichText text={hack.built} />
+          </p>
           <p className="mt-4 text-[0.95rem] text-paper/70">{hack.track}</p>
           <div className="mt-8 flex flex-wrap gap-2">
-            <Link to={`/apps/${hack.app}`} className={`${BUTTON} bg-[#ff4a17] text-ink hover:bg-[#ff6a3f]`}>
-              Open {hack.name} <Arrow />
-            </Link>
-            {hack.links.map((link) => (
-              <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className={`${BUTTON} border border-paper/25 hover:border-paper/60 hover:bg-paper/10`}>
-                {link.label} <Arrow to="out" />
+            {hack.links.map((link, i) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={`${BUTTON} ${i === 0 ? 'bg-[#ff4a17] text-ink hover:bg-[#ff6a3f]' : 'border border-paper/25 hover:border-paper/60 hover:bg-paper/10'}`}
+              >
+                {link.label}
+                <span className="sr-only"> of {hack.name}</span>
+                <Arrow to="out" />
               </a>
             ))}
           </div>
@@ -138,11 +142,14 @@ export function Hackathon() {
           decoding="async"
           className="aspect-[3/2] w-full rounded-[1.75rem] object-cover object-[50%_8%] lg:col-span-7"
         />
-        {app && (
-          <div className="overflow-hidden rounded-[1.75rem] lg:col-span-12" style={{ backgroundColor: app.card.tint }}>
-            <AppStage app={app} described className="h-[16rem] pt-4 md:h-[clamp(20rem,34vw,34rem)]" />
-          </div>
-        )}
+        {/* What came out, on its own colour: the website, and the iPhone app beside it. Wide and narrow, like the cards on the Apps page. */}
+        <div className="grid gap-3 md:gap-5 lg:col-span-12 lg:grid-cols-12">
+          {[hack.stages.web, hack.stages.phones].map((stage, i) => (
+            <div key={i} className={`overflow-hidden rounded-[1.75rem] ${i === 0 ? 'lg:col-span-8' : 'lg:col-span-4'}`} style={{ backgroundColor: stage.card.tint }}>
+              <AppStage app={stage} described className="h-[16rem] pt-4 md:h-[clamp(20rem,34vw,34rem)]" />
+            </div>
+          ))}
+        </div>
       </div>
     </article>
   )

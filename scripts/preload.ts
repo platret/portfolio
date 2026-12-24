@@ -30,8 +30,8 @@ const sizeOf = (shot: AppShot) => (shot.width && shot.height ? { width: shot.wid
 const isPhone = (shot: AppShot) => shot.frame === 'phone'
 
 /** A screenshot in a strip. One that is a loop has a poster of its own instead, so it is left to the page. */
-const strip = (app: App, shot: AppShot | undefined, sizes: string, url: Url): Picture | undefined =>
-  shot && !shot.video ? { srcset: copySet(copiesOf(app, shot, sizeOf(shot).width), url), sizes } : undefined
+const strip = (shot: AppShot | undefined, sizes: string, url: Url): Picture | undefined =>
+  shot && !shot.video ? { srcset: copySet(copiesOf(shot, sizeOf(shot).width), url), sizes } : undefined
 
 /** src/pages/AppDetail.tsx: the film's poster, else the first screenshot of the first strip. */
 function appDesktop(app: App, url: Url): Picture | undefined {
@@ -40,13 +40,13 @@ function appDesktop(app: App, url: Url): Picture | undefined {
   const first = app.screenshots[0]
   if (!first) return undefined
   const shots = app.screenshots.filter((shot) => isPhone(shot) === isPhone(first))
-  return strip(app, first, stripSizes(shots.map(sizeOf), 0, !isPhone(first)), url)
+  return strip(first, stripSizes(shots.map(sizeOf), 0, !isPhone(first)), url)
 }
 
 /** src/phone/Shots.tsx: phones first, then the wide ones. */
 function appPhone(app: App, url: Url): Picture | undefined {
   const first = app.screenshots.find(isPhone) ?? app.screenshots[0]
-  return first && strip(app, first, isPhone(first) ? SIZES.phoneShot : SIZES.wideShot, url)
+  return first && strip(first, isPhone(first) ? SIZES.phoneShot : SIZES.wideShot, url)
 }
 
 /** src/phone/AppBody.tsx: the film stands under the tagline and the buttons. Tabbit has its line to try in between. */
@@ -60,7 +60,7 @@ function listPhone(url: Url): Picture | undefined {
   const cover = app && stageShots(app, true).cover
   if (!app || !cover) return undefined
   const { width } = sizeOf(cover)
-  const copies = copiesOf(app, cover, width)
+  const copies = copiesOf(cover, width)
   const original = copies.some((copy) => copy.width === width) ? [] : [{ file: cover.file, width }]
   return { srcset: copySet([...copies, ...original], url), sizes: SIZES.wideShot }
 }

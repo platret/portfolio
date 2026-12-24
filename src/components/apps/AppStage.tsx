@@ -1,11 +1,11 @@
-import type { App, AppShot } from '../../content/apps'
+import type { AppShot, Staged } from '../../content/apps'
 import { asset } from '../../lib/paths'
 import { shotSize } from '../../lib/apps'
 import { ShotVideo } from './ShotVideo'
 import { copiesOf, stageShots } from './stage'
 
 type Props = {
-  app: App
+  app: Staged
   /** Play the app's screen loop, if its cover has one. One or two per page at most. */
   live?: boolean
   /** Read the pictures out. Off where the text beside them already says what the app is. */
@@ -18,9 +18,9 @@ type Props = {
 }
 
 /** A screenshot from the copy that fits the size it is drawn at. The original is the last choice when it is wider than every copy. */
-function Still({ app, shot, described, eager }: { app: App; shot: AppShot; described: boolean; eager?: string }) {
+function Still({ shot, described, eager }: { shot: AppShot; described: boolean; eager?: string }) {
   const { width, height } = shotSize(shot)
-  const copies = copiesOf(app, shot, width)
+  const copies = copiesOf(shot, width)
   const sources = copies.some((copy) => copy.width === width) ? copies : [...copies, { file: shot.file, width }]
   return (
     <img
@@ -44,7 +44,7 @@ function Still({ app, shot, described, eager }: { app: App; shot: AppShot; descr
  *  With phone screenshots only: up to three phones side by side. The box sets the height and clips. */
 export function AppStage({ app, live = false, described = false, first = false, eager, className = '' }: Props) {
   const { cover, phones } = stageShots(app, first)
-  const still = (shot: AppShot) => <Still app={app} shot={shot} described={described} eager={shot === cover ? eager : undefined} />
+  const still = (shot: AppShot) => <Still shot={shot} described={described} eager={shot === cover ? eager : undefined} />
 
   return (
     <div className={`stage ${className}`}>
@@ -56,7 +56,7 @@ export function AppStage({ app, live = false, described = false, first = false, 
                 shot={{ ...cover, video: cover.video }}
                 {...shotSize(cover)}
                 still={still(cover)}
-                poster={copiesOf(app, cover, shotSize(cover).width).at(-1)?.file}
+                poster={copiesOf(cover, shotSize(cover).width).at(-1)?.file}
                 corner="top"
               />
             ) : (

@@ -97,6 +97,9 @@ export type App = {
   tryLines?: TryLine[]
 }
 
+/** What AppStage needs to show screens: an app has it, and so does the hackathon project (hackathon.ts). */
+export type Staged = Pick<App, 'card' | 'screenshots'>
+
 /** A half-written sentence, with the space after it, and the grey words that finish it. */
 export type TryLine = { typed: string; ghost: string }
 

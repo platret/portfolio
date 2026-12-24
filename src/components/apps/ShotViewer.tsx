@@ -156,7 +156,7 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
               const on = i === at
               const close = i >= near[0] && i <= near[1]
               // What the strip already shows, or the smallest copy where it has not got that far.
-              const preview = previews[i] ?? (close ? asset(copiesOf(app, shot, width)[0].file) : undefined)
+              const preview = previews[i] ?? (close ? asset(copiesOf(shot, width)[0].file) : undefined)
               const still = (
                 <>
                   {preview && <img src={preview} alt="" decoding="sync" className="absolute inset-0 size-full" />}
@@ -180,7 +180,7 @@ export function ShotViewer({ app, shots, first, previews, open, travels, onShow,
                   >
                     {/* A loop plays here too, but only the one on screen, so no hidden button takes the keyboard. */}
                     {shot.video && on ? (
-                      <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={still} poster={copiesOf(app, shot, width).at(-1)?.file} />
+                      <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={still} poster={copiesOf(shot, width).at(-1)?.file} />
                     ) : (
                       still
                     )}

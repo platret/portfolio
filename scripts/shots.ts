@@ -4,7 +4,7 @@
 //
 //   npm run shots
 //
-// Needs cwebp once: brew install webp. The copies (public/images/apps/<slug>/copies/ and public/images/copies/) are committed, with
+// Needs cwebp once: brew install webp. The copies (public/images/apps/<slug>/copies/, public/images/rochade/copies/ and public/images/copies/) are committed, with
 // a fingerprint of each original in scripts/shots.json. `npm run check` fails when a copy is missing or
 // its original has changed, so run this after adding or replacing a screenshot, an icon or a poster.
 
@@ -13,7 +13,8 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { copiesOf } from '../src/components/apps/stage.ts'
-import { apps, SHOT_DEFAULT_SIZE } from '../src/content/apps.ts'
+import { apps, SHOT_DEFAULT_SIZE, type AppShot } from '../src/content/apps.ts'
+import { hackathon } from '../src/content/hackathon.ts'
 import { appCopies, ownCopies, type SmallCopy } from '../src/content/pictures.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -40,16 +41,16 @@ function draw(copies: SmallCopy[]) {
   }
 }
 
-for (const app of apps) {
-  // Everything in this folder is made here, so copies of a screenshot that is gone go too.
-  const folder = pub(`images/apps/${app.slug}/copies`)
-  rmSync(folder, { recursive: true, force: true })
-  mkdirSync(folder, { recursive: true })
-  draw(appCopies(app))
+/** Everything in such a folder is made here, so copies of a picture that is gone go too. */
+function empty(path: string) {
+  rmSync(pub(path), { recursive: true, force: true })
+  mkdirSync(pub(path), { recursive: true })
+}
 
-  for (const shot of app.screenshots) {
+function drawShots(shots: AppShot[]) {
+  for (const shot of shots) {
     const width = shot.width ?? SHOT_DEFAULT_SIZE[shot.frame]!.width
-    const copies = copiesOf(app, shot, width)
+    const copies = copiesOf(shot, width)
     for (const copy of copies) {
       execFileSync('cwebp', ['-quiet', '-q', '82', '-m', '6', '-sharp_yuv', '-resize', String(copy.width), '0', pub(shot.file), '-o', pub(copy.file)])
     }
@@ -58,8 +59,16 @@ for (const app of apps) {
   }
 }
 
-rmSync(pub('images/copies'), { recursive: true, force: true })
-mkdirSync(pub('images/copies'), { recursive: true })
+for (const app of apps) {
+  empty(`images/apps/${app.slug}/copies`)
+  draw(appCopies(app))
+  drawShots(app.screenshots)
+}
+
+empty('images/rochade/copies')
+drawShots(Object.values(hackathon.stages).flatMap((stage) => stage.screenshots))
+
+empty('images/copies')
 draw(ownCopies)
 
 writeFileSync(join(ROOT, 'scripts/shots.json'), `${JSON.stringify(fingerprints, null, 2)}\n`)

@@ -18,7 +18,7 @@ function Row({ app, shots, label, first }: { app: App; shots: AppShot[]; label: 
       <ul ref={ref} aria-label={`${app.name}, ${label}`} data-lenis-prevent-horizontal className="phone-shots">
         {shots.map((shot, i) => {
           const { width, height } = shotSize(shot)
-          const copies = copiesOf(app, shot, width)
+          const copies = copiesOf(shot, width)
           const image = (
             <img
               data-shot={i}

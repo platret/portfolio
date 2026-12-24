@@ -15,7 +15,7 @@ export type Competition = {
   short: string
   /** The name beside it, two words at most. */
   dock: string
-  /** The block under the results. ZentralHack has none: the Hackathon section is its block.
+  /** The block under the results. ZentralHack has none: its block is the Hackathon section (hackathon.ts).
    *  A competition with nothing more to say than its result has none either. */
   block?: {
     /** The label row that opens the block, left and right: ['ICT Skills Battle', '2026']. */
@@ -76,61 +76,6 @@ export const ranks: { where: string; place: number }[] = [
   { where: 'Zurich', place: 4 },
   { where: 'Switzerland', place: 11 },
 ]
-
-export type Hackathon = {
-  event: string
-  track: string
-  month: string
-  team: string
-  name: string
-  title: string[]
-  text: string
-  beats: { label: string; detail: string }[]
-  stack: string[]
-  links: { label: string; href: string }[]
-  /** Slug of the app page that tells the rest. */
-  app: string
-  /** Me at the event. Square; `small` is the same picture 900 px wide. */
-  photo: { file: string; small: string; size: number; alt: string }
-  /** Paths under public/. */
-  shots: { web: { file: string; alt: string }; phones: { file: string; alt: string }[] }
-}
-
-export const hackathon: Hackathon = {
-  event: 'ZentralHack 2026',
-  track: 'EntrepreneurSkills Challenge · SDG 11',
-  month: 'October 2026',
-  team: 'With Francesco Rocca',
-  name: 'ROCHADE',
-  title: ['Renovate without', 'evicting anyone.'],
-  text: 'When a housing cooperative renovates, residents move into temporary flats for months. ROCHADE works out who moves where and when, rebuilds the plan the moment a construction phase shifts, and says exactly what is missing when no plan fits.',
-  beats: [
-    { label: 'Problem', detail: 'Renovations push tenants out. Cooperatives juggle the temporary flats by hand.' },
-    { label: 'Solver', detail: 'An allocation solver that replans in place and explains every conflict.' },
-    { label: 'Two apps', detail: 'An iPhone app for residents and a web dashboard for the cooperative.' },
-    { label: 'Live sync', detail: 'Shift a phase on the dashboard; about two seconds later the resident’s phone updates.' },
-    { label: 'Pitch', detail: 'Two minutes on stage, a working MVP, and 24 passing tests behind it.' },
-  ],
-  stack: ['Expo', 'React 19', 'Supabase realtime', 'TypeScript', 'Vite 8'],
-  links: [
-    { label: 'Live site', href: 'https://roschade.alexplatret.com' },
-    { label: 'Code', href: 'https://github.com/platret/ROCHADE' },
-  ],
-  app: 'rochade',
-  photo: {
-    file: 'images/rochade/zentralhack.webp',
-    small: 'images/rochade/zentralhack-900.webp',
-    size: 1600,
-    alt: 'Alex with a name badge, next to the lit ZentralHack 26 sign',
-  },
-  shots: {
-    web: { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses' },
-    phones: [
-      { file: 'images/rochade/mein-umzug.jpg', alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist' },
-      { file: 'images/rochade/siedlung.jpg', alt: 'ROCHADE iPhone app: the estate view with the renovation phases as a timeline' },
-    ],
-  },
-}
 
 /** A startup programme, shown at the end of the page and kept apart from the results:
  *  it is a course, not a contest, and there is no placement to report. */

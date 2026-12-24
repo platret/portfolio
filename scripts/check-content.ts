@@ -11,8 +11,9 @@ import { copiesOf } from '../src/components/apps/stage.ts'
 import { MAGIC, VERSION } from '../src/components/globe/format.ts'
 import type { AtlasHeader } from '../src/components/globe/format.ts'
 import { BAKED_HASH, LABEL_POINTS } from '../src/components/globe/points.ts'
-import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT } from '../src/content/apps.ts'
-import { competitions, hackathon, programme } from '../src/content/competitions.ts'
+import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT, type AppShot } from '../src/content/apps.ts'
+import { competitions, programme } from '../src/content/competitions.ts'
+import { hackathon } from '../src/content/hackathon.ts'
 import { chapters, history } from '../src/content/history.ts'
 import { nav, pressPage } from '../src/content/nav.ts'
 import { ogAppPath, ogPressPath, ogSitePath } from '../src/content/og.ts'
@@ -61,6 +62,42 @@ function checkCopies(owner: string, copies: SmallCopy[]) {
     if (!existsSync(pub(copy.from))) continue // Reported where the picture itself is checked.
     if (!existsSync(pub(copy.file))) errors.push(`${owner}: "${copy.from}" has no copy "${copy.file}". ${SHOTS}`)
     else if (drawnFrom[copy.from] !== fingerprint(copy.from)) errors.push(`${owner}: "${copy.from}" has changed since "${copy.file}" was drawn. ${SHOTS}`)
+  }
+}
+
+/** Screenshots on an app's page or on a stage: described, there, the size they say, and with copies of the picture as it is now. */
+function checkShots(who: string, shots: AppShot[]) {
+  shots.forEach((shot, i) => {
+    const where = `${who}, screenshot ${i + 1}`
+    if (!shot.alt.trim()) errors.push(`${where}: alt is empty. Say in one sentence what is on the screen.`)
+    if ((shot.width === undefined) !== (shot.height === undefined)) errors.push(`${where}: set both width and height, or neither.`)
+    if (shot.video !== undefined) {
+      if (shot.frame !== 'browser') errors.push(`${where}: video works in a 'browser' frame only.`)
+      if (!shot.video.endsWith('.mp4')) errors.push(`${where}: video must be an MP4 (H.264), so Safari plays it.`)
+      checkFile(where, 'video', shot.video)
+    }
+    if (!checkFile(where, 'file', shot.file)) return
+
+    const real = imageSize(pub(shot.file))
+    if (!real) {
+      errors.push(`${where}: "${shot.file}" is not a PNG or JPEG.`)
+      return
+    }
+    const expected = shot.width && shot.height ? { width: shot.width, height: shot.height } : SHOT_DEFAULT_SIZE[shot.frame]
+    if (!expected) {
+      errors.push(`${where}: frame '${shot.frame}' needs a size. Add width: ${real.width}, height: ${real.height}.`)
+    } else if (Math.abs(expected.width - real.width) > TOLERANCE || Math.abs(expected.height - real.height) > TOLERANCE) {
+      errors.push(`${where}: "${shot.file}" is ${real.width} x ${real.height}, not ${expected.width} x ${expected.height}. Add width: ${real.width}, height: ${real.height}.`)
+    }
+  })
+
+  // The smaller copies the strips and AppStage serve. A stale one would show the old screenshot, a missing one nothing.
+  for (const shot of shots) {
+    const real = existsSync(pub(shot.file)) ? imageSize(pub(shot.file)) : null
+    if (!real) continue // Reported above.
+    const missing = copiesOf(shot, real.width).filter((copy) => !existsSync(pub(copy.file)))
+    if (missing.length) errors.push(`${who}: "${shot.file}" has no copy ${missing.map((copy) => `${copy.width} px`).join(', ')} wide. ${SHOTS}`)
+    else if (drawnFrom[shot.file] !== fingerprint(shot.file)) errors.push(`${who}: "${shot.file}" has changed since its smaller copies were drawn. ${SHOTS}`)
   }
 }
 
@@ -139,38 +176,7 @@ for (const app of apps) {
     if (!/^https:\/\//.test(listing.url)) errors.push(`${who}: listing "${listing.label}" needs an https:// address.`)
   })
 
-  app.screenshots.forEach((shot, i) => {
-    const where = `${who}, screenshot ${i + 1}`
-    if (!shot.alt.trim()) errors.push(`${where}: alt is empty. Say in one sentence what is on the screen.`)
-    if ((shot.width === undefined) !== (shot.height === undefined)) errors.push(`${where}: set both width and height, or neither.`)
-    if (shot.video !== undefined) {
-      if (shot.frame !== 'browser') errors.push(`${where}: video works in a 'browser' frame only.`)
-      if (!shot.video.endsWith('.mp4')) errors.push(`${where}: video must be an MP4 (H.264), so Safari plays it.`)
-      checkFile(where, 'video', shot.video)
-    }
-    if (!checkFile(where, 'file', shot.file)) return
-
-    const real = imageSize(pub(shot.file))
-    if (!real) {
-      errors.push(`${where}: "${shot.file}" is not a PNG or JPEG.`)
-      return
-    }
-    const expected = shot.width && shot.height ? { width: shot.width, height: shot.height } : SHOT_DEFAULT_SIZE[shot.frame]
-    if (!expected) {
-      errors.push(`${where}: frame '${shot.frame}' needs a size. Add width: ${real.width}, height: ${real.height}.`)
-    } else if (Math.abs(expected.width - real.width) > TOLERANCE || Math.abs(expected.height - real.height) > TOLERANCE) {
-      errors.push(`${where}: "${shot.file}" is ${real.width} x ${real.height}, not ${expected.width} x ${expected.height}. Add width: ${real.width}, height: ${real.height}.`)
-    }
-  })
-
-  // The smaller copies the strips and AppStage serve. A stale one would show the old screenshot, a missing one nothing.
-  for (const shot of app.screenshots) {
-    const real = existsSync(pub(shot.file)) ? imageSize(pub(shot.file)) : null
-    if (!real) continue // Reported above.
-    const missing = copiesOf(app, shot, real.width).filter((copy) => !existsSync(pub(copy.file)))
-    if (missing.length) errors.push(`${who}: "${shot.file}" has no copy ${missing.map((copy) => `${copy.width} px`).join(', ')} wide. ${SHOTS}`)
-    else if (drawnFrom[shot.file] !== fingerprint(shot.file)) errors.push(`${who}: "${shot.file}" has changed since its smaller copies were drawn. ${SHOTS}`)
-  }
+  checkShots(who, app.screenshots)
   checkCopies(who, appCopies(app))
 }
 checkCopies('pictures.ts', ownCopies)
@@ -193,10 +199,9 @@ for (const competition of competitions) {
 
 // Other images named in the content files
 
-checkFile('competitions.ts, hackathon', 'photo.file', hackathon.photo.file)
-checkFile('competitions.ts, hackathon', 'photo.small', hackathon.photo.small)
-checkFile('competitions.ts, hackathon', 'shots.web.file', hackathon.shots.web.file)
-hackathon.shots.phones.forEach((phone, i) => checkFile('competitions.ts, hackathon', `shots.phones[${i}].file`, phone.file))
+checkFile('hackathon.ts', 'photo.file', hackathon.photo.file)
+checkFile('hackathon.ts', 'photo.small', hackathon.photo.small)
+for (const [name, stage] of Object.entries(hackathon.stages)) checkShots(`hackathon.ts, ${name}`, stage.screenshots)
 checkFile('site.ts', 'portrait.src', site.portrait.src)
 
 // Internal links written in the content files. A typo would quietly render the Not found page.

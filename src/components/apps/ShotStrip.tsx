@@ -169,7 +169,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
         {shots.map((shot, i) => {
           const { width, height } = shotSize(shot)
           const first = priority && i === 0
-          const copies = copiesOf(app, shot, width)
+          const copies = copiesOf(shot, width)
           const image = (
             <img
               data-shot={i}

@@ -1,7 +1,9 @@
 import AwardSeal from '../components/design/AwardSeal'
 import { AppStage } from '../components/apps/AppStage'
 import { RichParagraphs, RichText } from '../components/RichText'
-import { competitions, hackathon as hack, programme, ranks } from '../content/competitions'
+import type { Staged } from '../content/apps'
+import { competitions, programme, ranks } from '../content/competitions'
+import { hackathon as hack } from '../content/hackathon'
 import { appBySlug } from '../lib/apps'
 import { asset } from '../lib/paths'
 import { Link } from '../router/router'
@@ -10,7 +12,6 @@ import { HEADING, OutButton, PageButton, PhoneHead, QUIET, TEXT } from './ui'
 import { PAPER, usePageGround } from './usePageGround'
 
 const [win, regional, , final] = competitions
-const rochade = appBySlug(hack.app)
 const sponsuno = appBySlug('sponsuno')
 const LAST = Math.max(...ranks.map((rank) => rank.place))
 const BIG = 'font-display leading-[0.78] tracking-[-0.07em]'
@@ -24,6 +25,15 @@ function Picture({ slug }: { slug: string }) {
       <span className="sr-only">Open {app.name}</span>
       <AppStage app={app} first className="h-[57vw] pt-3" />
     </Link>
+  )
+}
+
+/** Screens that lead nowhere, on their colour: what is on them is read out. */
+function Screens({ stage, className }: { stage: Staged; className: string }) {
+  return (
+    <div className={`overflow-hidden rounded-[1.375rem] ${className}`} style={{ backgroundColor: stage.card.tint }}>
+      <AppStage app={stage} described className="h-[57vw] pt-3" />
+    </div>
   )
 }
 
@@ -103,12 +113,16 @@ export default function Competitions() {
           <p className={`mt-4 ${TEXT}`}>
             <RichText text={hack.text} />
           </p>
-          <Picture slug={hack.app} />
+          <Screens stage={hack.stages.web} className="mt-7" />
+          <p className={`mt-7 ${TEXT}`}>
+            <RichText text={hack.built} />
+          </p>
+          <Screens stage={hack.stages.phones} className="mt-7" />
           <div className="mt-5 flex flex-wrap gap-2">
             {hack.links.map((link, i) => (
               <OutButton key={link.label} href={link.href} look={i === 0 ? 'solid' : 'line'}>
                 {link.label}
-                <span className="sr-only">, {rochade?.name}</span>
+                <span className="sr-only">, {hack.name}</span>
               </OutButton>
             ))}
           </div>

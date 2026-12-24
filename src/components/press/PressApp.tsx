@@ -60,7 +60,7 @@ function Facts({ app }: { app: App }) {
  *  picture as well (press.css). The caption stays outside it, so it can be selected and pasted. */
 function Shot({ app, shot, file }: { app: App; shot: AppShot; file: PressFile }) {
   const { width, height } = shotSize(shot)
-  const copies = copiesOf(app, shot, width)
+  const copies = copiesOf(shot, width)
   const phone = shot.frame === 'phone'
   return (
     <li style={{ '--shape': `${width} / ${height}` } as CSSProperties}>

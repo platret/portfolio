@@ -5,7 +5,8 @@
 // The email address is left out on purpose: in plain HTML it would be easy to harvest for spam.
 
 import { apps, SHOWCASE, type App } from '../src/content/apps.ts'
-import { competitions, hackathon, programme } from '../src/content/competitions.ts'
+import { competitions, programme } from '../src/content/competitions.ts'
+import { hackathon } from '../src/content/hackathon.ts'
 import { chapters, history, kindLine } from '../src/content/history.ts'
 import { nav, pressPage } from '../src/content/nav.ts'
 import { fileFacts, press, pressMaker, pressUse, priceOf, type PressFile } from '../src/content/press.ts'
@@ -74,7 +75,7 @@ const historyPage: Page = (base) => [
   ]),
 ]
 
-const competitionsPage: Page = (base) => [
+const competitionsPage: Page = () => [
   h1('Competitions'),
   ...competitions.flatMap((item) => {
     if (item.id === 'zentralhack')
@@ -82,8 +83,9 @@ const competitionsPage: Page = (base) => [
         h2(`${hackathon.event}: ${hackathon.name}`),
         p(`${hackathon.month}. ${hackathon.team}. ${hackathon.track}.`),
         p(hackathon.text),
+        p(hackathon.built),
         list(hackathon.beats.map((beat) => escape(`${beat.label}: ${beat.detail}`))),
-        `<p>${[link(`${base}/apps/${hackathon.app}`, `More about ${hackathon.name}`), ...hackathon.links.map((l) => link(l.href, l.label))].join(' ')}</p>`,
+        `<p>${hackathon.links.map((l) => link(l.href, l.label)).join(' ')}</p>`,
       ]
     return [h2(item.name), p(`${item.figure}, ${item.note}`), ...(item.block ? [p(item.block.text)] : [])]
   }),

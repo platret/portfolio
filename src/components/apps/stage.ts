@@ -1,4 +1,4 @@
-import type { App, AppShot } from '../../content/apps.ts'
+import type { AppShot, Staged } from '../../content/apps.ts'
 
 // Which screenshots AppStage shows, and the smaller copies every screenshot is served from. No React, no DOM
 // and no bundler: `npm run shots` draws the copies with this, `npm run check` looks for them, AppStage and the
@@ -6,7 +6,7 @@ import type { App, AppShot } from '../../content/apps.ts'
 
 /** The app's pictures on a stage: a wide `cover`, with the last phone in front of it when there is one;
  *  or no cover and up to three phones. `first` takes the one for small cards, card.small or the first wide screenshot, instead of card.cover. */
-export function stageShots(app: App, first = false): { cover?: AppShot; phones: AppShot[] } {
+export function stageShots(app: Staged, first = false): { cover?: AppShot; phones: AppShot[] } {
   const chosen = app.screenshots.find((shot) => shot.file === (first ? app.card.small : app.card.cover))
   const cover = chosen ?? app.screenshots.find((shot) => shot.frame !== 'phone')
   const phones = app.screenshots.filter((shot) => shot.frame === 'phone')
@@ -20,11 +20,11 @@ const COPY_WIDTHS = { phone: [500, 750], wide: [720, 1080, 1440, 1600] }
 export type ShotCopy = { file: string; width: number }
 
 /** The WebP copies of a screenshot that is `width` pixels wide, smallest first. Never wider than the screenshot
- *  itself: one that is narrower than the widest copy gets its last copy at its own width. */
-export function copiesOf(app: App, shot: AppShot, width: number): ShotCopy[] {
-  const name = shot.file.split('/').pop()!.replace(/\.\w+$/, '')
+ *  itself: one that is narrower than the widest copy gets its last copy at its own width. They lie in `copies/` beside it. */
+export function copiesOf(shot: AppShot, width: number): ShotCopy[] {
+  const [, folder, name] = /^(.*)\/([^/]+)\.\w+$/.exec(shot.file)!
   const widths = COPY_WIDTHS[shot.frame === 'phone' ? 'phone' : 'wide'].map((w) => Math.min(w, width))
-  return [...new Set(widths)].map((w) => ({ file: `images/apps/${app.slug}/copies/${name}-${w}.webp`, width: w }))
+  return [...new Set(widths)].map((w) => ({ file: `${folder}/copies/${name}-${w}.webp`, width: w }))
 }
 
 /** The srcset of those copies. `url` turns a path under public/ into an address. */

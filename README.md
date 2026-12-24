@@ -38,7 +38,8 @@ Content is plain data in `src/content`:
 - `site.ts`: name, role, status chip, intro, now, about, facts, links
 - `nav.ts`: the header items, their page titles and descriptions, the old anchors
 - `history.ts`: the timeline and one line per year (`chapters`). `kind` gives a card its colour; `figure`, `words` or `app` gives it its picture
-- `competitions.ts`: the results, the placements (`ranks`), the hackathon section and the Youngpreneurs block
+- `competitions.ts`: the results, the placements (`ranks`) and the Youngpreneurs block
+- `hackathon.ts`: the ZentralHack section of the Competitions page and the project that came out of it. Only that page loads it
 - `press.ts`: the press kit's two texts per app, its large icons and which screenshots it offers (see Press kit)
 - `travel.ts`: the places on the globe on the About page, the home town and the words of that section (see Add a country)
 
