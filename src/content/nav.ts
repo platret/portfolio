@@ -44,7 +44,7 @@ export const nav: NavItem[] = [
     to: '/competitions',
     blurb: 'One first place, one 24-hour hackathon, one national final ahead.',
     title: pageTitle('Competitions'),
-    description: 'ICT Skills Battle 2026 winner, ZentralHack 2026 with ROCHADE, and the ICT Skills national final in 2027.',
+    description: 'ICT Skills Battle 2026 winner, a working MVP in 24 hours at ZentralHack 2026, and the ICT Skills national final in 2027.',
   },
   {
     id: 'about',

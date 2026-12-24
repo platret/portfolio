@@ -80,24 +80,6 @@ export const press: Record<string, PressKit> = {
     long: 'Sponsuno is the startup Alex is building with a team of four in the Youngpreneurs Zurich programme. The planned platform pairs athletes, sport clubs and culture clubs with sponsors from their region, starting in German-speaking Switzerland. The product itself is not live yet; the start is planned for the first quarter of 2027. What is public so far is the website. It asks who you are, then shows how it works, what it will cost, the team and the questions people ask, and ends in a waitlist. A company and an athlete need different answers, so there is one page for companies and one for athletes and clubs, each in its own words. Alex built the whole public side, from the logo to the waitlist.',
     price: 'Planned prices are on the website',
   },
-  rochade: {
-    short:
-      'ROCHADE plans temporary flats for housing cooperatives that renovate. It works out who moves where and when, rebuilds the plan when a construction phase shifts, and says exactly what is missing when no plan fits. Alex and Francesco Rocca built the prototype in 24 hours at ZentralHack 2026.',
-    long: 'When a housing cooperative renovates a building, residents move into temporary flats for months. ROCHADE works out who moves where and when, rebuilds the plan when a construction phase shifts, and says exactly what is missing when no plan fits. Alex built it with Francesco Rocca in 24 hours at ZentralHack 2026: an allocation solver, an iPhone app for residents and a website for the cooperative, all on one database. Residents sign in with an access code from a letter and see their move update live. When not everyone fits, the plan with the fewest conflicts wins, and every household left over is told which flat is missing and for which dates. ROCHADE is a hackathon prototype.',
-    captions: {
-      'images/rochade/web.jpg': 'The website, with a live plan of three houses.',
-      'images/rochade/mein-umzug.jpg': 'A resident’s move in the iPhone app: status, dates and next steps.',
-      'images/rochade/siedlung.jpg': 'The estate in the iPhone app, with the renovation as a timeline.',
-      'images/apps/rochade/04-planner.jpg': 'The browser prototype plans in three steps, here for a fictional estate.',
-    },
-  },
-  smartii: {
-    short:
-      'Smartii is a browser extension that puts an AI assistant bar at the bottom of any page. Type a question, or let it screenshot the visible tab and send it to the AI provider you picked. It is open source and runs on your own API key with seven providers.',
-    long: 'Smartii is a Chromium extension that opens a small assistant bar at the bottom of the page when you press Ctrl+Shift+S. You can type a question, or let it screenshot the visible tab and send it to the AI provider you picked. It runs on your own API key with seven providers: Gemini, Groq, OpenRouter, Hugging Face, Claude, ChatGPT and Perplexity. The key stays in the browser sync storage, and requests go straight to the provider. Alex wrote it in plain JavaScript on Manifest V3 with no build step, and it is MIT licensed. It is not in the Chrome Web Store: the release zip is loaded as an unpacked extension. It runs in Chrome, Edge, Brave and Arc.',
-    icons: ['images/apps/smartii/icon.png'],
-    captions: { 'images/apps/smartii/02-settings-providers.jpg': 'The settings page: pick a provider and add an API key.' },
-  },
 }
 
 const about = site.about.text.split(/(?<=\.)\s+/)

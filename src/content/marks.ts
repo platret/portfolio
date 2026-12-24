@@ -90,6 +90,4 @@ export const signs: Record<string, Sign> = {
   Lernspur: { app: 'lernspur' },
   Switchboard: { app: 'switchboard' },
   Sponsuno: { app: 'sponsuno' },
-  ROCHADE: { app: 'rochade' },
-  Smartii: { app: 'smartii' },
 }

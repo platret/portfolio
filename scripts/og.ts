@@ -109,9 +109,9 @@ function pressCard(): string {
     `
     body { background: ${GROUND}; color: ${INK}; }
     h1 { position: absolute; left: 42px; top: 38px; font-size: 226px; font-weight: 700; line-height: 0.9; letter-spacing: -0.045em; }
-    p { position: absolute; left: 52px; top: 286px; font-size: 40px; line-height: 1.2; letter-spacing: -0.025em; }
+    p { position: absolute; left: 52px; top: 270px; font-size: 40px; line-height: 1.2; letter-spacing: -0.025em; }
     ul { position: absolute; left: 52px; right: 52px; bottom: 52px; display: flex; justify-content: space-between; padding: 26px 28px; border-radius: 48px; background: ${INK}; list-style: none; }
-    li { width: 128px; height: 128px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px rgb(242 240 235 / 0.14); }
+    li { width: 168px; height: 168px; border-radius: 37px; overflow: hidden; box-shadow: 0 0 0 1px rgb(242 240 235 / 0.14); }
     img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .margin { scale: 1.26; }
     `,

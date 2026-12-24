@@ -154,7 +154,7 @@ export const SPOTLIGHT: string = 'backstage'
 
 /** Order of the dock and the cards on the Apps page, best first. Cards alternate wide, narrow, narrow, wide:
  *  apps with a wide screenshot look best in places 1, 4 and 5. An app left out goes to the end. */
-export const SHOWCASE: readonly string[] = ['backstage', 'tabbit', 'lernspur', 'switchboard', 'sponsuno', 'rochade', 'smartii']
+export const SHOWCASE: readonly string[] = ['backstage', 'tabbit', 'lernspur', 'switchboard', 'sponsuno']
 
 /** Pixel size a screenshot is assumed to have when it declares none. */
 export const SHOT_DEFAULT_SIZE: Record<ShotFrame, { width: number; height: number } | null> = {
@@ -305,66 +305,6 @@ export const apps: App[] = [
         alt: 'Sponsuno 404 page on charcoal: “4 centre circle 4”, a ball rolled out of play, a linesman’s flag and the title “Abseits.”',
         frame: 'browser',
         caption: 'The 404 page is offside: the ball rolled out and the flag is up.',
-      },
-    ],
-  },
-  {
-    slug: 'rochade',
-    name: 'ROCHADE',
-    tagline: 'Temporary-flat planning for housing cooperatives that renovate.',
-    description:
-      'When a housing cooperative renovates a building, residents move into temporary flats for months. ROCHADE works out who moves where and when, rebuilds the plan when a construction phase shifts, and says exactly what is missing when no plan fits.\n\nI built it with Francesco Rocca in 24 hours at ZentralHack 2026: an allocation solver, an iPhone app for residents and a website for the cooperative, all on one Supabase database. Residents sign in with an access code from a letter and see their move update live.',
-    year: '2026',
-    kind: 'web',
-    platforms: ['iOS', 'Web'],
-    stack: ['Expo', 'React Native', 'React 19', 'TypeScript', 'Supabase Realtime', 'Vite 8', 'Tailwind CSS 4'],
-    status: 'Hackathon prototype',
-    highlights: [
-      'Built in 24 hours at ZentralHack 2026, EntrepreneurSkills Challenge, SDG 11',
-      'Backtracking solver in pure TypeScript that gives a reason for every conflict',
-      "Live sync: shift a phase on the web, the resident's phone updates about two seconds later",
-      'Access codes instead of accounts, with an offline cache in the app',
-    ],
-    repoUrl: 'https://github.com/platret/ROCHADE',
-    liveUrl: 'https://roschade.alexplatret.com',
-    isPrivateRepo: false,
-    icon: 'images/apps/rochade/icon.png',
-    card: { tint: '#a9d3cb' },
-    featured: 6,
-    competition: 'zentralhack',
-    story: {
-      built: 'Together with Francesco Rocca: a solver, an iPhone app and a website that share one database and one TypeScript package.',
-      choice: 'A fixed rule for who gets a flat. When not everyone fits, the plan with the fewest conflicts wins, and whoever has to move out earliest has priority. Every household left over is told which flat is missing and for which dates.',
-      code: { label: 'Read the solver', url: 'https://github.com/platret/ROCHADE/tree/main/packages/shared/src/solver' },
-    },
-    screenshots: [
-      {
-        file: 'images/rochade/web.jpg',
-        alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses',
-        frame: 'browser',
-        caption: 'The website, with a live plan of three houses.',
-      },
-      {
-        file: 'images/rochade/mein-umzug.jpg',
-        alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist',
-        frame: 'phone',
-        width: 603,
-        height: 1311,
-        caption: 'A resident’s move in the iPhone app: status, dates and next steps.',
-      },
-      {
-        file: 'images/rochade/siedlung.jpg',
-        alt: 'ROCHADE iPhone app: the estate view with the renovation phases as a timeline',
-        frame: 'phone',
-        width: 603,
-        height: 1311,
-        caption: 'The estate in the iPhone app, with the renovation as a timeline.',
-      },
-      {
-        file: 'images/apps/rochade/04-planner.jpg',
-        alt: 'ROCHADE browser prototype: “Rochade planen” with three steps and the key figures of a fictional estate',
-        frame: 'browser',
-        caption: 'The browser prototype plans in three steps, here for a fictional estate.',
       },
     ],
   },
@@ -650,47 +590,6 @@ export const apps: App[] = [
         width: 782,
         height: 1700,
         caption: 'On the iPhone, too, an edit waits for Deny or Allow.',
-      },
-    ],
-  },
-  {
-    slug: 'smartii',
-    name: 'Smartii',
-    tagline: 'A browser extension that puts an AI assistant bar at the bottom of any page.',
-    description:
-      'Smartii is a Chromium extension that opens a small assistant bar at the bottom of the page when I press Ctrl+Shift+S. I can type a question, or let it screenshot the visible tab and send it to the AI provider I picked.\n\nIt runs on my own API key with seven providers, the key stays in the browser sync storage, and requests go straight to the provider. It is plain JavaScript on Manifest V3 with no build step. It is not in the Chrome Web Store: the release zip is loaded as an unpacked extension.',
-    year: '2026',
-    kind: 'extension',
-    platforms: ['Chrome', 'Edge', 'Brave', 'Arc'],
-    stack: ['JavaScript', 'Chrome Extension Manifest V3', 'HTML', 'CSS'],
-    status: 'Open source, v1.6.1',
-    highlights: [
-      'Seven providers with your own key: Gemini, Groq, OpenRouter, Hugging Face, Claude, ChatGPT, Perplexity',
-      'Screenshots the visible tab and routes to a vision-capable model',
-      'Keyboard-first: summon, solve the screen, or hide it with one shortcut',
-      'Plain JavaScript, Manifest V3, no build step, MIT licensed',
-    ],
-    repoUrl: 'https://github.com/platret/Smartii',
-    liveUrl: 'https://platret.github.io/Smartii/',
-    installUrl: 'https://github.com/platret/Smartii/releases/latest',
-    installLabel: 'Download extension zip',
-    isPrivateRepo: false,
-    icon: 'images/apps/smartii/icon-184.png',
-    iconMargin: true,
-    card: { tint: '#2a1f4d', light: true },
-    story: {
-      built: 'The whole extension: the bar, the screenshot step, the settings page and the requests to seven providers. Also an installer each for Windows and Mac.',
-      choice: 'Never send a picture to a model that cannot read it. A screenshot goes to a model of the same provider that can, and if there is none, the bar says so and names one that works.',
-      code: { label: 'Read the provider file', url: 'https://github.com/platret/Smartii/blob/main/lib/providers.js' },
-    },
-    screenshots: [
-      {
-        file: 'images/apps/smartii/02-settings-providers.jpg',
-        alt: 'Smartii settings page: pick a provider and add an API key',
-        frame: 'desktop',
-        width: 1440,
-        height: 900,
-        caption: 'The settings page: pick a provider and add an API key.',
       },
     ],
   },

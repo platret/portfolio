@@ -6,7 +6,7 @@ import { QUIET } from './ui'
 const NOTE: Record<Competition['id'], string> = {
   'ict-skills-battle': 'Winner, 2026',
   'regional-championships': 'In Zurich, 2026',
-  zentralhack: 'ROCHADE, 2026',
+  zentralhack: 'Working MVP, 2026',
   'national-final': 'Qualified',
 }
 const LABEL: Record<Competition['id'], string> = {
