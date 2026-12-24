@@ -175,6 +175,8 @@
 @media (hover: hover) and (pointer: fine) {
   .press-shot__facts svg, .press-file svg, .press-zip svg { transition: translate 0.35s var(--ease-out-expo); }
   :is(.press-shot, .press-file, .press-zip):hover svg { translate: 0 3px; }
+  .press-zip:hover { background: #333230; }
+  .press-card[data-light="true"] .press-zip:hover { background: #fff; }
 }
 
 @media (min-width: 48rem) {
