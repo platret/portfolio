@@ -6,7 +6,7 @@
 
 import { apps, type App } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
-import { chapters, history } from '../src/content/history.ts'
+import { chapters, history, kindLine } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
 import { RESULTS } from '../src/content/results.ts'
 import { roles, site } from '../src/content/site.ts'
@@ -66,7 +66,7 @@ const historyPage: Page = (base) => [
     p(chapters[year]),
     ...history
       .filter((item) => item.year === year)
-      .flatMap((item) => [h3(item.to ? link(base + item.to, item.title) : escape(item.title)), p(item.detail)]),
+      .flatMap((item) => [h3(item.to ? link(base + item.to, item.title) : escape(item.title)), p(`${kindLine(item)}. ${item.detail}`)]),
   ]),
 ]
 

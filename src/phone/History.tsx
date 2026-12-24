@@ -1,6 +1,6 @@
 import { AppStage } from '../components/apps/AppStage'
 import { RichText } from '../components/RichText'
-import { chapters, history, type HistoryItem } from '../content/history'
+import { chapters, history, kindLine, type HistoryItem } from '../content/history'
 import { appBySlug } from '../lib/apps'
 import { Link } from '../router/router'
 import { NAME, PhoneHead, QUIET, TEXT } from './ui'
@@ -12,6 +12,7 @@ function Step({ item }: { item: HistoryItem }) {
   const app = item.app ? appBySlug(item.app) : undefined
   return (
     <li className={item.upcoming ? 'rounded-[1.375rem] border-2 border-dashed border-ink/30 p-5' : 'border-t border-ink/15 pt-5'}>
+      <p className={`mb-1.5 text-[0.9375rem] ${QUIET}`}>{kindLine(item)}</p>
       <div className="flex items-start justify-between gap-5">
         <h3 className={`text-balance ${NAME}`}>{item.title}</h3>
         {item.figure && (
@@ -29,9 +30,9 @@ function Step({ item }: { item: HistoryItem }) {
           <AppStage app={app} first className="h-[57vw] pt-3" />
         </Link>
       )}
-      {item.to && item.to.startsWith('/competitions') && (
+      {item.to && (!app || item.to.startsWith('/competitions')) && (
         <Link to={item.to} className="phone-link press mt-3 inline-flex min-h-11 items-center text-[1.0625rem] font-semibold">
-          {item.upcoming ? 'The road there' : 'How it went'}
+          {item.upcoming ? 'The road there' : item.to.startsWith('/competitions') ? 'How it went' : 'See the app'}
           <span className="sr-only">: {item.title}</span>
         </Link>
       )}

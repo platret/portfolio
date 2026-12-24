@@ -1,13 +1,11 @@
 import { m } from 'framer-motion'
-import type { HistoryItem } from '../content/history'
+import { kindLine, type HistoryItem } from '../content/history'
 import { appBySlug } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { Link } from '../router/router'
 import { AppStage } from './apps/AppStage'
 import { Arrow } from './Arrow'
 import { RichText } from './RichText'
-
-const KIND: Record<HistoryItem['kind'], string> = { competition: 'Competition', built: 'Built', milestone: 'Milestone' }
 
 const LOOK: Record<HistoryItem['kind'], string> = {
   competition: 'bg-[#ff4a17] text-[#0b0b0b]',
@@ -30,8 +28,8 @@ export function HistoryCard({ item, wide }: { item: HistoryItem; wide: boolean }
       transition={{ duration: DUR.base, ease: EASE_OUT }}
     >
       <div className={`flex flex-1 flex-col p-5 md:p-7 ${app ? 'pb-0 md:pb-0' : ''}`}>
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-[0.9rem] font-medium opacity-85">{item.upcoming ? 'Up next' : item.month ? `${KIND[item.kind]}, ${item.month}` : KIND[item.kind]}</p>
+        <div className="flex min-h-10 items-center justify-between gap-4">
+          <p className="text-[0.9rem] font-medium opacity-85">{kindLine(item)}</p>
           {item.to && (
             <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full bg-current/10 transition-transform duration-500 ease-out-expo group-hover:-rotate-45">
               <Arrow className="h-5 w-5" />

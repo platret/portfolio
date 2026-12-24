@@ -1,13 +1,25 @@
 import { HistoryCard } from '../components/HistoryCard'
 import { PageHead, Sheet } from '../components/PageHead'
 import { SectionDock } from '../components/SectionDock'
-import { chapters, history } from '../content/history'
+import { chapters, history, type HistoryItem } from '../content/history'
 import { useActiveSection } from '../hooks/useActiveSection'
 import './history.css'
 
 const years = [...new Set(history.map((item) => item.year))]
 const dock = years.map((year) => ({ id: year, figure: year }))
 const stepsOf = (year: string) => history.filter((item) => item.year === year)
+
+/** A step with an app's screens has a row to itself, the others stand two by two.
+ *  One left over without a neighbour gets the whole row too. */
+function rowsOf(year: string) {
+  const rows: HistoryItem[][] = []
+  for (const item of stepsOf(year)) {
+    const last = rows.at(-1)
+    if (!item.app && last?.length === 1 && !last[0].app) last.push(item)
+    else rows.push([item])
+  }
+  return rows
+}
 
 /** The big year beside the cards. Every year starts with the same three digits,
  *  so only the last one turns, like the wheel of an odometer. */
@@ -62,24 +74,19 @@ export default function History() {
               <YearWheel year={active ?? years[0]} />
             </div>
             <div className="space-y-16 lg:col-span-7 lg:space-y-5">
-              {years.map((year) => {
-                const steps = stepsOf(year)
-                return (
-                  <section key={year} id={year} aria-labelledby={`year-${year}`} className="history__year scroll-mt-[calc(var(--header-h)+5.5rem)]">
-                    <div className="mb-5 px-2 lg:sr-only">
-                      <h2 id={`year-${year}`} className="font-display text-[clamp(5.5rem,30vw,12rem)] leading-[0.8] tracking-[-0.07em]">
-                        {year}
-                      </h2>
-                      <p className="mt-4 font-sans text-[1.25rem] font-bold tracking-[-0.03em]">{chapters[year]}</p>
-                    </div>
-                    <ol className="grid gap-3 sm:grid-cols-2 md:gap-5">
-                      {steps.map((item) => (
-                        <HistoryCard key={item.title} item={item} wide={item.app !== undefined || steps.length === 1} />
-                      ))}
-                    </ol>
-                  </section>
-                )
-              })}
+              {years.map((year) => (
+                <section key={year} id={year} aria-labelledby={`year-${year}`} className="history__year scroll-mt-[calc(var(--header-h)+5.5rem)]">
+                  <div className="mb-5 px-2 lg:sr-only">
+                    <h2 id={`year-${year}`} className="font-display text-[clamp(5.5rem,30vw,12rem)] leading-[0.8] tracking-[-0.07em]">
+                      {year}
+                    </h2>
+                    <p className="mt-4 font-sans text-[1.25rem] font-bold tracking-[-0.03em]">{chapters[year]}</p>
+                  </div>
+                  <ol className="grid gap-3 sm:grid-cols-2 md:gap-5">
+                    {rowsOf(year).flatMap((row) => row.map((item) => <HistoryCard key={item.title} item={item} wide={row.length === 1} />))}
+                  </ol>
+                </section>
+              ))}
             </div>
           </div>
         </Sheet>

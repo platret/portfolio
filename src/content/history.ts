@@ -3,8 +3,11 @@
 export type HistoryItem = {
   /** Four digits: '2026'. Entries are in display order; entries of one year are shown together. */
   year: string
-  /** Optional, shown beside the kind: 'October'. */
+  /** Optional, shown beside the kind: 'October'. Only where a public source gives it: the page of the event,
+   *  the first release or the first deployment. Such a source says when something came out, not when I started. */
   month?: string
+  /** What happened in that month, said in place of 'Built': 'Released, May'. */
+  stage?: 'Released' | 'Online'
   title: string
   detail: string
   /** Gives the card its colour: orange for a competition, black for something I built, white for a milestone. */
@@ -20,6 +23,12 @@ export type HistoryItem = {
   /** App path that turns the title into a link: '/apps/sponsuno', '/competitions#zentralhack'. */
   to?: string
 }
+
+const KIND: Record<HistoryItem['kind'], string> = { competition: 'Competition', built: 'Built', milestone: 'Milestone' }
+
+/** The small line above a title: 'Competition, March', 'Released, December', 'Milestone', 'Up next'. */
+export const kindLine = (item: HistoryItem): string =>
+  item.upcoming ? 'Up next' : [item.stage ?? KIND[item.kind], item.month].filter(Boolean).join(', ')
 
 /** One line per year, shown under the big number. */
 export const chapters: Record<string, string> = {
@@ -46,6 +55,7 @@ export const history: HistoryItem[] = [
   },
   {
     year: '2026',
+    month: 'March',
     title: 'Regional ICT Championships',
     kind: 'competition',
     figure: '4th',
@@ -62,8 +72,21 @@ export const history: HistoryItem[] = [
   },
   {
     year: '2026',
+    month: 'May',
+    stage: 'Released',
+    title: 'Smartii',
+    kind: 'built',
+    words: ['JavaScript', 'Manifest V3'],
+    detail: 'A browser extension that puts an AI bar at the bottom of any page. Open source, and it runs on your own key.',
+    to: '/apps/smartii',
+  },
+  {
+    year: '2026',
+    month: 'May',
+    stage: 'Online',
     title: 'SentieroAlpino',
     kind: 'built',
+    words: ['HTML', 'CSS', 'REST API'],
     detail: 'Built a frontend for a course hiking API in plain JavaScript, with every business rule checked in the browser.',
   },
   {
@@ -71,6 +94,15 @@ export const history: HistoryItem[] = [
     title: 'Youngpreneurs',
     kind: 'milestone',
     detail: 'Joined Youngpreneurs as an entrepreneur. Scoping products, pricing them, pitching them.',
+  },
+  {
+    year: '2026',
+    month: 'September',
+    stage: 'Online',
+    title: 'Lernspur',
+    kind: 'built',
+    detail: 'Put the preview of my learning journal for apprentices online. The app itself is native SwiftUI, for the iPhone.',
+    to: '/apps/lernspur',
   },
   {
     year: '2026',
@@ -82,6 +114,7 @@ export const history: HistoryItem[] = [
   },
   {
     year: '2026',
+    month: 'October',
     title: 'ZentralHack, ROCHADE',
     kind: 'competition',
     figure: '24h',
@@ -91,6 +124,18 @@ export const history: HistoryItem[] = [
   },
   {
     year: '2026',
+    month: 'November',
+    stage: 'Released',
+    title: 'Switchboard',
+    kind: 'built',
+    words: ['TypeScript', 'SwiftUI'],
+    detail: 'One place to run, watch and approve Claude agents, with apps for the Mac, the iPhone and the web.',
+    to: '/apps/switchboard',
+  },
+  {
+    year: '2026',
+    month: 'December',
+    stage: 'Released',
     title: 'Tabbit',
     kind: 'built',
     app: 'tabbit',
@@ -99,6 +144,8 @@ export const history: HistoryItem[] = [
   },
   {
     year: '2026',
+    month: 'December',
+    stage: 'Released',
     title: 'Backstage',
     kind: 'built',
     app: 'backstage',
