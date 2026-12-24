@@ -30,7 +30,9 @@ export default function AppSheet() {
     if (theme) theme.content = dimmed
     return () => {
       html.toggleAttribute('data-sheet', false)
-      if (theme && ground && theme.content === dimmed) theme.content = ground
+      // #0a0a0a: a screenshot was open in the sheet and closes in the same step, a jump of two entries back. It
+      // would put the dimmed colour back that it found.
+      if (theme && ground && (theme.content === dimmed || theme.content === '#0a0a0a')) theme.content = ground
       lockScroll(false)
     }
   }, [open])
