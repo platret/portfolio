@@ -1,17 +1,27 @@
+import { Fragment } from 'react'
 import type { App } from '../../content/apps'
 import { linkLabel, repoLabel } from '../../lib/apps'
 
-const ROW = 'hairline grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-3.5 text-[0.75rem] lg:text-sm'
+const ROW = 'hairline grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 border-t py-3.5 text-[0.75rem] xl:gap-6 xl:text-sm'
 // The ledger stands on the orange, where small ink type needs 80% to reach 4.5:1.
 const LABEL = 'text-paper/80'
 
-function LinkRow({ label, value, href, wrap = false }: { label: string; value: string; href: string; wrap?: boolean }) {
+/** An address may break after a dot or a slash, so a narrow column wraps it between its parts. */
+const breakable = (value: string) =>
+  value.split(/(?<=[./])(?=\S)/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ))
+
+function LinkRow({ label, value, href }: { label: string; value: string; href: string }) {
   return (
     <li>
       <a href={href} target="_blank" rel="noreferrer" title={href} data-cursor="hover" className={`${ROW} group -outline-offset-2`}>
         <span className={`${LABEL} transition-[color,border-color] duration-[600ms] ease-out-expo group-hover:text-paper`}>{label}</span>
         <span className="flex min-w-0 items-baseline justify-end gap-2 text-right text-paper">
-          <span className={wrap ? 'min-w-0 text-balance' : 'min-w-0 truncate'}>{value}</span>
+          <span className="min-w-0 text-balance [overflow-wrap:anywhere]">{breakable(value)}</span>
           <span aria-hidden="true" className="flex-none text-accent transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
             ↗
           </span>
@@ -37,7 +47,7 @@ export function LinkLedger({ app }: { app: App }) {
   return (
     <ul aria-label={`${app.name}: links and status`}>
       {app.liveUrl && <LinkRow label="Open" value={linkLabel(app.liveUrl)} href={app.liveUrl} />}
-      {app.installUrl && app.installLabel && <LinkRow label="Install" value={app.installLabel} href={app.installUrl} wrap />}
+      {app.installUrl && app.installLabel && <LinkRow label="Install" value={app.installLabel} href={app.installUrl} />}
       {app.repoUrl ? <LinkRow label="Code" value={repoLabel(app.repoUrl)} href={app.repoUrl} /> : app.isPrivateRepo ? <TextRow label="Code" value="Private repository" dim /> : null}
       {app.listings?.map((listing) => <LinkRow key={listing.url} label="Listed on" value={listing.label} href={listing.url} />)}
       {app.basedOn && <LinkRow label="Based on" value={app.basedOn.label} href={app.basedOn.url} />}
