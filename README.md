@@ -92,7 +92,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
-- `scripts/shots.ts`: draws the WebP copies `AppStage` serves instead of the full screenshots (`npm run shots`). Which ones and how wide is in `src/components/apps/stage.ts`
+- `scripts/shots.ts`: draws the WebP copies the strips and `AppStage` serve instead of the full screenshots (`npm run shots`). How wide they are is in `src/components/apps/stage.ts`
 - `scripts/globe.ts`: bakes the globe's files from `travel.ts` and world-atlas (`npm run globe`)
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
 

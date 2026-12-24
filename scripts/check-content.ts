@@ -7,7 +7,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { copiesOf, stagedShots } from '../src/components/apps/stage.ts'
+import { copiesOf } from '../src/components/apps/stage.ts'
 import { MAGIC, VERSION } from '../src/components/globe/format.ts'
 import type { AtlasHeader } from '../src/components/globe/format.ts'
 import { BAKED_HASH, LABEL_POINTS } from '../src/components/globe/points.ts'
@@ -165,8 +165,8 @@ for (const app of apps) {
     }
   })
 
-  // The smaller copies AppStage serves. A stale one would show the old screenshot, a missing one nothing.
-  for (const shot of stagedShots(app)) {
+  // The smaller copies the strips and AppStage serve. A stale one would show the old screenshot, a missing one nothing.
+  for (const shot of app.screenshots) {
     const real = existsSync(pub(shot.file)) ? imageSize(pub(shot.file)) : null
     if (!real) continue // Reported above.
     const missing = copiesOf(app, shot, real.width).filter((copy) => !existsSync(pub(copy.file)))

@@ -1,5 +1,5 @@
-// Draws the smaller WebP copies of the screenshots that stand on an app's colour (AppStage: the home
-// page, the Apps page, History, Competitions), so a picture 180 px wide does not load a file 1206 px wide.
+// Draws the smaller WebP copies of every screenshot, for the strips on the app pages and for the screens that
+// stand on an app's colour (AppStage), so a picture 180 px wide does not load a file 1206 px wide.
 //
 //   npm run shots
 //
@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { copiesOf, stagedShots } from '../src/components/apps/stage.ts'
+import { copiesOf } from '../src/components/apps/stage.ts'
 import { apps, SHOT_DEFAULT_SIZE } from '../src/content/apps.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -32,7 +32,7 @@ for (const app of apps) {
   const folder = pub(`images/apps/${app.slug}/copies`)
   rmSync(folder, { recursive: true, force: true })
 
-  for (const shot of stagedShots(app)) {
+  for (const shot of app.screenshots) {
     mkdirSync(folder, { recursive: true })
     const width = shot.width ?? SHOT_DEFAULT_SIZE[shot.frame]!.width
     const copies = copiesOf(app, shot, width)
