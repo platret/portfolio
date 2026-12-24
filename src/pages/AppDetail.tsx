@@ -82,9 +82,9 @@ export default function AppDetail({ params }: { params: Params }) {
               {app.tagline}
             </m.p>
             {app.installCommand && (
-              // The field is as wide as its command. Where the column is narrower the end is cut off with dots; the whole command is copied.
+              // The field is as wide as its command, and a command is read before it is run: only where the whole of it fits.
               <m.div
-                className="mt-8 hidden lg:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
+                className="mt-8 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: DUR.base, ease: EASE_OUT, delay: 0.3 }}
