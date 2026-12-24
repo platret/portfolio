@@ -121,6 +121,16 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
               <dd>Private repository</dd>
             </div>
           )}
+          {app.pages?.map((page) => (
+            <div key={page.url} className={FACT}>
+              <dt className={QUIET}>{page.label}</dt>
+              <dd>
+                <a href={page.url} target="_blank" rel="noreferrer" className="hit phone-link">
+                  {page.value}
+                </a>
+              </dd>
+            </div>
+          ))}
           {app.listings?.map((listing) => (
             <div key={listing.url} className={FACT}>
               <dt className={QUIET}>Listed on</dt>

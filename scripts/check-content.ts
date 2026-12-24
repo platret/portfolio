@@ -141,6 +141,11 @@ for (const app of apps) {
       }
     }
   }
+  app.pages?.forEach((page) => {
+    if (!page.label.trim() || !page.value.trim()) errors.push(`${who}: one of its pages has no label or no words to press.`)
+    if (!/^https:\/\//.test(page.url)) errors.push(`${who}: page "${page.label}" needs an https:// address.`)
+  })
+  if (app.pages && app.pages.length > 2) errors.push(`${who}: has ${app.pages.length} pages, list two at most.`)
   app.listings?.forEach((listing) => {
     if (!/^https:\/\//.test(listing.url)) errors.push(`${who}: listing "${listing.label}" needs an https:// address.`)
   })

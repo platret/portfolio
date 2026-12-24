@@ -83,6 +83,9 @@ export type App = {
    *  app is the SPOTLIGHT). An H.264 + AAC MP4 under public/, its poster and its pixel size.
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
   film?: AppFilm
+  /** Pages of the app's own site that answer a question of their own: how to start, what changed, a demo.
+   *  Each is a row right after the website. Two at most, so the links still fit beside the name. */
+  pages?: { label: string; value: string; url: string }[]
   /** Other places the app is listed, such as app directories. Shown as rows under the links. */
   listings?: { label: string; url: string }[]
   /** The project this one started from as a fork. Shown as its own row, so the credit is never missed. */
@@ -176,6 +179,7 @@ export const apps: App[] = [
     ],
     repoUrl: 'https://github.com/platret/lernspur-preview',
     liveUrl: 'https://lernspur.alexplatret.com',
+    pages: [{ label: 'Try it', value: 'Demo in the browser, in German', url: 'https://lernspur.alexplatret.com/walkthrough' }],
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
     card: { tint: '#2f5743', light: true },
@@ -355,6 +359,10 @@ export const apps: App[] = [
     ],
     repoUrl: 'https://github.com/platret/backstage',
     liveUrl: 'https://backstage.alexplatret.com',
+    pages: [
+      { label: 'Guides', value: 'Setup, use and commands', url: 'https://backstage.alexplatret.com/guides/' },
+      { label: 'Changelog', value: 'What’s new', url: 'https://backstage.alexplatret.com/changelog/' },
+    ],
     installUrl: 'https://github.com/platret/backstage/releases/latest',
     installLabel: 'Download DMG from GitHub Releases (macOS 14+)',
     installCommand: 'brew trust platret/tap && brew install --cask platret/tap/backstage',
@@ -437,6 +445,10 @@ export const apps: App[] = [
     ],
     repoUrl: 'https://github.com/platret/tabbit',
     liveUrl: 'https://tabbit.alexplatret.com',
+    pages: [
+      { label: 'Guide', value: 'Getting started', url: 'https://tabbit.alexplatret.com/start/' },
+      { label: 'Changelog', value: 'What’s new', url: 'https://tabbit.alexplatret.com/changelog/' },
+    ],
     installUrl: 'https://github.com/platret/tabbit/releases/latest',
     installLabel: 'Download DMG from GitHub Releases (Apple silicon, macOS 14+)',
     installCommand: 'brew tap platret/tap && brew trust platret/tap && brew install --cask tabbit',

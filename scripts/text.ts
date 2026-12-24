@@ -41,6 +41,7 @@ const appsPage: Page = (base) => [h1('Apps'), appList(base)]
 const appPage = (app: App): Page => () => {
   const links = [
     app.liveUrl && link(app.liveUrl, `${app.name} website`),
+    ...(app.pages ?? []).map((page) => `${escape(page.label)}: ${link(page.url, page.value)}`),
     app.installUrl && link(app.installUrl, app.installLabel ?? 'Install'),
     app.repoUrl && link(app.repoUrl, 'Source code'),
     ...(app.listings ?? []).map((listing) => link(listing.url, listing.label)),

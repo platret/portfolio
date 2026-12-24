@@ -47,6 +47,7 @@ export function LinkLedger({ app }: { app: App }) {
   return (
     <ul aria-label={`${app.name}: links and status`}>
       {app.liveUrl && <LinkRow label="Open" value={linkLabel(app.liveUrl)} href={app.liveUrl} />}
+      {app.pages?.map((page) => <LinkRow key={page.url} label={page.label} value={page.value} href={page.url} />)}
       {app.installUrl && app.installLabel && <LinkRow label="Install" value={app.installLabel} href={app.installUrl} />}
       {app.repoUrl ? <LinkRow label="Code" value={repoLabel(app.repoUrl)} href={app.repoUrl} /> : app.isPrivateRepo ? <TextRow label="Code" value="Private repository" dim /> : null}
       {app.listings?.map((listing) => <LinkRow key={listing.url} label="Listed on" value={listing.label} href={listing.url} />)}
