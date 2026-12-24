@@ -1,5 +1,6 @@
 import type { App, AppShot } from '../content/apps'
 import { ShotVideo } from '../components/apps/ShotVideo'
+import { copiesOf, copySet } from '../components/apps/stage'
 import { shotSize } from '../lib/apps'
 import { asset } from '../lib/paths'
 
@@ -9,9 +10,12 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
     <ul aria-label={`${app.name}, ${label}`} data-lenis-prevent-horizontal className="phone-shots">
       {shots.map((shot, i) => {
         const { width, height } = shotSize(shot)
+        const copies = copiesOf(app, shot, width)
         const image = (
           <img
-            src={asset(shot.file)}
+            sizes={phone ? 'min(58vw, 15rem)' : '84vw'}
+            srcSet={copySet(copies, asset)}
+            src={asset(copies[0].file)}
             alt={shot.alt}
             width={width}
             height={height}
@@ -26,7 +30,7 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
           <li key={shot.file} className={phone ? 'w-[min(58vw,15rem)]' : 'w-[84vw]'}>
             <div className={`overflow-hidden bg-[#141614] shadow-[0_0_0_1px_rgb(11_11_11/0.12),0_18px_36px_-18px_rgb(11_11_11/0.45)] ${phone ? 'rounded-[1.75rem]' : 'rounded-[0.875rem]'}`}>
               {shot.video ? (
-                <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} corner="top" />
+                <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} corner="top" />
               ) : (
                 <a href={asset(shot.file)} target="_blank" rel="noreferrer" className="block">
                   <span className="sr-only">Open the full-size screenshot: </span>

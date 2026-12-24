@@ -7,6 +7,7 @@ import { asset } from '../../lib/paths'
 import { BrowserFrame } from '../BrowserFrame'
 import { PhoneFrame } from './PhoneFrame'
 import { ShotVideo } from './ShotVideo'
+import { copiesOf, copySet } from './stage'
 
 type Props = {
   app: App
@@ -50,6 +51,13 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
   const ratio = Math.min(...shots.map((shot) => shotSize(shot).height / shotSize(shot).width))
   const aspects = shots.reduce((sum, shot) => sum + shotSize(shot).width / shotSize(shot).height, 0)
   const widest = Math.max(...shots.map((shot) => shotSize(shot).width / shotSize(shot).height))
+
+  /** The width a frame is drawn at, for the browser to pick a copy by: the sums index.css does. */
+  function sizesOf(aspect: number) {
+    if (!wide) return 'clamp(200px, 16.5vw, 248px)'
+    if (alone) return 'min(68rem, 94vw)'
+    return `min(calc(${column ? 'min(44rem, 46vw)' : 'min(60rem, 74vw)'} * ${(ratio * aspect).toFixed(3)}), ${(40 * aspect).toFixed(1)}rem)`
+  }
 
   // Arrow buttons only when there is something to scroll to.
   useEffect(() => {
@@ -167,9 +175,12 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
         {shots.map((shot, i) => {
           const { width, height } = shotSize(shot)
           const first = priority && i === 0
+          const copies = copiesOf(app, shot, width)
           const image = (
             <img
-              src={i <= reach ? asset(shot.file) : PLACEHOLDER}
+              sizes={sizesOf(width / height)}
+              srcSet={i <= reach ? copySet(copies, asset) : undefined}
+              src={i <= reach ? asset(copies[0].file) : PLACEHOLDER}
               alt={shot.alt}
               width={width}
               height={height}
@@ -191,7 +202,7 @@ export function ShotStrip({ app, shots, label, priority = false, column = false 
                 // A loop is not a link: the pause button lives inside it, and a link may not hold a button.
                 <div className={`shot--wide relative block ${alone ? 'shot--alone' : ''}`} style={{ '--shot-aspect': width / height } as CSSProperties}>
                   <BrowserFrame domain={shot.domain ?? (app.liveUrl ? linkLabel(app.liveUrl) : undefined)}>
-                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} />
+                    <ShotVideo shot={{ ...shot, video: shot.video }} width={width} height={height} still={image} poster={copies.at(-1)?.file} />
                   </BrowserFrame>
                 </div>
               ) : (
