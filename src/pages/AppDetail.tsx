@@ -51,6 +51,8 @@ export default function AppDetail({ params }: { params: Params }) {
   const shelf = shelfOf(app)
   const gallery = strips(app.screenshots)
   const competition = competitions.find((item) => item.id === app.competition)
+  // A long name in the usual size is wider than its column, and its mask would cut the end off.
+  const nameSize = app.name.length > 9 ? 'md:text-[min(8.4vw,12.5rem)]' : ''
 
   return (
     <article aria-labelledby="app-name">
@@ -70,7 +72,7 @@ export default function AppDetail({ params }: { params: Params }) {
             <m.div initial={landing ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
             </m.div>
-            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${HEAD_TITLE}`} />
+            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${HEAD_TITLE} ${nameSize}`} />
             <m.p
               className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/75"
               initial={{ opacity: 0 }}
