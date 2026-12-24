@@ -58,7 +58,7 @@
  * Without WebGL the page is the type alone, which is still a finished page.
  */
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 type Props = {
   name?: string;
@@ -220,7 +220,8 @@ export default function Kron({
     show.current();
   }, [play]);
 
-  useEffect(() => {
+  // Before the first paint, so the letters are painted once, at the size that fits. The chrome form follows right after it.
+  useLayoutEffect(() => {
     const el = root.current, cv = canvas.current;
     if (!el || !cv) return;
     const head = el.querySelector<HTMLElement>(".krn-head")!;
@@ -453,7 +454,9 @@ export default function Kron({
     };
     const relay = () => { fit(); size(); pos.set = pos.set && W > 0; if (reduced.matches) still(); };
 
-    fit(); size(); start(); kick();
+    fit(); size();
+    let later = 0;
+    const painted = requestAnimationFrame(() => { later = window.setTimeout(() => { start(); kick(); }); });
     document.fonts?.load(`700 100px "Inter Tight"`).then(() => { if (!dead) { relay(); kick(); } }).catch(() => {});
     document.fonts?.ready.then(() => { if (!dead) { relay(); kick(); } }).catch(() => {});
 
@@ -475,7 +478,7 @@ export default function Kron({
 
     return () => {
       dead = true;
-      cancelAnimationFrame(raf); cancelAnimationFrame(rz);
+      cancelAnimationFrame(painted); clearTimeout(later); cancelAnimationFrame(raf); cancelAnimationFrame(rz);
       ro?.disconnect(); io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       reduced.removeEventListener?.("change", onVis);
