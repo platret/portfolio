@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import type { App, AppShot } from '../../content/apps'
 import { asset } from '../../lib/paths'
 import { lockScroll } from '../../lib/scroll'
+import { leaveShot } from '../../router/router'
 
 // The part of the screenshot viewer that every strip carries: it opens and closes ShotViewer, which is a chunk of
 // its own, and makes the picture travel between its place in the strip and the viewer.
@@ -149,7 +150,7 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
     }
     if (moves) travel('close', from, update)
     else update()
-    if ((history.state as Entry)?.shot) history.back()
+    leaveShot()
   }
 
   const onPop = useRef<(event: PopStateEvent) => void>(() => {})

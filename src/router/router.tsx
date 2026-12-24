@@ -221,13 +221,23 @@ function openSheet(slug: string, url: string) {
   setHead(route.head(params, new URLSearchParams()), pathname)
 }
 
+/** Whether the screenshot viewer's own step back is still under way: its entry then still looks like the current one. */
+let leavingShot = false
+
+/** The viewer closed: take its entry off the history. */
+export function leaveShot() {
+  if (!(history.state as Entry)?.shot) return
+  leavingShot = true
+  history.back()
+}
+
 /** Close the sheet at once and take its entry off the history. onPop finds the page where it was. */
 export function closeSheet() {
   if (!state.sheet) return
   setState({ ...state, sheet: null })
   setHead(state.route.head(state.params, state.search), state.pathname)
   // Forward can lead onto the entry of a screenshot that was closed with Back: the sheet's own entry lies under it.
-  history.go((history.state as Entry)?.shot ? -2 : -1)
+  history.go((history.state as Entry)?.shot && !leavingShot ? -2 : -1)
 }
 
 function onHashChange() {
@@ -236,6 +246,7 @@ function onHashChange() {
 }
 
 async function onPop(event: PopStateEvent) {
+  leavingShot = false
   const legacy = legacyTarget()
   if (legacy) {
     void navigate(legacy, { replace: true })
