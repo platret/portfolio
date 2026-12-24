@@ -399,7 +399,7 @@ export const apps: App[] = [
       },
       {
         file: 'images/apps/backstage/04-control.jpg',
-        alt: 'The menu bar panel three times. Working: a live picture of the hidden desktop, with Claude Code acting, Codex waiting and Grok Build idle. Stopped: a Resume button. You have control: the agent waits, and a Give Back button',
+        alt: 'The menu bar panel three times, each with a live picture of the hidden desktop, where a sauna booking app is being tested. Working: Claude Code acting, Codex waiting and Grok Build idle. Stopped: a Resume button. You have control: the agent waits, and a Give Back button',
         frame: 'none',
         width: 1600,
         height: 1000,
