@@ -14,7 +14,7 @@ export type AppShot = {
   /** Required. What is on the screen, in one sentence, for people who cannot see it. */
   alt: string
   frame: ShotFrame
-  /** One sentence shown under the frame. Leave out for no caption. */
+  /** One sentence of 40 to 85 characters under the frame: what the picture proves. All pictures of an app have one, or none. */
   caption?: string
   /** Pixel size. Needed only when it differs from the frame default
    *  (phone 900x1956, browser 1440x900, desktop 1600x1000) and always for frame 'none'. */
@@ -331,10 +331,34 @@ export const apps: App[] = [
       code: { label: 'Read the solver', url: 'https://github.com/platret/ROCHADE/tree/main/packages/shared/src/solver' },
     },
     screenshots: [
-      { file: 'images/rochade/web.jpg', alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses', frame: 'browser' },
-      { file: 'images/rochade/mein-umzug.jpg', alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist', frame: 'phone', width: 603, height: 1311 },
-      { file: 'images/rochade/siedlung.jpg', alt: 'ROCHADE iPhone app: the estate view with the renovation phases as a timeline', frame: 'phone', width: 603, height: 1311 },
-      { file: 'images/apps/rochade/04-planner.jpg', alt: 'ROCHADE browser prototype: “Rochade planen” with three steps and the key figures of a fictional estate', frame: 'browser' },
+      {
+        file: 'images/rochade/web.jpg',
+        alt: 'ROCHADE website: “Sanieren, ohne jemanden rauszuwerfen” above a live plan of three houses',
+        frame: 'browser',
+        caption: 'The website, with a live plan of three houses.',
+      },
+      {
+        file: 'images/rochade/mein-umzug.jpg',
+        alt: 'ROCHADE iPhone app: a resident’s move with status, dates and checklist',
+        frame: 'phone',
+        width: 603,
+        height: 1311,
+        caption: 'A resident’s move in the iPhone app: status, dates and next steps.',
+      },
+      {
+        file: 'images/rochade/siedlung.jpg',
+        alt: 'ROCHADE iPhone app: the estate view with the renovation phases as a timeline',
+        frame: 'phone',
+        width: 603,
+        height: 1311,
+        caption: 'The estate in the iPhone app, with the renovation as a timeline.',
+      },
+      {
+        file: 'images/apps/rochade/04-planner.jpg',
+        alt: 'ROCHADE browser prototype: “Rochade planen” with three steps and the key figures of a fictional estate',
+        frame: 'browser',
+        caption: 'The browser prototype plans in three steps, here for a fictional estate.',
+      },
     ],
   },
 
@@ -562,14 +586,64 @@ export const apps: App[] = [
         frame: 'desktop',
         width: 1600,
         height: 1077,
+        caption: 'An agent wants to change one line. The edit waits for Deny or Allow.',
       },
-      { file: 'images/apps/switchboard/02-web-overview-dark.jpg', alt: 'The board with nine agents in three projects, three of them working', frame: 'desktop', width: 1600, height: 1384 },
-      { file: 'images/apps/switchboard/03-web-chat.jpg', alt: 'A finished chat with tool steps, markdown and two code blocks', frame: 'desktop', width: 1600, height: 1301 },
-      { file: 'images/apps/switchboard/04-web-palette.jpg', alt: 'The command palette open over the board, listing agents with role and project', frame: 'desktop', width: 1600, height: 1046 },
-      { file: 'images/apps/switchboard/05-web-light.jpg', alt: 'Light theme: an agent mid answer with the live activity line and a queued message', frame: 'desktop', width: 1600, height: 1150 },
-      { file: 'images/apps/switchboard/06-ios-home.jpg', alt: 'Native iPhone app: home of a project with five agents and their status lamps', frame: 'phone', width: 782, height: 1700 },
-      { file: 'images/apps/switchboard/07-ios-chat.jpg', alt: 'Native iPhone app: a chat with a tool step, markdown and code blocks', frame: 'phone', width: 782, height: 1700 },
-      { file: 'images/apps/switchboard/08-ios-approvals.jpg', alt: 'Native iPhone app: the approvals tray asking to allow an edit', frame: 'phone', width: 782, height: 1700 },
+      {
+        file: 'images/apps/switchboard/02-web-overview-dark.jpg',
+        alt: 'The board with nine agents in three projects, three of them working',
+        frame: 'desktop',
+        width: 1600,
+        height: 1384,
+        caption: 'The board: nine agents in three projects, three of them working.',
+      },
+      {
+        file: 'images/apps/switchboard/03-web-chat.jpg',
+        alt: 'A finished chat with tool steps, markdown and two code blocks',
+        frame: 'desktop',
+        width: 1600,
+        height: 1301,
+        caption: 'A finished chat, with the agent’s steps and its code.',
+      },
+      {
+        file: 'images/apps/switchboard/04-web-palette.jpg',
+        alt: 'The command palette open over the board, listing agents with role and project',
+        frame: 'desktop',
+        width: 1600,
+        height: 1046,
+        caption: 'The command palette lists the agents, each with its role and project.',
+      },
+      {
+        file: 'images/apps/switchboard/05-web-light.jpg',
+        alt: 'Light theme: an agent mid answer with the live activity line and a queued message',
+        frame: 'desktop',
+        width: 1600,
+        height: 1150,
+        caption: 'The light theme: an agent is still writing, and a message waits its turn.',
+      },
+      {
+        file: 'images/apps/switchboard/06-ios-home.jpg',
+        alt: 'Native iPhone app: home of a project with five agents and their status lamps',
+        frame: 'phone',
+        width: 782,
+        height: 1700,
+        caption: 'The iPhone app: one project and its five agents.',
+      },
+      {
+        file: 'images/apps/switchboard/07-ios-chat.jpg',
+        alt: 'Native iPhone app: a chat with a tool step, markdown and code blocks',
+        frame: 'phone',
+        width: 782,
+        height: 1700,
+        caption: 'A chat on the iPhone: the agent ran the tests and says what failed.',
+      },
+      {
+        file: 'images/apps/switchboard/08-ios-approvals.jpg',
+        alt: 'Native iPhone app: the approvals tray asking to allow an edit',
+        frame: 'phone',
+        width: 782,
+        height: 1700,
+        caption: 'On the iPhone, too, an edit waits for Deny or Allow.',
+      },
     ],
   },
   {
@@ -603,7 +677,14 @@ export const apps: App[] = [
       code: { label: 'Read the provider file', url: 'https://github.com/platret/Smartii/blob/main/lib/providers.js' },
     },
     screenshots: [
-      { file: 'images/apps/smartii/02-settings-providers.jpg', alt: 'Smartii settings page: pick a provider and add an API key', frame: 'desktop', width: 1440, height: 900 },
+      {
+        file: 'images/apps/smartii/02-settings-providers.jpg',
+        alt: 'Smartii settings page: pick a provider and add an API key',
+        frame: 'desktop',
+        width: 1440,
+        height: 900,
+        caption: 'The settings page: pick a provider and add an API key.',
+      },
     ],
   },
 ]

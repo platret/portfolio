@@ -108,7 +108,12 @@ for (const app of apps) {
   }
 
   if (!/^#[0-9a-f]{6}$/.test(app.card.tint)) errors.push(`${who}: card.tint "${app.card.tint}" must be a six-digit hex colour.`)
-  if (app.card.cover && !app.screenshots.some((shot) => shot.file === app.card.cover)) errors.push(`${who}: card.cover "${app.card.cover}" is not one of its screenshots.`)
+  for (const key of ['cover', 'small'] as const) {
+    const file = app.card[key]
+    if (file && !app.screenshots.some((shot) => shot.file === file)) errors.push(`${who}: card.${key} "${file}" is not one of its screenshots.`)
+  }
+  const captions = app.screenshots.filter((shot) => shot.caption?.trim()).length
+  if (captions > 0 && captions < app.screenshots.length) errors.push(`${who}: ${captions} of its ${app.screenshots.length} screenshots have a caption. Give all of them one, or none.`)
 
   if (!existsSync(pub(ogAppPath(app.slug)))) errors.push(`${who}: no share card. Draw it: npm run og -- ${app.slug}`)
 
