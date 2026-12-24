@@ -10,7 +10,7 @@ type Props = {
   live?: boolean
   /** Read the pictures out. Off where the text beside them already says what the app is. */
   described?: boolean
-  /** Show the app's first wide screenshot instead of its cover: the one that still reads on a phone. */
+  /** Show the screenshot for small cards (card.small, else the first wide one) instead of its cover: the one that still reads on a phone. */
   first?: boolean
   /** The picture is on the first screen of the page: load it at once, at the width given here (content/pictures.ts). */
   eager?: string

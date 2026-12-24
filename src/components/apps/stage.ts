@@ -5,9 +5,9 @@ import type { App, AppShot } from '../../content/apps.ts'
 // strips link them. The full file is only for the viewer (ShotViewer) and for the link to the image itself.
 
 /** The app's pictures on a stage: a wide `cover`, with the last phone in front of it when there is one;
- *  or no cover and up to three phones. `first` takes the first wide screenshot instead of card.cover. */
+ *  or no cover and up to three phones. `first` takes the one for small cards, card.small or the first wide screenshot, instead of card.cover. */
 export function stageShots(app: App, first = false): { cover?: AppShot; phones: AppShot[] } {
-  const chosen = first ? undefined : app.screenshots.find((shot) => shot.file === app.card.cover)
+  const chosen = app.screenshots.find((shot) => shot.file === (first ? app.card.small : app.card.cover))
   const cover = chosen ?? app.screenshots.find((shot) => shot.frame !== 'phone')
   const phones = app.screenshots.filter((shot) => shot.frame === 'phone')
   return cover && cover.frame !== 'phone' ? { cover, phones: phones.slice(-1) } : { phones: phones.slice(0, 3) }

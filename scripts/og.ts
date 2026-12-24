@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { stageShots } from '../src/components/apps/stage.ts'
 import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, type App, type AppShot } from '../src/content/apps.ts'
 import { pressPage } from '../src/content/nav.ts'
 import { site } from '../src/content/site.ts'
@@ -64,7 +65,7 @@ const shotSize = (shot: AppShot) =>
 /** The right half of an app card: up to two phones, or one wide screenshot that runs off the corner. */
 function showcase(app: App): string {
   const phones = app.screenshots.filter((shot) => shot.frame === 'phone').slice(0, 2)
-  const wide = app.screenshots.find((shot) => shot.frame !== 'phone')
+  const wide = stageShots(app, true).cover
   if (app.screenshots[0]?.frame === 'phone' || (!wide && phones.length)) {
     return phones
       .map((shot, i) => {

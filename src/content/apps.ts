@@ -65,7 +65,8 @@ export type App = {
   /** True when the icon file has the clear margin of a Mac icon around its shape: the shape is 206 px of a
    *  256 px file, or the same share of a smaller one. The site then fills the tile with the shape. */
   iconMargin?: boolean
-  /** Any number, including none. Order is display order. */
+  /** Any number, including none. Order is display order: first the app doing its job, then the next most telling
+   *  screen, then setup and extras. Pictures of the app's website come after those of the app. */
   screenshots: AppShot[]
   /** The app's big card on the Apps page, and its colour wherever its screens are shown. */
   card: AppCardLook
@@ -106,6 +107,9 @@ export type AppCardLook = {
   light?: boolean
   /** `file` of the screenshot to show. Defaults to the first wide one, then to the phones. */
   cover?: string
+  /** `file` of the wide screenshot for the phone's cards and the share card, where only a picture with large type
+   *  can be read. Defaults to the first wide one. */
+  small?: string
 }
 
 export type AppFilm = {
@@ -393,7 +397,7 @@ export const apps: App[] = [
     installCommand: 'brew trust platret/tap && brew install --cask platret/tap/backstage',
     isPrivateRepo: false,
     icon: 'images/apps/backstage/icon.png',
-    card: { tint: '#3b0b16', light: true, cover: 'images/apps/backstage/02-stage.jpg' },
+    card: { tint: '#3b0b16', light: true, cover: 'images/apps/backstage/02-stage.jpg', small: 'images/apps/backstage/01-hero.jpg' },
     film: {
       file: 'images/apps/backstage/launch.mp4',
       poster: 'images/apps/backstage/launch-poster.jpg',
@@ -411,24 +415,18 @@ export const apps: App[] = [
     },
     screenshots: [
       {
-        file: 'images/apps/backstage/01-hero.jpg',
-        alt: 'Backstage website between two red velvet curtains: “A hidden second user on your Mac, for AI.” with a Download for Mac button, a link to the film, and a MacBook where a speech is being written',
-        frame: 'browser',
-        caption: 'The whole idea in one line, on a stage.',
-      },
-      {
-        file: 'images/apps/backstage/02-stage.jpg',
-        alt: '“That’s where your agent works.” above a MacBook whose desktop is drawn aside like a curtain. Behind it a pointer labelled “Your agent” is about to press Book in a sauna booking app',
-        frame: 'browser',
-        caption: 'Behind my desktop, the agent clicks through the app it just built.',
-      },
-      {
         file: 'images/apps/backstage/04-control.jpg',
         alt: 'The menu bar panel three times, each with a live picture of the hidden desktop, where a sauna booking app is being tested. Working: Claude Code acting, Codex waiting and Grok Build idle. Stopped: a Resume button. You have control: the agent waits, and a Give Back button',
         frame: 'none',
         width: 1600,
         height: 1000,
         caption: 'The app’s menu bar panel: an agent at work, stopped by me, and with me in control.',
+      },
+      {
+        file: 'images/apps/backstage/02-stage.jpg',
+        alt: '“That’s where your agent works.” above a MacBook whose desktop is drawn aside like a curtain. Behind it a pointer labelled “Your agent” is about to press Book in a sauna booking app',
+        frame: 'browser',
+        caption: 'Behind my desktop, the agent clicks through the app it just built.',
       },
       {
         file: 'images/apps/backstage/06-try.jpg',
@@ -441,6 +439,12 @@ export const apps: App[] = [
         alt: '“Set it up once. Then just ask.” with the first four of six steps, beside the setup window that explains how to log in to the second account',
         frame: 'browser',
         caption: 'Setup creates the second account and checks each step.',
+      },
+      {
+        file: 'images/apps/backstage/01-hero.jpg',
+        alt: 'Backstage website between two red velvet curtains: “A hidden second user on your Mac, for AI.” with a Download for Mac button, a link to the film, and a MacBook where a speech is being written',
+        frame: 'browser',
+        caption: 'The whole idea in one line, on a stage.',
       },
       {
         file: 'images/apps/backstage/05-private.jpg',
@@ -515,13 +519,6 @@ export const apps: App[] = [
         caption: 'The app at work: the grey words are its guess, and Tab takes them.',
       },
       {
-        file: 'images/apps/tabbit/02-demo.jpg',
-        video: 'images/apps/tabbit/02-demo.mp4',
-        alt: 'The Tabbit website: “AI autocomplete for your whole Mac.” above a mail draft being typed. The next words stand in grey after the cursor, with the orange bunny in front of them',
-        frame: 'browser',
-        caption: 'The website. On tabbit.alexplatret.com you can click into the mail and press Tab yourself.',
-      },
-      {
         file: 'images/apps/tabbit/03-rewrite.jpg',
         alt: 'Tabbit’s rewrite panel under a selected casual message, with tones from Professional to Simplify, and the message rewritten as a polite professional one',
         frame: 'none',
@@ -544,6 +541,13 @@ export const apps: App[] = [
         width: 1600,
         height: 1000,
         caption: 'Each app gets its own style: short in Slack, polite in Mail.',
+      },
+      {
+        file: 'images/apps/tabbit/02-demo.jpg',
+        video: 'images/apps/tabbit/02-demo.mp4',
+        alt: 'The Tabbit website: “AI autocomplete for your whole Mac.” above a mail draft being typed. The next words stand in grey after the cursor, with the orange bunny in front of them',
+        frame: 'browser',
+        caption: 'The website. On tabbit.alexplatret.com you can click into the mail and press Tab yourself.',
       },
     ],
   },
