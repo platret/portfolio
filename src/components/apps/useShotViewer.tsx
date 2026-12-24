@@ -28,6 +28,12 @@ const inWindow = (el: Element) => {
   return box.width > 0 && box.bottom > 0 && box.right > 0 && box.top < window.innerHeight && box.left < window.innerWidth
 }
 
+/** A film with sound must not play on under the viewer, which covers the window. In its own small window it is still seen. */
+const pauseFilms = () =>
+  document.querySelectorAll<HTMLVideoElement>('.film video').forEach((film) => {
+    if (document.pictureInPictureElement !== film) film.pause()
+  })
+
 /** Scroll a strip sideways to a frame that is not wholly in view. The page itself never moves. */
 export function bringIntoStrip(strip: HTMLElement, frame: Element, behavior: ScrollBehavior = 'auto') {
   const outer = strip.getBoundingClientRect()
@@ -105,6 +111,7 @@ export function useShotViewer(app: App, shots: AppShot[], strip: RefObject<HTMLE
     const from = thumb(i)
     if (isOpen.current || !from) return
     isOpen.current = true
+    pauseFilms()
     at.current = i
     since.current = performance.now()
     const previews = shots.map((_, n) => {
