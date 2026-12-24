@@ -157,8 +157,10 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   align-items: flex-start;
 /* A phone with larger text: an address in a caption is wider than half the screen. */
 @media (max-width: 17rem) { .press-shot__caption { overflow-wrap: anywhere; } }
+.press-shot {
+  display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem;
   /* The foot is part of the link, so a finger has 44px even beside the picture. */
   min-height: 2.75rem;
   padding-block: 0.25rem 1.25rem;
@@ -170,7 +172,10 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
-.press-shot svg { color: var(--color-ink); }
+/* The arrow stands at the end of the last line and takes no width from the lines above it: under a phone they are short.
+   The no-break space keeps the room for it with the last word. */
+.press-shot svg { flex: none; margin-left: -1rem; color: var(--color-ink); }
+.press-shot > span::after { content: '\00a0'; padding-right: 1.125rem; }
 .press-shot::after { content: ''; position: absolute; top: 0; left: 0; width: var(--shot, 100%); aspect-ratio: var(--shape); }
 /* The link is the picture and the line of facts: the ring goes around the picture. */
 .press-shot:focus-visible { outline: none; }
@@ -231,10 +236,18 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   .press-app__side { grid-column: span 4; grid-template-columns: minmax(0, 1fr); align-self: start; gap: 1.25rem; }
   .press-app__main { grid-column: 6 / -1; margin-top: 0; }
 }
-/* Five phones beside the card are narrower here than pixels and arrow together: the arrow goes to the short first line. */
-@media (min-width: 64rem) and (max-width: 71.99rem) {
-  .press-shots[data-phones="true"][data-count="5"] .press-shot { gap: 0; }
-  .press-shots[data-phones="true"][data-count="5"] .press-shot svg { margin-left: -0.5rem; }
+/* Beside the card there is no room for five phones in a row: three and two, the last with its words beside it as on a phone. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .press-shots[data-phones="true"][data-count="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .press-shots[data-phones="true"][data-count="5"] > li:last-child {
+    --shot: calc(50% - 0.5rem);
+    grid-column: span 2;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 1rem;
+  }
+  .press-shots[data-phones="true"][data-count="5"] > li:last-child > .press-shot__frame { grid-row: span 2; }
 }
 /* The card stays beside the texts and files it belongs to, where the window is tall enough for all of it: the longest
    (Tabbit) is 814px from 1280px of width and 862px below, under 80px of header. */
