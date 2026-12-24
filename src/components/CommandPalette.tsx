@@ -174,6 +174,8 @@ export function CommandPalette() {
       run(results[active])
     } else if (e.key === 'Escape') {
       e.preventDefault()
+      // One Escape closes one layer: the app sheet under the palette on a phone listens on the document.
+      e.stopPropagation()
       hide()
     } else if (e.key === 'Tab') {
       e.preventDefault()
