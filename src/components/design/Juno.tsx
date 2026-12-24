@@ -942,6 +942,10 @@ const css = `
   .jno-tag:not([data-hand="true"]), .jno-cta { font-size: max(.74cqi, 10px); }
   .jno-open, .jno-size { font-size: max(.68cqi, 10px); }
 }
+/* On the narrowest of these pages the status line would run into the Zurich label: set closer, it clears it. */
+@container (min-width: 900px) and (max-width: 1023px) {
+  .jno-open { letter-spacing: 0; }
+}
 
 /* ---------- the phone: recomposed */
 @container (max-width: 700px) {
