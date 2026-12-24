@@ -83,7 +83,9 @@ export function useTravel(perColumn?: number) {
   /** Brings the globe into view if the marked place would not be seen. Says whether the page moves. */
   const show = () => {
     const box = map.current?.getBoundingClientRect()
-    const disc = map.current?.querySelector('.globe')?.getBoundingClientRect()
+    // Without a live globe there is only the still picture, and nothing gets marked on it:
+    // the page stays with the list.
+    const disc = map.current?.querySelector('.globe[data-live]')?.getBoundingClientRect()
     if (!box || !disc) return false
     // The place turns to the middle of the disc and its tag stands above it. Both have to be clear
     // of the header at the top (its height is the map's scroll margin, see travel.css) and of the
