@@ -29,3 +29,15 @@ export function copiesOf(app: App, shot: AppShot, width: number): ShotCopy[] {
 
 /** The srcset of those copies. `url` turns a path under public/ into an address. */
 export const copySet = (copies: ShotCopy[], url: (path: string) => string): string => copies.map((copy) => `${url(copy.file)} ${copy.width}w`).join(', ')
+
+type Size = { width: number; height: number }
+
+/** The width a frame of a strip (ShotStrip) is drawn at, for the browser to pick a copy by: the sums index.css does.
+ *  scripts/preload.ts asks for the first picture of a page with the same words. */
+export function stripSizes(shots: Size[], i: number, wide: boolean, column = false): string {
+  if (!wide) return 'clamp(200px, 16.5vw, 248px)'
+  if (shots.length === 1) return 'min(68rem, 94vw)'
+  const aspect = shots[i].width / shots[i].height
+  const ratio = Math.min(...shots.map((shot) => shot.height / shot.width))
+  return `min(calc(${column ? 'min(44rem, 46vw)' : 'min(60rem, 74vw)'} * ${(ratio * aspect).toFixed(3)}), ${(40 * aspect).toFixed(1)}rem)`
+}

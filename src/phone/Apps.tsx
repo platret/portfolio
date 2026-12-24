@@ -31,9 +31,9 @@ export default function Apps() {
         <KindFilter current={current} />
       </div>
       <ul ref={list} className="mt-7 space-y-14 px-4">
-        {shown.map((app) => (
+        {shown.map((app, i) => (
           <li key={app.slug}>
-            <AppEntry app={app} />
+            <AppEntry app={app} eager={i === 0} />
           </li>
         ))}
       </ul>

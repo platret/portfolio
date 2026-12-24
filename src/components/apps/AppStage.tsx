@@ -12,11 +12,13 @@ type Props = {
   described?: boolean
   /** Show the app's first wide screenshot instead of its cover: the one that still reads on a phone. */
   first?: boolean
+  /** The picture is on the first screen of the page: load it at once, at the width given here (content/pictures.ts). */
+  eager?: string
   className?: string
 }
 
 /** A screenshot from the copy that fits the size it is drawn at. The original is the last choice when it is wider than every copy. */
-function Still({ app, shot, described }: { app: App; shot: AppShot; described: boolean }) {
+function Still({ app, shot, described, eager }: { app: App; shot: AppShot; described: boolean; eager?: string }) {
   const { width, height } = shotSize(shot)
   const copies = copiesOf(app, shot, width)
   const sources = copies.some((copy) => copy.width === width) ? copies : [...copies, { file: shot.file, width }]
@@ -25,11 +27,12 @@ function Still({ app, shot, described }: { app: App; shot: AppShot; described: b
       src={asset(shot.file)}
       srcSet={sources.map((source) => `${asset(source.file)} ${source.width}w`).join(', ')}
       // The width it has in the layout, where the browser can tell; otherwise the most it can be.
-      sizes={shot.frame === 'phone' ? 'auto, 14rem' : 'auto, 90vw'}
+      sizes={eager ?? (shot.frame === 'phone' ? 'auto, 14rem' : 'auto, 90vw')}
       alt={described ? shot.alt : ''}
       width={width}
       height={height}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       className="block h-auto w-full"
     />
@@ -39,9 +42,9 @@ function Still({ app, shot, described }: { app: App; shot: AppShot; described: b
 /** An app's real screens on its own colour, standing on the bottom edge of whatever box it is put in.
  *  With a wide screenshot: the window, and one phone in front of it when the app has one.
  *  With phone screenshots only: up to three phones side by side. The box sets the height and clips. */
-export function AppStage({ app, live = false, described = false, first = false, className = '' }: Props) {
+export function AppStage({ app, live = false, described = false, first = false, eager, className = '' }: Props) {
   const { cover, phones } = stageShots(app, first)
-  const still = (shot: AppShot) => <Still app={app} shot={shot} described={described} />
+  const still = (shot: AppShot) => <Still app={app} shot={shot} described={described} eager={shot === cover ? eager : undefined} />
 
   return (
     <div className={`stage ${className}`}>

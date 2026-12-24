@@ -3,11 +3,12 @@ import type { App, AppShot } from '../content/apps'
 import { ShotVideo } from '../components/apps/ShotVideo'
 import { copiesOf, copySet } from '../components/apps/stage'
 import { bringIntoStrip, useShotViewer } from '../components/apps/useShotViewer'
+import { SIZES } from '../content/pictures'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { shotSize } from '../lib/apps'
 import { asset } from '../lib/paths'
 
-function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string }) {
+function Row({ app, shots, label, first }: { app: App; shots: AppShot[]; label: string; first: boolean }) {
   const phone = shots[0].frame === 'phone'
   const ref = useRef<HTMLUListElement>(null)
   const viewer = useShotViewer(app, shots, ref)
@@ -21,13 +22,14 @@ function Row({ app, shots, label }: { app: App; shots: AppShot[]; label: string 
           const image = (
             <img
               data-shot={i}
-              sizes={phone ? 'min(58vw, 15rem)' : '84vw'}
+              sizes={phone ? SIZES.phoneShot : SIZES.wideShot}
               srcSet={copySet(copies, asset)}
               src={asset(copies[0].file)}
               alt={shot.alt}
               width={width}
               height={height}
               loading={i < 2 ? 'eager' : 'lazy'}
+              fetchPriority={first && i === 0 ? 'high' : undefined}
               decoding="async"
               className="block h-auto w-full object-cover object-top"
               // Wide shots of different heights share one shape, so the row has one lower edge. A tap opens them whole.
@@ -77,8 +79,8 @@ export function Shots({ app }: { app: App }) {
   const wide = app.screenshots.filter((shot) => shot.frame !== 'phone')
   return (
     <div className="flex flex-col gap-11">
-      {phones.length > 0 && <Row app={app} shots={phones} label="phone screenshots" />}
-      {wide.length > 0 && <Row app={app} shots={wide} label="wide screenshots" />}
+      {phones.length > 0 && <Row app={app} shots={phones} label="phone screenshots" first />}
+      {wide.length > 0 && <Row app={app} shots={wide} label="wide screenshots" first={phones.length === 0} />}
     </div>
   )
 }

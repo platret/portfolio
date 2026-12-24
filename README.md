@@ -108,6 +108,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
 - `scripts/press.ts`: the press kit's zips and the size of every download, for `src/components/press`
 - `scripts/shots.ts`: draws the WebP copies the site serves instead of the full screenshots, icons, film posters and the pictures of my own (`npm run shots`). How wide they are is in `src/components/apps/stage.ts` for screenshots and in `src/content/pictures.ts` for the rest
+- `scripts/preload.ts`: writes into each page's HTML which code, styles and top picture that page needs, for the desktop and for the phone, so the browser fetches them at once instead of finding them one after the other. A new page gets this once it is in `PAGE_FILES` there. When the picture at the top of a page changes, change it here too: the console says "preloaded but not used" when the two differ
 - `scripts/globe.ts`: bakes the globe's files from `travel.ts` and world-atlas (`npm run globe`)
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
 

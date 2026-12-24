@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { headers } from './scripts/headers.ts'
 import { pressKits } from './scripts/press.ts'
+import { preload } from './scripts/preload.ts'
 import { seo } from './scripts/seo.ts'
 
 // Libraries get chunks of their own: they change far less often than the site, so a content
@@ -16,7 +17,7 @@ const VENDOR: [name: string, test: RegExp][] = [
 
 export default defineConfig({
   base: '/',
-  plugins: [react(), tailwindcss(), pressKits(), seo(), headers()],
+  plugins: [react(), tailwindcss(), pressKits(), seo(), preload(), headers()],
   build: {
     // three is one library in one chunk of about 540 kB (133 kB gzipped) that only the globe asks
     // for, after the page is up. It cannot be made smaller by splitting, so the warning starts above it.

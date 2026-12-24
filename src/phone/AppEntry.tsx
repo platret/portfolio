@@ -2,17 +2,18 @@ import { AppIcon } from '../components/apps/AppIcon'
 import { AppStage } from '../components/apps/AppStage'
 import { RichText } from '../components/RichText'
 import { KIND_LABEL, type App } from '../content/apps'
+import { SIZES } from '../content/pictures'
 import { Link } from '../router/router'
 import { NAME, OutButton, QUIET, TEXT } from './ui'
 
 /** One app in a list, always the same way: its picture, its icon and name, one line, its buttons.
- *  The picture and the name open the app's sheet. */
-export function AppEntry({ app }: { app: App }) {
+ *  The picture and the name open the app's sheet. `eager` is for the one on the first screen. */
+export function AppEntry({ app, eager = false }: { app: App; eager?: boolean }) {
   return (
     <article>
       <Link to={`/apps/${app.slug}`} className="press press--big group block">
         <span className="block overflow-hidden rounded-[1.375rem]" style={{ backgroundColor: app.card.tint }}>
-          <AppStage app={app} first className="h-[57vw] pt-3" />
+          <AppStage app={app} first eager={eager ? SIZES.wideShot : undefined} className="h-[57vw] pt-3" />
         </span>
         <span className="mt-4 flex items-center gap-3.5 px-1">
           <AppIcon app={app} size={56} className="w-[3.25rem]" />
