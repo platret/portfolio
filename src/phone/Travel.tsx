@@ -43,6 +43,9 @@ export function Travel() {
               {travelText.key.symbol}
             </li>
           </ul>
+          <p className="travel-hint" aria-hidden="true">
+            {travelText.hint}
+          </p>
         </div>
       </div>
 
