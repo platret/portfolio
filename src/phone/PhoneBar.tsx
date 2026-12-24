@@ -26,7 +26,7 @@ export function PhoneBar() {
               <Link to={item.to} aria-current={on ? (pathname === item.to ? 'page' : 'true') : undefined} className={`phone-bar__item ${on ? 'text-ink' : 'text-[#f2f0eb]'}`}>
                 {item.id === 'home' ? (
                   <>
-                    <Blade className={`size-[1.6rem] ${on ? '' : 'text-[#ff4a17]'}`} />
+                    <Blade className={`size-[min(1.6rem,8vw)] ${on ? '' : 'text-[#ff4a17]'}`} />
                     <span className="sr-only">Alex, home</span>
                   </>
                 ) : (
