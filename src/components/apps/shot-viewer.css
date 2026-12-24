@@ -152,6 +152,8 @@ html[data-shot-travel] * { view-transition-name: none !important; }
 html[data-shot-travel] [data-shot-travels] { view-transition-name: shot !important; }
 html[data-shot-travel] [data-site-cursor] { view-transition-name: shot-cursor !important; }
 html[data-shot-travel]::view-transition { pointer-events: none; }
+/* The page takes part here, so its ground can fade. For the trips of an app's icon it does not (app-icon.css). */
+html[data-shot-travel] { view-transition-name: root; }
 
 html[data-shot-travel]::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
 html[data-shot-travel]::view-transition-new(root) { animation: shot-ground 0.2s linear both; mix-blend-mode: normal; }
