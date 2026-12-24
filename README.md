@@ -23,7 +23,7 @@ npm run dev
 | `/history` | The timeline: a dock of years, the year turning on the left, cards on the right | `src/pages/History.tsx` |
 | `/competitions` | A dock of results, then ICT Skills Battle, Regionals, ZentralHack, the national final and Youngpreneurs | `src/pages/Competitions.tsx` |
 | `/about` | About and Now | `src/pages/About.tsx` |
-| `/press` | Press kit: for each app two texts to copy, its icon, screenshots and links, and one zip with all of it. `/press#<slug>` jumps to an app. Not in the header: the footer and every app page link to it | `src/pages/Press.tsx` |
+| `/press` | Press kit: for each app its line and two texts to copy, its icon, screenshots and links, and one zip with all of it. `/press#<slug>` jumps to an app. Not in the header: the footer and every app page link to it | `src/pages/Press.tsx` |
 | anything else | Not found, rendered in place, with a dot to catch (`src/components/DotChase.tsx`) | `src/pages/NotFound.tsx` |
 
 Contact is not a page. It is the footer, which closes every page (`#contact`).

@@ -43,6 +43,11 @@ export function CopyText({ title, app, text, large = false }: { title: string; a
           <span aria-hidden="true" className="press-copy__words">
             {(Object.keys(WORDS) as State[]).map((key) => (
               <span key={key} data-on={key === state}>
+                {key === 'copied' && (
+                  <svg viewBox="0 0 20 20" className="press-copy__check" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m4.5 10.5 3.75 3.75 7.25-8" />
+                  </svg>
+                )}
                 {WORDS[key]}
               </span>
             ))}

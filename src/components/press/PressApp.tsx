@@ -108,6 +108,7 @@ export function PressApp({ app, children }: { app: App; children?: ReactNode }) 
       </div>
 
       <div className="press-app__main">
+        <CopyText title="One line" app={app.name} text={app.tagline} large />
         <CopyText title="Short text" app={app.name} text={text.short} large />
         <CopyText title="Long text" app={app.name} text={text.long} />
         <div>
