@@ -170,7 +170,9 @@ export function CommandPalette() {
     window.setTimeout(command.run, 60)
   }
 
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+  function onKeyDown(e: KeyboardEvent<HTMLElement>) {
+    // Enter on the Close button is the button's own.
+    if (e.key === 'Enter' && e.target !== inputRef.current) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setActive((i) => (results.length ? (i + 1) % results.length : 0))
@@ -212,6 +214,11 @@ export function CommandPalette() {
             initial={{ opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+            onKeyDown={onKeyDown}
+            // A press on anything but the field or a button must not take the focus out of the field: the keys work from there.
+            onMouseDown={(e) => {
+              if (!(e.target as HTMLElement).closest('input, button')) e.preventDefault()
+            }}
           >
             <div className="flex items-center gap-3 border-b border-paper/10 px-4">
               <span aria-hidden="true" className="text-accent">›</span>
@@ -229,7 +236,6 @@ export function CommandPalette() {
                   setQuery(e.target.value)
                   setActive(0)
                 }}
-                onKeyDown={onKeyDown}
                 placeholder="Jump to a page, find an app…"
                 spellCheck={false}
                 autoComplete="off"
