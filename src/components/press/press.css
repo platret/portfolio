@@ -180,6 +180,8 @@
   .press-app__side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2rem; }
   .press-card { padding: 1.75rem; }
   .press-shots[data-phones="true"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Five phones stand in one row too, so none is left alone under the others. */
+  .press-shots[data-phones="true"][data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .press-shots:not([data-phones="true"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .press-shots:not([data-phones="true"]) > li { grid-column: span 3; }
   .press-shots[data-count="1"]:not([data-phones="true"]) > li { grid-column: 1 / -1; }
@@ -197,7 +199,7 @@
   .press-app__main { grid-column: 6 / -1; margin-top: 0; }
 }
 /* The card stays beside the texts and files it belongs to, where the window is tall enough for all of it. */
-@media (min-width: 64rem) and (min-height: 53rem) {
+@media (min-width: 64rem) and (min-height: 54rem) {
   .press-app__side { position: sticky; top: calc(var(--header-h) + 1rem); }
 }
 
