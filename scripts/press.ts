@@ -32,7 +32,7 @@ const kitFiles = (app: App): Omit<PressFiles, 'zip'> => {
     }),
     shots: kitShots(app).map((shot) => measured(shot.caption ?? shot.alt, shot.file, `${app.slug}-${basename(shot.file)}`)),
     card: measured('Share card', ogAppPath(app.slug), `${app.slug}-share-card.jpg`),
-    film: app.film && measured(`Launch film, ${app.film.length}`, app.film.file, `${app.slug}-film.mp4`),
+    film: app.film && { ...measured(`Launch film, ${app.film.length}`, app.film.file, `${app.slug}-film.mp4`), note: press[app.slug]?.filmNote },
   }
 }
 
@@ -58,6 +58,7 @@ function kitText(app: App): string {
     `SHORT TEXT\n${press[app.slug].short}`,
     `LONG TEXT\n${press[app.slug].long}`,
     `SCREENSHOTS\n${files.shots.map((shot) => `${shot.name}: ${shot.label}`).join('\n')}`,
+    ...(files.film?.note ? [`FILM\n${files.film.name}: ${files.film.note}`] : []),
     `USE\n${pressUse.purpose} ${pressUse.care}`,
     `This kit: ${SITE_ORIGIN}${pressPage.to}#${app.slug}`,
   ].join('\n\n') + '\n'

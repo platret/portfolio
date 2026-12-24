@@ -107,7 +107,7 @@ const aboutPage: Page = (base) => [
   list(travelRows(LABEL_POINTS).map((row) => escape(rowLabel(row)))),
 ]
 
-const download = (base: string, file: PressFile) => `<a href="${escape(`${base}/${file.file}`)}" download="${escape(file.name)}">${escape(file.label)}</a> (${escape(fileFacts(file))})`
+const download = (base: string, file: PressFile) => `<a href="${escape(`${base}/${file.file}`)}" download="${escape(file.name)}">${escape(file.label)}</a> (${escape(fileFacts(file))})${file.note ? `. ${escape(file.note)}` : ''}`
 
 /** The whole kit works as plain HTML too: every text to select, every file to download. Only the copy buttons are missing. */
 const pressKitPage: Page = (base) => {

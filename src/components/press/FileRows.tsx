@@ -16,6 +16,7 @@ export function FileRows({ files, label }: { files: PressFile[]; label: string }
             <span className="press-file__facts">{fileFacts(file)}</span>
             <Arrow to="down" className="h-4 w-4" />
           </a>
+          {file.note && <p className="press-file__note">{file.note}</p>}
         </li>
       ))}
     </ul>

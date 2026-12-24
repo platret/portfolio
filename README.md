@@ -72,6 +72,7 @@ Rules the check cannot see:
 - `price`, only when `apps.ts` says something about it. "Free and open source" is read from the status.
 - `icons`: square PNG files, largest first, never scaled up. Without it the kit offers the small icon the site shows.
 - `shots`: three to five of the app's screenshots. Without it the kit offers its first five.
+- `filmNote`: what in the film is staged, in the words of the app's own site. It stands under the film on the page and in the zip's text file.
 
 The zips are not in the repository. The build makes `press/<slug>.zip` from these files (`scripts/press.ts`), as it makes the sitemap, so they are always as new as the page; `npm run dev` makes them when they are asked for. The sizes on the page are measured from the files as well.
 

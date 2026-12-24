@@ -18,6 +18,8 @@ export type PressKit = {
   icons?: string[]
   /** `file` of three to five of the app's screenshots. Defaults to its first five. */
   shots?: string[]
+  /** What a writer has to know before showing the film, such as what in it is staged. In the words of the app's own site. */
+  filmNote?: string
 }
 
 export const MAX_KIT_SHOTS = 5
@@ -28,6 +30,8 @@ export const press: Record<string, PressKit> = {
       'Backstage is a free, open source Mac app that gives an AI agent a second macOS account. It stays signed in behind yours, with its own desktop, pointer and keyboard. The agent works back there and you get the answer with screenshots while you keep typing. Backstage is a fork of Atlas by InsaneArts.',
     long: 'An AI agent that tests an app has to open it, click and type, and normally it does that on the screen you are working on. Backstage gives it a second macOS account that stays signed in behind yours, with its own desktop, pointer and keyboard. You can watch it live from the menu bar, stop every agent with one click, or take control. The second account starts empty: no files, no sign-ins. It works with Claude Code, Codex, Grok Build, opencode and Pi, or any agent that can run a command. It prevents accidents, but it is not a sandbox against an agent that breaks the rules on purpose. Backstage is Alex’s fork of Atlas, an open-source project by InsaneArts, who had the idea and built the original.',
     icons: ['images/apps/backstage/icon-1024.png', 'images/apps/backstage/icon-512.png'],
+    // Word for word from the film section of backstage.alexplatret.com.
+    filmNote: 'This is real Claude Code on a demo app. The bug was planted, the run is sped up and shortened, and the pointers are drawn on top.',
   },
   tabbit: {
     short:
@@ -110,6 +114,8 @@ export type PressFile = {
   bytes: number
   width?: number
   height?: number
+  /** A sentence that belongs to the file and stands under it. */
+  note?: string
 }
 
 /** Everything there is to download for one app. */
