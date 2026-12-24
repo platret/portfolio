@@ -11,6 +11,7 @@ import { DUR, EASE_OUT } from '../lib/motion'
 import { asset } from '../lib/paths'
 import { navigate } from '../router/router'
 import { NowList } from '../sections/Now'
+import { Travel } from '../sections/Travel'
 
 const H2 = 'font-display text-[clamp(2.8rem,5.6vw,6.5rem)] leading-[0.86] tracking-[-0.05em]'
 
@@ -127,6 +128,8 @@ export default function About() {
             <NowList />
           </div>
         </div>
+
+        <Travel />
       </Sheet>
     </>
   )

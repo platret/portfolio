@@ -4,6 +4,7 @@ import { Link } from '../router/router'
 import { Clock } from '../sections/Now'
 import { StackList } from './AppBody'
 import { Portrait } from './Portrait'
+import { Travel } from './Travel'
 import { HEADING, NAME, PhoneHead, QUIET } from './ui'
 import { PAPER, usePageGround } from './usePageGround'
 
@@ -77,6 +78,8 @@ export default function About() {
             ))}
           </dl>
         </section>
+
+        <Travel />
       </div>
     </div>
   )

@@ -5,12 +5,17 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
+import { MAGIC, VERSION } from '../src/components/globe/format.ts'
+import type { AtlasHeader } from '../src/components/globe/format.ts'
+import { BAKED_HASH, LABEL_POINTS } from '../src/components/globe/points.ts'
 import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, SPOTLIGHT } from '../src/content/apps.ts'
 import { competitions, hackathon, programme } from '../src/content/competitions.ts'
 import { chapters, history } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
 import { ogAppPath, ogSitePath } from '../src/content/og.ts'
 import { site } from '../src/content/site.ts'
+import { places, travelHash } from '../src/content/travel.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = (path: string) => join(root, 'public', path)
@@ -186,7 +191,7 @@ const pages = new Set<string>(['/', ...nav.map((item) => item.to)])
 const anchors: Record<string, Set<string>> = {
   '/': new Set(['intro']),
   '/competitions': new Set<string>([...competitionIds, programme.id]),
-  '/about': new Set(['now']),
+  '/about': new Set(['now', 'travel']),
 }
 
 function checkLink(owner: string, to: string | undefined) {
@@ -211,6 +216,61 @@ history.forEach((item) => {
 site.now.forEach((item) => checkLink(`site.ts, now, ${item.label}`, item.to))
 checkLink('site.ts, status', site.status.to)
 
+// The places on the globe. The list in travel.ts and the baked files in public/globe/ must be the same age:
+// the globe is drawn from the files, the list on the page from travel.ts.
+
+const BAKE = 'Run `npm run globe` and commit public/globe/ and src/components/globe/points.ts.'
+{
+  const isos = new Set<string>()
+  const ids = new Set<string>()
+  for (const place of places) {
+    const who = `travel.ts, ${place.name || place.iso}`
+    if (!/^[A-Z]{2}$/.test(place.iso)) errors.push(`${who}: iso "${place.iso}" is not two capital letters.`)
+    if (isos.has(place.iso)) errors.push(`${who}: iso "${place.iso}" is used twice.`)
+    isos.add(place.iso)
+    if (!/^\d{3}$/.test(place.id)) errors.push(`${who}: id "${place.id}" is not a three digit Natural Earth id (keep leading zeros: '056').`)
+    if (ids.has(place.id)) errors.push(`${who}: id "${place.id}" is used twice.`)
+    ids.add(place.id)
+    if (!place.name.trim()) errors.push(`${who}: the name is empty.`)
+    if (place.kind === 'region' && !place.of) errors.push(`${who}: a region needs \`of\`, the country it belongs to.`)
+    if (place.kind !== 'region' && place.of) errors.push(`${who}: \`of\` is only for a region (kind: 'region').`)
+  }
+  const homes = places.filter((place) => place.status === 'home').length
+  if (homes !== 1) errors.push(`travel.ts: exactly one place is home, found ${homes}.`)
+
+  const hash = travelHash()
+  const atlasPath = pub('globe/atlas.bin')
+  if (!existsSync(atlasPath)) errors.push(`travel.ts: public/globe/atlas.bin does not exist. ${BAKE}`)
+  else {
+    let header: AtlasHeader | null = null
+    try {
+      const file = gunzipSync(readFileSync(atlasPath))
+      if (file.toString('latin1', 0, 4) !== MAGIC || file.readUInt32LE(4) !== VERSION) throw new Error('not this version')
+      header = JSON.parse(file.toString('utf8', 12, 12 + file.readUInt32LE(8))) as AtlasHeader
+    } catch {
+      errors.push(`travel.ts: public/globe/atlas.bin cannot be read as a baked globe of version ${VERSION}. ${BAKE}`)
+    }
+    if (header) {
+      if (header.hash !== hash) errors.push(`travel.ts: public/globe/atlas.bin was baked from another list of places (it says ${header.hash}, travel.ts is ${hash}). ${BAKE}`)
+      for (const place of places) {
+        const baked = header.places.find((entry) => entry.iso === place.iso)
+        const drawn = baked && (baked.draw === 'symbol' || (baked.draw === 'shape' && (baked.indices?.[1] ?? 0) > 0))
+        if (!drawn) errors.push(`travel.ts, ${place.name}: has no shape and no symbol in public/globe/atlas.bin, so the globe cannot show it. ${BAKE}`)
+      }
+    }
+  }
+  if (BAKED_HASH !== hash) errors.push(`travel.ts: src/components/globe/points.ts was baked from another list of places (it says ${BAKED_HASH}, travel.ts is ${hash}). ${BAKE}`)
+  for (const place of places) {
+    if (!LABEL_POINTS[place.iso]) errors.push(`travel.ts, ${place.name}: has no label point in src/components/globe/points.ts, so the list cannot show its distance. ${BAKE}`)
+  }
+  if (!existsSync(pub('globe/still.svg'))) errors.push(`travel.ts: public/globe/still.svg does not exist. ${BAKE}`)
+  else {
+    // The picture carries the list's fingerprint on its first element: the globe must not open on an older list than it turns into.
+    const drawnFrom = /<svg[^>]*\sdata-hash="([0-9a-f]+)"/.exec(readFileSync(pub('globe/still.svg'), 'utf8').slice(0, 400))?.[1]
+    if (drawnFrom !== hash) errors.push(`travel.ts: public/globe/still.svg was drawn from another list of places (it says ${drawnFrom ?? 'nothing'}, travel.ts is ${hash}). ${BAKE}`)
+  }
+}
+
 // Report
 
 for (const warning of warnings) console.warn(`warning  ${warning}`)
@@ -222,4 +282,4 @@ if (errors.length) {
 }
 
 const shots = apps.reduce((n, app) => n + app.screenshots.length, 0)
-console.log(`Content check passed: ${apps.length} apps, ${shots} screenshots${warnings.length ? `, ${warnings.length} ${warnings.length === 1 ? 'warning' : 'warnings'}` : ''}.`)
+console.log(`Content check passed: ${apps.length} apps, ${shots} screenshots, ${places.length} places on the globe${warnings.length ? `, ${warnings.length} ${warnings.length === 1 ? 'warning' : 'warnings'}` : ''}.`)

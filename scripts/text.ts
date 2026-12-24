@@ -10,6 +10,8 @@ import { chapters, history } from '../src/content/history.ts'
 import { nav } from '../src/content/nav.ts'
 import { RESULTS } from '../src/content/results.ts'
 import { roles, site } from '../src/content/site.ts'
+import { rowLabel, travelCounts, travelRows, travelText } from '../src/content/travel.ts'
+import { LABEL_POINTS } from '../src/components/globe/points.ts'
 
 export const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -95,6 +97,10 @@ const aboutPage: Page = (base) => [
   list(site.now.map((item) => `${escape(item.label)}: ${item.to ? link(base + item.to, item.value) : escape(item.value)}`)),
   h2('What I use'),
   list(site.facts.map((fact) => escape(`${fact.label}: ${fact.list.join(', ')}`))),
+  // The globe is a picture of this list. Same rows, same order, same words as the buttons on the page.
+  h2(travelText.label),
+  p(`${travelCounts().countries} ${travelText.heading.join(' ')} ${travelText.lead.join(' ')}`),
+  list(travelRows(LABEL_POINTS).map((row) => escape(rowLabel(row)))),
 ]
 
 const missingPage: Page = (base) => [h1('Nothing here.'), `<p>There is no page at this address. ${link(`${base}/`, 'Go to the home page')}</p>`]

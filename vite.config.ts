@@ -9,12 +9,17 @@ const VENDOR: [name: string, test: RegExp][] = [
   ['react', /node_modules\/(react|react-dom|scheduler)\//],
   ['motion', /node_modules\/(framer-motion|motion-dom|motion-utils)\//],
   ['gsap', /node_modules\/(gsap|lenis)\//],
+  // Only the globe on the About page uses three, and only through import(): it is never in the first download.
+  ['three', /node_modules\/three\//],
 ]
 
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss(), seo()],
   build: {
+    // three is one library in one chunk of about 540 kB (133 kB gzipped) that only the globe asks
+    // for, after the page is up. It cannot be made smaller by splitting, so the warning starts above it.
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         codeSplitting: { groups: VENDOR.map(([name, test]) => ({ name, test })) },
