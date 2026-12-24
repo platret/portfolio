@@ -129,7 +129,8 @@ export default function AppDetail({ params }: { params: Params }) {
               <RichParagraphs texts={app.description.split('\n\n')} skip={app.slug} />
             </div>
             {app.story && (
-              <dl className="mt-12 grid max-w-[62ch] gap-8 sm:grid-cols-2">
+              // Side by side only where each part still gets a readable line: this column is half the page.
+              <dl className="mt-12 grid gap-8 xl:grid-cols-2">
                 <div>
                   <dt className="label text-ink">What I built</dt>
                   <dd className="mt-2 text-[0.8rem] leading-[1.75] text-ink/70 md:text-sm">
