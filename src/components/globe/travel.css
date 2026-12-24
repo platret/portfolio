@@ -50,7 +50,7 @@
   visibility: hidden;
 }
 .travel-map:has(.globe[data-live]) .travel-hint { visibility: visible; }
-/* Under a small globe (the 1024 px page) the key and the hint do not fit on one line:
+/* Under a small globe (the 1024 px page, the phone) the key and the hint do not fit on one line:
    the hint then takes the second line on purpose, under the key's first word. */
 @container (max-width: 30rem) {
   .travel-hint {
@@ -62,6 +62,8 @@
 /* ---- the index on the desktop page: two columns of rows on hairlines ---- */
 
 .travel-index { position: relative; }
+/* The line above the rows stands on the rows' own edges: where their codes begin and their kilometres end. */
+.travel-head { padding-inline: 0.25rem; }
 
 .travel-rows {
   display: grid;
@@ -75,12 +77,14 @@
 
 .travel-row {
   display: grid;
-  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  /* The code's column is as narrow as home's orange chip allows: in the narrowest column
+     (the 1024 px page) "Hong Kong" needs the room for its note, "China". */
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.25rem;
   width: 100%;
   min-height: 2rem;
-  padding: 0 0.375rem 0 0.25rem;
+  padding: 0 0.25rem;
   color: #0b0b0b;
   font-family: var(--font-sans);
   font-size: 0.9375rem;

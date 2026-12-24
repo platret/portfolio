@@ -47,7 +47,7 @@ export function Travel() {
         <m.div
           ref={map}
           {...enter}
-          className="travel-map w-[min(100%,78svh)] justify-self-center lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-start lg:justify-self-end xl:col-span-7 xl:col-start-6"
+          className="travel-map w-[min(100%,78svh)] justify-self-center lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-end lg:justify-self-end xl:col-span-7 xl:col-start-6 xl:self-start"
         >
           <Globe ref={globe} tag="desktop" pressed={pressed} onMark={onMark} />
           <div className="travel-foot label mt-4 text-ink/60">
@@ -72,7 +72,7 @@ export function Travel() {
         </m.div>
 
         <m.div {...enter} className="travel-index lg:col-span-6 lg:row-start-2 lg:mt-12 lg:self-end xl:col-span-5">
-          <p className="label flex justify-between gap-4 pb-2.5 text-ink/60">
+          <p className="travel-head label flex justify-between gap-4 pb-2.5 text-ink/60">
             <span className="tabular-nums">
               {COUNTS.visited} visited, {COUNTS.home} home
             </span>
