@@ -88,6 +88,17 @@ const AREA_FAR_KM2 = 2500
  * goes for a spit of land that thin.
  */
 const SPUR_FAR_DEG = 0.25
+/**
+ * The same hair with one bank longer than the other: the coast runs out to a tip and comes back along
+ * its own line, but turns off before it is level with where it left, so the two points beside the tip
+ * are far apart and the rule above does not see it. It is drawn as one short dark stroke (the Outer
+ * Banks beside Chesapeake Bay). A tip sharper than FOLD_ANGLE whose shorter side ends nearer than
+ * this to the longer one is taken off. Islands under FOLD_KM2 keep their thin ends: there the thin end
+ * is the island (Long Island), not a slip of the thinning.
+ */
+const FOLD_FAR_DEG = 0.12
+const FOLD_ANGLE = 30
+const FOLD_KM2 = 25_000
 
 /** Longest edge of a fill triangle, in degrees: longer ones would cut the limb as a visible chord. */
 const MAX_EDGE_DEG = 3
@@ -879,6 +890,16 @@ function simplify(ring: Ring, far: number[]): Ring | null {
       out.push(ring[i])
       width.push(far[i] * SPUR_FAR_DEG)
     }
+  const large = areaKm2([ring]) >= FOLD_KM2
+  /** Is the coast folded back on itself at this tip (see FOLD_FAR_DEG)? */
+  const folded = (a: Pt, tip: Pt, b: Pt, limit: number) => {
+    const kx = Math.cos(tip[1] * RAD)
+    const [ax, ay, bx, by] = [(a[0] - tip[0]) * kx, a[1] - tip[1], (b[0] - tip[0]) * kx, b[1] - tip[1]]
+    const la = Math.hypot(ax, ay)
+    const lb = Math.hypot(bx, by)
+    const turn = Math.atan2(Math.abs(ax * by - ay * bx), ax * bx + ay * by)
+    return turn < FOLD_ANGLE * RAD && Math.min(la, lb) * Math.sin(turn) < limit
+  }
   // Hairs (see SPUR_FAR_DEG): a point whose two neighbours nearly meet is the tip of one. Take the
   // tip away and let the two neighbours become one point, and the next pair is looked at in turn,
   // so a hair is taken up from its tip to where its banks part.
@@ -898,6 +919,11 @@ function simplify(ring: Ring, far: number[]): Ring | null {
         width.push(w)
       }
       i = Math.max(0, Math.min(at, out.indexOf(a)))
+    } else if (large && width[i] > 0 && Math.abs(a[0] - b[0]) < 180 && Math.abs(a[0] - out[i][0]) < 180 && folded(a, out[i], b, (Math.min(width[i], width[before], width[after]) / SPUR_FAR_DEG) * FOLD_FAR_DEG)) {
+      // Only the tip goes; the points beside it have new neighbours now, so they are looked at again.
+      out.splice(i, 1)
+      width.splice(i, 1)
+      i = Math.max(0, i - 2)
     } else i++
   }
   if (out.length < 3) return null
@@ -997,9 +1023,7 @@ function forCutting(ring: Ring): V[] {
 
 const q = (deg: number) => Math.round(deg * QUANT)
 
-const landCount: number[] = []
-const landXY: number[] = []
-const landCoast: number[] = []
+const pieces: V[][] = []
 let fullCells = 0
 for (const poly of land)
   for (const ring of poly) {
@@ -1049,15 +1073,53 @@ for (const poly of land)
         }
         if (clean.length < 3) continue
         if (clean.length === 4 && clean.every((p) => p[2] === 0)) fullCells++
-        if (clean.length > 65535) throw new Error('a piece of land has more than 65,535 points')
-        landCount.push(clean.length)
-        for (const p of clean) {
-          landXY.push(p[0], p[1])
-          landCoast.push(p[2])
-        }
+        pieces.push(clean)
       }
     }
   }
+
+// Two pieces that meet along a cut must have the same points on it. Each edge is drawn as a straight
+// line, and a cut follows the curve of the globe: where one side has a point that the other side has
+// not, a crack a fraction of a pixel wide stays open between them and shows as a pale hair in the
+// land (inland of Chesapeake Bay, across Florida). So every piece gets its neighbour's points too.
+const onCut = [new Map<number, Set<number>>(), new Map<number, Set<number>>()] // per axis: the cut -> where on it there are points
+const cuts = [0, 1].map(() => new Set<number>())
+for (let deg = -180; deg <= 180; deg += CELL) for (const set of cuts) set.add(q(deg))
+/** Lon 180 and lon -180 are one cut. */
+const cutKey = (axis: number, value: number) => (axis === 0 && value === q(-180) ? q(180) : value)
+for (const piece of pieces)
+  for (const p of piece)
+    for (const axis of [0, 1]) {
+      if (!cuts[axis].has(p[axis])) continue
+      const key = cutKey(axis, p[axis])
+      if (!onCut[axis].has(key)) onCut[axis].set(key, new Set())
+      onCut[axis].get(key)!.add(p[1 - axis])
+    }
+
+const landCount: number[] = []
+const landXY: number[] = []
+const landCoast: number[] = []
+for (const piece of pieces) {
+  let count = 0
+  piece.forEach((p, i) => {
+    const after = piece[(i + 1) % piece.length]
+    const add = (x: number, y: number) => {
+      landXY.push(x, y)
+      landCoast.push(p[2])
+      count++
+    }
+    add(p[0], p[1])
+    for (const axis of [0, 1]) {
+      if (p[axis] !== after[axis] || !cuts[axis].has(p[axis])) continue
+      const [from, to] = [p[1 - axis], after[1 - axis]]
+      const between = [...onCut[axis].get(cutKey(axis, p[axis]))!].filter((v) => v > Math.min(from, to) && v < Math.max(from, to))
+      between.sort((a, b) => (from < to ? a - b : b - a))
+      for (const v of between) add(axis === 0 ? p[0] : v, axis === 0 ? v : p[1])
+    }
+  })
+  if (count > 65535) throw new Error('a piece of land has more than 65,535 points')
+  landCount.push(count)
+}
 
 // ---------- the graticule ----------
 
