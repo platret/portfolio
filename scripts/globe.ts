@@ -22,9 +22,9 @@ import { feature, merge, mesh } from 'topojson-client'
 import type { GeometryCollection, GeometryObject, Topology } from 'topojson-specification'
 import { homeCity, places, travelHash } from '../src/content/travel.ts'
 import type { Place } from '../src/content/travel.ts'
-import { CAMERA, CAP_DEG, CELL, FOCAL, HORIZON as HORIZON_Z, LIMB_FADE, MAGIC, QUANT, SYMBOL, VERSION, packInt16, pxPerRad, symbolSize } from '../src/components/globe/format.ts'
-import type { AtlasHeader, AtlasPlace, AtlasSections } from '../src/components/globe/format.ts'
-import { RAD, nearLimb, nudge, project, toSphere } from '../src/components/globe/view.ts'
+import { CAMERA, CAP_DEG, CELL, FOCAL, HORIZON as HORIZON_Z, LIMB_FADE, MAGIC, QUANT, SYMBOL, TAG_STEMS, VERSION, packInt16, pxPerRad, symbolSize } from '../src/components/globe/format.ts'
+import type { AtlasHeader, AtlasPlace, AtlasSections, AtlasSpot, AtlasTag } from '../src/components/globe/format.ts'
+import { RAD, fromScreen, nearLimb, nudge, project, toSphere } from '../src/components/globe/view.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const OUT = join(ROOT, 'public/globe')
@@ -401,13 +401,14 @@ type Baked = {
   draw: 'shape' | 'symbol'
   label: Pt
   turn: Pt
-  tag: { at: Pt; side: 'left' | 'right'; stem: number; drop?: boolean }
+  tag: AtlasTag
   /** The same for the phone's globe, which is smaller and has another plate. */
-  tagPhone?: { at: Pt; side: 'left' | 'right'; stem: number; drop?: boolean }
+  tagPhone?: AtlasTag
   /** What the two plates lie on in the view the place is marked in, for the report. */
   covers?: [desktop: string, phone: string]
   box: [number, number, number, number]
-  mesh?: { points: Pt[]; rings: [number, number][]; triangles: number[] }
+  /** `part`: for every triangle, which of the place's polygons (`kept`) it belongs to. */
+  mesh?: { points: Pt[]; rings: [number, number][]; triangles: number[]; part: number[] }
 }
 
 const PX_PER_KM = pxPerRad(REFERENCE) / EARTH_KM
@@ -458,14 +459,15 @@ const symbols = baked.filter((b) => b.draw === 'symbol')
 const shapeIds = new Set(shapes.map((b) => b.place.id))
 
 for (const b of shapes) {
-  const mesh = { points: [] as Pt[], rings: [] as [number, number][], triangles: [] as number[] }
-  for (const poly of b.kept) {
+  const mesh = { points: [] as Pt[], rings: [] as [number, number][], triangles: [] as number[], part: [] as number[] }
+  b.kept.forEach((poly, k) => {
     const part = triangulate(poly, MAX_EDGE_DEG)
     const base = mesh.points.length
     mesh.points.push(...part.points)
     for (const [start, count] of part.rings) mesh.rings.push([base + start, count])
     for (const index of part.triangles) mesh.triangles.push(base + index)
-  }
+    for (let t = 0; t < part.triangles.length; t += 3) mesh.part.push(k)
+  })
   if (mesh.points.length > 32767) throw new Error(`${b.place.name}: ${mesh.points.length} points, more than one place can hold (32,767)`)
   b.mesh = mesh
 }
@@ -481,39 +483,79 @@ for (const a of symbols) {
 // Where the tag stands.
 //
 // Judged in the view the globe turns to when the place is marked, once for the desktop plate and once
-// for the phone's: the phone's globe is smaller and its plate is another, so each gets its own spot.
-// A shape's tag stands on its north edge, the plate above the foot
-// and open to one side; a town symbol's tag may also hang below it (a town on a coast has the sea to
-// the south). Every spot along the north edge is tried with every stem length and both sides.
-// A tag is out when its stem or plate touches the place it names, or when the plate would leave the
-// middle of the disc. Among the rest the cheapest wins:
-//   what the plate lies on     the home shape is never covered when anything else is possible;
-//                              a visited neighbour costs by the square of the share of it that
-//                              is hidden (a plate over all of Belgium is far worse than the same
-//                              plate on a corner of Germany), another town symbol by its share,
-//                              and both a little per pixel; the sea and land I have not been to
-//                              cost nothing
+// for the phone's: the phone's globe and plate are others, so each gets its own spot. The plate keeps
+// its size in pixels while the globe grows and shrinks with the window, so a spot is judged on every
+// globe size the page can show, not on one: China's tag was clear of China on a 700 px globe and lay
+// on Manchuria on a 450 px one.
+// A shape's tag stands on its north edge, the plate above the foot and open to one side; a town
+// symbol's tag may also hang below it (a town on a coast has the sea to the south). Every spot along
+// the north edge is tried with every stem length and both sides.
+// A tag is out when, on any of the sizes, its stem or plate touches the place it names, or the plate
+// would leave the middle of the disc or the part of it the phone shows. Among the rest the cheapest wins:
+//   what the plate lies on     the home shape is never covered when anything else is possible.
+//                              A visited neighbour costs by the square of the share of it that is
+//                              hidden (a plate over all of Belgium is far worse than the same plate
+//                              on a corner of Germany), and so does each of its larger islands by
+//                              itself (all of Hainan is hidden, not 1% of China). A plate that cuts
+//                              a neighbour in two costs extra (Norway beside Sweden, Italy's boot).
+//                              Another town symbol costs by its share, and all of it a little per
+//                              pixel. The sea and land I have not been to cost nothing.
 //   distance                   of the foot from the label point, sideways
-//   a longer stem              by its length
+//   a longer stem              a little by its length: a long stem to the open sea beats a short one onto a neighbour
 //   a hanging tag, the left side: a little each; two partners open away from each other
+// The best spot whose plate opens to the other side is kept too (`alt`): the live globe moves the tag
+// there when the first has no room, near the edge of the disc or of the screen (placeTag in engine.ts).
 {
-  const STEMS = [14, 22, 32, 44]
-  /** The two globes a tag is judged on, and the plate each shows. Sizes measured in the browser (the phone's sans is an estimate per letter). */
-  const STYLES = [
-    { size: REFERENCE, plate: (p: Place): Pt => [(p.iso.length + p.name.length) * 8.56 + 21, 22] }, // Departure Mono 12 px, code and name
-    { size: 500, plate: (p: Place): Pt => [p.name.length * 8.7 + 18, 28] }, // the sans face at 15 px, the name alone, at its widest letters; 128vw of a 390 px phone
+  /** The phone's globe is this many times as wide as the screen (--globe-w in travel.css), unless the screen's height holds it back. */
+  const PHONE_BLEED = 1.28
+  type Style = {
+    /** Every globe size the plate must be clear of its own place on, in px. */
+    sizes: number[]
+    /** The three sizes most people see, on which the cost is added up, and how much each counts. */
+    judged: number[]
+    weight: number[]
+    plate: (p: Place) => Pt
+    /** Half of what one can see of a globe this wide, in px: on a phone held upright the screen cuts the disc left and right. */
+    seen: (size: number) => number
+  }
+  /** The two globes a tag is judged on, and the plate each shows. Plate sizes measured in the browser (the phone's sans is an estimate per letter). */
+  const STYLES: Style[] = [
+    // 448 px is the 1024 px page, 842 px the 1920 px one; a low window makes it smaller still.
+    { sizes: [400, 448, 520, 600, REFERENCE, 842], judged: [448, REFERENCE, 842], weight: [1, 2, 1], plate: (p) => [(p.iso.length + p.name.length) * 8.56 + 21, 22], seen: () => Infinity }, // Departure Mono 12 px, code and name
+    // 461 to 550 px are phones held upright (360 to 430 px wide), 331 and 396 px the same phones on their side.
+    { sizes: [331, 396, 461, 500, 550, 736], judged: [461, 500, 550], weight: [1, 1, 1], plate: (p) => [p.name.length * 8.7 + 18, 28], seen: (size) => (size >= 461 ? size / PHONE_BLEED / 2 : Infinity) }, // the sans face at 15 px, the name alone, at its widest letters
   ]
   const CELL_PX = 2
-  /** Points. Hiding a whole neighbour costs as much as a foot 200 px from the label point, or a stem 50 px longer. */
-  const COST = { hidden: 100, symbol: 150, area: 0.02, far: 0.5, stem: 2, drop: 2, left: 1, apart: 12 }
-  /** A plate keeps this far inside the limb (a share of its radius), so the live globe never has to turn or fade it at rest. */
+  /** Points. Hiding a whole neighbour costs as much as a foot 200 px from the label point, or a stem 125 px longer. */
+  const COST = { hidden: 100, cut: 30, symbol: 150, area: 0.015, far: 0.5, stem: 0.8, drop: 2, left: 1, apart: 40 }
+  /** An island counts as a whole thing from this size on (px2 on the reference globe); a smaller one by its share of that. A mainland never counts less than SMALL. */
+  const ISLAND_PX2 = 300
+  const SMALL = 0.4
+  /** A plate keeps this far inside the limb (a share of its radius), so the live globe never has to move or fade it at rest. */
   const INSIDE = 0.84
+  /** And this many px from where the phone's screen cuts the disc: the live globe starts to fade a plate 20 px from there (SCREEN_EDGE and SCREEN_FADE in engine.ts). */
+  const SCREEN_PX = 26
 
-  /** Who is drawn where: the visited shapes and the other town symbols in one view, as a grid of CELL_PX squares. 0 is nobody, i + 1 is baked[i]. */
+  // Who can be hidden: every polygon of every shape (the mainland weighs 1, an island by its size), and every town symbol.
+  type Unit = { place: number; weight: number; symbol: boolean }
+  const units: Unit[] = [{ place: -1, weight: 0, symbol: false }] // 0 is nobody
+  const unitOf: number[][] = baked.map((b, index) => {
+    if (b.draw === 'symbol') {
+      units.push({ place: index, weight: 1, symbol: true })
+      return [units.length - 1]
+    }
+    return b.kept.map((poly, k) => {
+      const whole = Math.min(1, (areaKm2(poly) * PX_PER_KM ** 2) / ISLAND_PX2)
+      units.push({ place: index, weight: k === 0 ? Math.max(SMALL, whole) : whole, symbol: false })
+      return units.length - 1
+    })
+  })
+
+  /** Who is drawn where in one view: a grid of CELL_PX squares holding unit numbers, and how many squares each unit has. */
   function whoIsWhere(yaw: number, pitch: number, size: number, self: Baked) {
     const n = Math.ceil(size / CELL_PX)
     const owner = new Int16Array(n * n)
-    const area = new Float64Array(baked.length + 1)
+    const area = new Float64Array(units.length)
     baked.forEach((b, index) => {
       if (!b.mesh) return
       const at = b.mesh.points.map((p) => project(p[0], p[1], yaw, pitch, size))
@@ -525,6 +567,7 @@ for (const a of symbols) {
         if (A[2] < HORIZON_Z || B[2] < HORIZON_Z || C[2] < HORIZON_Z) continue
         const det = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])
         if (det === 0) continue
+        const unit = unitOf[index][b.mesh.part[t / 3]]
         const i0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]) / CELL_PX))
         const i1 = Math.min(n - 1, Math.floor(Math.max(A[0], B[0], C[0]) / CELL_PX))
         const j0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]) / CELL_PX))
@@ -535,7 +578,7 @@ for (const a of symbols) {
             const y = (j + 0.5) * CELL_PX
             const u = ((x - A[0]) * (C[1] - A[1]) - (y - A[1]) * (C[0] - A[0])) / det
             const v = ((B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0])) / det
-            if (u >= 0 && v >= 0 && u + v <= 1) owner[j * n + i] = index + 1
+            if (u >= 0 && v >= 0 && u + v <= 1) owner[j * n + i] = unit
           }
       }
     })
@@ -546,7 +589,7 @@ for (const a of symbols) {
       const r = symbolSize(size) * (1 / 2 + 1 / 6) + 1
       for (let j = Math.max(0, Math.floor((at[1] - r) / CELL_PX)); j <= Math.min(n - 1, Math.floor((at[1] + r) / CELL_PX)); j++)
         for (let i = Math.max(0, Math.floor((at[0] - r) / CELL_PX)); i <= Math.min(n - 1, Math.floor((at[0] + r) / CELL_PX)); i++)
-          if (Math.hypot((i + 0.5) * CELL_PX - at[0], (j + 0.5) * CELL_PX - at[1]) <= r) owner[j * n + i] = index + 1
+          if (Math.hypot((i + 0.5) * CELL_PX - at[0], (j + 0.5) * CELL_PX - at[1]) <= r) owner[j * n + i] = unitOf[index][0]
     })
     for (let k = 0; k < owner.length; k++) area[owner[k]]++
     return { n, owner, area }
@@ -567,63 +610,113 @@ for (const a of symbols) {
   }
 
   const homeIndex = baked.findIndex((b) => b.place.status === 'home')
-  type Tag = Baked['tag']
-  /** The best tag for one place on one of the two globes, and what its plate lies on (for the report). */
-  function tagFor(b: Baked, style: (typeof STYLES)[number]): { tag: Tag; covers: string } {
+  type Try = { anchor: Pt; side: 'left' | 'right'; stem: number; drop: boolean; base: number }
+  type Found = Try & { cost: number; home: boolean; covered: Map<number, number> }
+  /**
+   * The best tag for one place on one of the two pages, its second choice on the other side, and
+   * what the plate lies on (for the report). `sizes`: the globes it must be clear on.
+   */
+  function tagsFor(b: Baked, style: Style, sizes: number[]): { first: Found; second: Found | null } | null {
     const me = baked.indexOf(b)
     const yaw = -b.turn[0] * RAD
     const pitch = b.turn[1] * RAD
-    const size = style.size
     const [w, h] = style.plate(b.place)
-    const at = (p: Pt) => project(p[0], p[1], yaw, pitch, size)
-    const { n, owner, area } = whoIsWhere(yaw, pitch, size, b)
     // The outline of the place itself, as points: the grid is too coarse for a thin headland.
-    const cloud = b.kept.flatMap((poly) => densify(poly[0], 0.1)).map(at)
-    const mid = size / 2
+    const outline = b.kept.flatMap((poly) => densify(poly[0], 0.1))
+    const views = sizes.map((size) => ({
+      size,
+      mid: size / 2,
+      radius: (size / 2) * CAMERA.limb,
+      seen: style.seen(size),
+      cloud: outline.map((p) => project(p[0], p[1], yaw, pitch, size)),
+      spot: b.draw === 'symbol' ? symbolAt(b, yaw, pitch, size)! : null,
+      grid: style.judged.includes(size) ? whoIsWhere(yaw, pitch, size, b) : null,
+    }))
+    const weightOf = (size: number) => style.weight[style.judged.indexOf(size)] ?? 1
+    const judgedOn = views.reduce((sum, v) => sum + (v.grid ? weightOf(v.size) : 0), 0) || 1
+    const reference = views.find((v) => v.grid && v.size === style.judged[1]) ?? views.find((v) => v.grid) ?? views[0]
 
-    type Try = { foot: Pt; side: 'left' | 'right'; stem: number; drop: boolean }
-    let best: (Try & { at: Pt; cost: number; home: boolean; covered: Map<number, number> }) | null = null
-    /** `base`: what the tag costs before anything is under it. */
-    const offer = (t: Try, anchor: Pt, base: number) => {
-      const [ax, ay] = t.foot
+    /** The plate of a try on one globe: [x0, y0, x1, y1] and the foot. */
+    const plateOf = (t: Try, v: (typeof views)[number]) => {
+      let ax: number
+      let ay: number
+      if (v.spot) {
+        const d = symbolSize(v.size)
+        ax = v.spot[0]
+        ay = v.spot[1] + (d / 2 + d / 6 + 2) * (t.drop ? 1 : -1)
+      } else [ax, ay] = project(t.anchor[0], t.anchor[1], yaw, pitch, v.size)
       const x0 = t.side === 'right' ? ax : ax - w + 1
-      const x1 = x0 + w
       const y0 = t.drop ? ay + t.stem : ay - t.stem - h
-      const y1 = y0 + h
-      if (Math.hypot(Math.max(Math.abs(x0 - mid), Math.abs(x1 - mid)), Math.max(Math.abs(y0 - mid), Math.abs(y1 - mid))) > INSIDE * mid * CAMERA.limb) return
-      for (const [x, y] of cloud) {
-        if (x > x0 - 2 && x < x1 + 2 && y > y0 - 2 && y < y1 + 2) return // under the plate
-        if (Math.abs(x - ax) < 2 && (t.drop ? y > ay + 1.5 && y < ay + t.stem : y < ay - 1.5 && y > ay - t.stem)) return // under the stem
-      }
-      const cells = new Map<number, number>()
-      for (let j = Math.max(0, Math.floor((y0 - 1) / CELL_PX)); j <= Math.min(n - 1, Math.floor((y1 + 1) / CELL_PX)); j++)
-        for (let i = Math.max(0, Math.floor((x0 - 1) / CELL_PX)); i <= Math.min(n - 1, Math.floor((x1 + 1) / CELL_PX)); i++) {
-          const who = owner[j * n + i]
-          if (who === me + 1) return // the place it names
-          if (who) cells.set(who, (cells.get(who) ?? 0) + 1)
-        }
-      let cost = base + COST.stem * (t.stem - STEMS[0]) + (t.drop ? COST.drop : 0)
+      return { ax, ay, x0, y0, x1: x0 + w, y1: y0 + h }
+    }
+    const judge = (t: Try): Found | null => {
+      let cost = t.base + COST.stem * (t.stem - TAG_STEMS[0]) + (t.drop ? COST.drop : 0)
+      let home = false
       const covered = new Map<number, number>()
-      for (const [who, count] of cells) {
-        const share = count / area[who]
-        cost += (baked[who - 1].draw === 'symbol' ? COST.symbol * share : COST.hidden * share * share) + COST.area * count * CELL_PX * CELL_PX
-        covered.set(who, share)
+      for (const v of views) {
+        const { ax, ay, x0, y0, x1, y1 } = plateOf(t, v)
+        // Room: inside the limb, and inside what the phone's screen shows of the disc.
+        if (Math.hypot(Math.max(Math.abs(x0 - v.mid), Math.abs(x1 - v.mid)), Math.max(Math.abs(y0 - v.mid), Math.abs(y1 - v.mid))) > INSIDE * v.radius) return null
+        if (Math.max(v.mid - x0, x1 - v.mid) > v.seen - SCREEN_PX) return null
+        // The place it names: no outline under the plate or the stem, and the plate not inside it either.
+        for (const [x, y] of v.cloud) {
+          if (x > x0 - 3 && x < x1 + 3 && y > y0 - 3 && y < y1 + 3) return null
+          if (Math.abs(x - ax) < 2 && (t.drop ? y > ay + 1.5 && y < ay + t.stem : y < ay - 1.5 && y > ay - t.stem)) return null
+        }
+        if (b.draw === 'shape')
+          for (const [sx, sy] of [[(x0 + x1) / 2, (y0 + y1) / 2], [x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
+            const under = fromScreen(sx, sy, v.size, yaw, pitch)
+            if (under && b.kept.some((poly) => inPoly(under[0], under[1], poly) || inPoly(under[0] + 360, under[1], poly) || inPoly(under[0] - 360, under[1], poly))) return null
+          }
+        if (!v.grid) continue
+        const { n, owner, area } = v.grid
+        const i0 = Math.max(0, Math.floor((x0 - 1) / CELL_PX))
+        const i1 = Math.min(n - 1, Math.floor((x1 + 1) / CELL_PX))
+        const j0 = Math.max(0, Math.floor((y0 - 1) / CELL_PX))
+        const j1 = Math.min(n - 1, Math.floor((y1 + 1) / CELL_PX))
+        const cells = new Map<number, number>()
+        for (let j = j0; j <= j1; j++)
+          for (let i = i0; i <= i1; i++) {
+            const who = owner[j * n + i]
+            if (units[who].place === me) return null // the place it names
+            if (who) cells.set(who, (cells.get(who) ?? 0) + 1)
+          }
+        if (!cells.size) continue
+        // Cut in two: walking once around the plate, a neighbour that comes up twice runs through under it.
+        const around: number[] = []
+        const cell = (i: number, j: number) => (i < 0 || j < 0 || i >= n || j >= n ? 0 : owner[j * n + i])
+        for (let i = i0 - 1; i <= i1 + 1; i++) around.push(cell(i, j0 - 1))
+        for (let j = j0; j <= j1; j++) around.push(cell(i1 + 1, j))
+        for (let i = i1 + 1; i >= i0 - 1; i--) around.push(cell(i, j1 + 1))
+        for (let j = j1; j >= j0; j--) around.push(cell(i0 - 1, j))
+        const runs = new Map<number, number>()
+        around.forEach((who, k) => {
+          if (who && who !== around[(k + around.length - 1) % around.length]) runs.set(who, (runs.get(who) ?? 0) + 1)
+        })
+        let here = 0
+        for (const [who, count] of cells) {
+          const unit = units[who]
+          const share = count / area[who]
+          here += unit.symbol ? COST.symbol * share : COST.hidden * unit.weight * share * share
+          if (!unit.symbol && (runs.get(who) ?? 0) > 1) here += COST.cut * unit.weight
+          here += COST.area * count * CELL_PX * CELL_PX
+          if (unit.place === homeIndex) home = true
+          if (v === reference) covered.set(unit.place, (covered.get(unit.place) ?? 0) + count)
+        }
+        cost += (here * weightOf(v.size)) / judgedOn
+        if (v === reference) for (const [place, count] of covered) covered.set(place, count / unitOf[place].reduce((sum, unit) => sum + area[unit], 0))
       }
-      const home = covered.has(homeIndex + 1)
-      // A plate on the home shape loses to any plate that is not.
-      if (!best || (home === best.home ? cost < best.cost : !home)) best = { ...t, at: anchor, cost, home, covered }
+      return { ...t, cost, home, covered }
     }
 
+    const tries: Try[] = []
     if (b.draw === 'symbol') {
       const partner = partnerOf.get(b)
       // Two partners open away from each other when nothing else decides.
       const shy = partner && b.label[0] < partner.label[0] ? 'right' : 'left'
-      const spot = symbolAt(b, yaw, pitch, size)!
-      const d = symbolSize(size)
       for (const drop of [false, true])
-        for (const stem of STEMS)
-          for (const side of ['right', 'left'] as const)
-            offer({ foot: [spot[0], spot[1] + (d / 2 + d / 6 + 2) * (drop ? 1 : -1)], side, stem, drop }, b.label, partner ? (side === shy ? COST.apart : 0) : side === 'left' ? COST.left : 0)
+        for (const stem of TAG_STEMS)
+          for (const side of ['right', 'left'] as const) tries.push({ anchor: b.label, side, stem, drop, base: partner ? (side === shy ? COST.apart : 0) : side === 'left' ? COST.left : 0 })
     } else {
       const main = b.kept[0][0]
       /** The mainland's north edge at a longitude, or null where the mainland does not reach. */
@@ -636,33 +729,66 @@ for (const a of symbols) {
         }
         return Number.isFinite(top) ? [lon, top] : null
       }
+      const at = (p: Pt) => project(p[0], p[1], yaw, pitch, REFERENCE)
       const [lx] = at(b.label)
       const STEPS = 48
       for (let i = 0; i <= STEPS; i++) {
         const anchor = northAt(b.box[0] + ((b.box[2] - b.box[0]) * (i + 0.5)) / (STEPS + 1))
         if (!anchor) continue
-        const [ax, ay] = at(anchor)
-        for (const stem of STEMS)
-          for (const side of ['right', 'left'] as const) offer({ foot: [ax, ay], side, stem, drop: false }, anchor, COST.far * Math.abs(ax - lx) + (side === 'left' ? COST.left : 0))
+        const [ax] = at(anchor)
+        for (const stem of TAG_STEMS)
+          for (const side of ['right', 'left'] as const) tries.push({ anchor, side, stem, drop: false, base: COST.far * Math.abs(ax - lx) + (side === 'left' ? COST.left : 0) })
       }
     }
-    const round3 = (p: Pt): Pt => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]
-    const found = best as (Try & { at: Pt; covered: Map<number, number> }) | null
-    if (!found) {
-      // Nothing free (it has not happened): the northernmost point of everything, where nothing can be above.
-      const top = b.draw === 'symbol' ? b.label : b.kept.flatMap((poly) => poly[0]).reduce((a, p) => (p[1] > a[1] ? p : a))
-      return { tag: { at: round3(top), side: 'right', stem: STEMS[0] }, covers: 'no free spot' }
+    // A plate on the home shape loses to any plate that is not.
+    const better = (a: Found, than: Found | null) => !than || (a.home === than.home ? a.cost < than.cost : !a.home)
+    let first: Found | null = null
+    const all: Found[] = []
+    for (const t of tries) {
+      const found = judge(t)
+      if (!found) continue
+      all.push(found)
+      if (better(found, first)) first = found
     }
-    const tag: Tag = { at: round3(found.at), side: found.side, stem: found.stem }
-    if (found.drop) tag.drop = true
-    const covers = [...found.covered].map(([who, share]) => `${baked[who - 1].place.iso} ${Math.max(1, Math.round(share * 100))}%`).join(', ')
-    return { tag, covers }
+    if (!first) return null
+    let second: Found | null = null
+    for (const found of all) if (found.side !== first.side && better(found, second)) second = found
+    return { first, second }
+  }
+
+  const round3 = (p: Pt): Pt => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]
+  const spotOf = (found: Found): AtlasSpot => {
+    const spot: AtlasSpot = { at: round3(found.anchor), side: found.side, stem: found.stem }
+    if (found.drop) spot.drop = true
+    return spot
   }
   for (const b of baked) {
-    const [desktop, phone] = STYLES.map((style) => tagFor(b, style))
-    b.tag = desktop.tag
-    b.tagPhone = phone.tag
-    b.covers = [desktop.covers, phone.covers]
+    const both = STYLES.map((style): { tag: AtlasTag; covers: string } => {
+      // On every size if that can be had; else on the three it is judged on; else on the one in the middle.
+      const tries = [style.sizes, style.judged, [style.judged[1]]]
+      for (const sizes of tries) {
+        const found = tagsFor(b, style, sizes)
+        if (!found) continue
+        const tag: AtlasTag = spotOf(found.first)
+        // The other side: clear on as many sizes as can be had (Norway bends east, a plate opening to the right has to stand at the North Cape).
+        let other = found.second
+        for (const fewer of tries.slice(tries.indexOf(sizes) + 1)) {
+          if (other) break
+          const again = tagsFor(b, style, fewer)
+          other = [again?.first, again?.second].find((spot) => spot && spot.side !== found.first.side) ?? null
+        }
+        if (other) tag.alt = spotOf(other)
+        const lies = [...found.first.covered].map(([place, share]) => `${baked[place].place.iso} ${Math.max(1, Math.round(share * 100))}%`).join(', ')
+        const note = sizes === style.sizes ? '' : ` (clear on ${sizes.join(', ')} px only)`
+        return { tag, covers: (lies ? `plate on ${lies}` : 'plate on nothing visited') + note }
+      }
+      // Nothing free (it has not happened): the northernmost point of everything, where nothing can be above.
+      const top = b.draw === 'symbol' ? b.label : b.kept.flatMap((poly) => poly[0]).reduce((a, p) => (p[1] > a[1] ? p : a))
+      return { tag: { at: round3(top), side: 'right', stem: TAG_STEMS[0] }, covers: 'no free spot' }
+    })
+    b.tag = both[0].tag
+    b.tagPhone = both[1].tag
+    b.covers = [both[0].covers, both[1].covers]
   }
 }
 
@@ -1258,8 +1384,9 @@ for (const b of baked) {
   say(
     `${b.place.name.padEnd(16)} ${Math.round(b.km2).toLocaleString('en-US').padStart(9)} ${b.px2.toFixed(1).padStart(8)}  ${b.draw.padEnd(6)} ${String(b.kept.length).padStart(5)} ${String(b.dropped.length).padStart(7)} ${String(b.mesh?.points.length ?? 0).padStart(7)} ${String((b.mesh?.triangles.length ?? 0) / 3).padStart(9)}  ${`[${b.label}]`.padEnd(17)} ${b.draw === 'symbol' ? `symbol${partnerOf.has(b) ? `, pushed apart from ${partnerOf.get(b)!.place.name}` : ''}` : ''}`,
   )
+  const spot = (tag: AtlasSpot) => `${tag.drop ? 'below' : 'above'} ${tag.side.padEnd(5)} stem ${tag.stem}${b.draw === 'shape' ? ` at [${tag.at}]` : ''}`
   for (const [where, tag, covers] of [['desktop', b.tag, b.covers?.[0]], ['phone', b.tagPhone, b.covers?.[1]]] as const)
-    if (tag) say(`${''.padEnd(16)} tag, ${where.padEnd(7)}: ${tag.drop ? 'below' : 'above'} ${tag.side.padEnd(5)} stem ${tag.stem}${b.draw === 'shape' ? ` at [${tag.at}]` : ''}${covers ? `, plate on ${covers}` : ''}`)
+    if (tag) say(`${''.padEnd(16)} tag, ${where.padEnd(7)}: ${spot(tag)}${covers ? `, ${covers}` : ''}${tag.alt ? `; else ${spot(tag.alt)}` : ''}`)
   if (b.dropped.length)
     say(`${''.padEnd(16)} dropped (lon, lat): ${b.dropped.map((poly) => `(${centroidOf(poly).map((v) => v.toFixed(1))})`).join(' ')}`)
 }
