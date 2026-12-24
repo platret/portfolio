@@ -9,13 +9,14 @@
 //   Each file also carries the text of its page (scripts/text.ts).
 // - 404.html, which both hosts send with status 404 for an address that is no page.
 // - JSON-LD for the home page: who Alex is and where else to find him (GitHub, LinkedIn).
+// - JSON-LD for every app page: what the app is, who made it, where to get it, and the way back to Apps.
 //
 // Both hosts get the same files. URLs always point at the canonical domain, the one in index.html.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
-import { apps } from '../src/content/apps.ts'
+import { apps, KIND_LABEL, type App, type AppKind } from '../src/content/apps.ts'
 import { home, nav, pageTitle, SITE_ORIGIN } from '../src/content/nav.ts'
 import { OG_SIZE, ogAppPath, ogSitePath, ogUrl } from '../src/content/og.ts'
 import { GITHUB_URL, LINKEDIN_URL, X_URL, site } from '../src/content/site.ts'
@@ -89,11 +90,19 @@ const ROOT = '<div id="root"></div>'
 /** The text goes in with a function: a '$' in the content must not be read as a pattern. */
 const withText = (html: string, path: string | null, base: string) => html.replace(ROOT, () => `<div id="root">${pageText(path, base)}</div>`)
 
+const PERSON = `${SITE_ORIGIN}/#person`
+
+/** '<' is escaped so no string in the content can close the script tag. The tag goes in with a function: see withText. */
+function withJsonLd(html: string, graph: object[]) {
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+  return html.replace('</head>', () => `    <script type="application/ld+json">${json}</script>\n  </head>`)
+}
+
 /** schema.org Person and WebSite for the home page. */
-function jsonLd() {
+function homeGraph() {
   const person = {
     '@type': 'Person',
-    '@id': `${SITE_ORIGIN}/#person`,
+    '@id': PERSON,
     name: site.fullName,
     alternateName: site.name,
     url: `${SITE_ORIGIN}/`,
@@ -104,10 +113,69 @@ function jsonLd() {
     knowsAbout: site.facts.flatMap((fact) => fact.list),
     sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL],
   }
-  const website = { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: home.title, author: { '@id': person['@id'] } }
-  // '<' escaped so no string in the content can close the script tag.
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, website] }).replace(/</g, '\\u003c')
-  return `<script type="application/ld+json">${json}</script>`
+  const website = { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: home.title, author: { '@id': PERSON } }
+  return [person, website]
+}
+
+/** The schema.org type of each kind, and Google's name for its category. A kind that says nothing about the
+ *  category (an iPhone app can be anything) has none. */
+const SCHEMA: Record<AppKind, { type: string | string[]; category?: string }> = {
+  ios: { type: 'SoftwareApplication' },
+  mac: { type: 'SoftwareApplication', category: 'UtilitiesApplication' },
+  web: { type: 'WebApplication' },
+  game: { type: ['VideoGame', 'WebApplication'], category: 'GameApplication' },
+  desktop: { type: 'SoftwareApplication' },
+  tool: { type: 'SoftwareApplication', category: 'DeveloperApplication' },
+  extension: { type: 'SoftwareApplication', category: 'BrowserApplication' },
+}
+
+/** The operating systems among an app's platforms: 'iPhone' runs iOS, 'macOS 14+' is one, 'Web' and 'Chrome' are not. */
+const systems = (app: App) =>
+  app.platforms.flatMap((platform) => {
+    if (/^(iPhone|iPad)\b/.test(platform)) return ['iOS']
+    return /^(iOS|iPadOS|macOS|Windows|Linux|Android)\b/.test(platform) ? [platform] : []
+  })
+
+/** schema.org for one app page. Only what apps.ts says: a field the app does not have is left out (JSON drops undefined). */
+function appGraph(app: App) {
+  const url = `${SITE_ORIGIN}/apps/${app.slug}`
+  const id = `${url}#app`
+  const author = { '@type': 'Person', '@id': PERSON, name: site.fullName, url: `${SITE_ORIGIN}/` }
+  const { type, category } = SCHEMA[app.kind]
+  const elsewhere = [app.liveUrl, ...(app.listings ?? []).map((listing) => listing.url)].filter((item) => item !== undefined)
+  const software = {
+    '@type': type,
+    '@id': id,
+    name: app.name,
+    description: app.tagline,
+    url,
+    image: ogUrl(SITE_ORIGIN, ogAppPath(app.slug)),
+    applicationCategory: category,
+    applicationSubCategory: KIND_LABEL[app.kind],
+    operatingSystem: systems(app).join(', ') || undefined,
+    creativeWorkStatus: app.status,
+    // Said out loud in the status, or not said here.
+    isAccessibleForFree: /\bfree and open source\b/i.test(app.status) || undefined,
+    downloadUrl: app.installUrl,
+    sameAs: elsewhere.length ? elsewhere : undefined,
+    isBasedOn: app.basedOn?.url,
+    author,
+  }
+  // codeRepository belongs to source code, not to an app, so the repository is a thing of its own, under its own name.
+  const source = {
+    '@type': 'SoftwareSourceCode',
+    '@id': `${url}#source`,
+    name: app.repoUrl?.replace('https://github.com/', ''),
+    codeRepository: app.repoUrl,
+    targetProduct: { '@id': id },
+    author: { '@id': PERSON },
+  }
+  const crumbs = [
+    { name: 'Apps', item: `${SITE_ORIGIN}/apps` },
+    { name: app.name, item: url },
+  ]
+  const breadcrumb = { '@type': 'BreadcrumbList', itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })) }
+  return [software, ...(app.repoUrl && !app.isPrivateRepo ? [source] : []), breadcrumb]
 }
 
 export function seo(): Plugin {
@@ -149,10 +217,11 @@ export function seo(): Plugin {
       for (const head of pageHeads()) {
         let html = withText(withHead(shell, head), head.path, base)
         if (head.path === '/') {
-          html = html.replace('</head>', `    ${jsonLd()}\n  </head>`)
-          writeFileSync(indexFile, html)
+          writeFileSync(indexFile, withJsonLd(html, homeGraph()))
           continue
         }
+        const app = apps.find((item) => head.path === `/apps/${item.slug}`)
+        if (app) html = withJsonLd(html, appGraph(app))
         const file = join(outDir, `${head.path.slice(1)}.html`)
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html.replace(INTRO, ''))
