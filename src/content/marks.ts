@@ -74,6 +74,8 @@ export const signs: Record<string, Sign> = {
   Node: { mark: 'node' },
   Tailwind: { mark: 'tailwind' },
   Claude: { mark: 'claude' },
+  // A name of its own, so the logo stands behind it and not in the middle.
+  'Claude Code': { mark: 'claude' },
   Chromium: { mark: 'chrome' },
   Chrome: { mark: 'chrome' },
   Cloudflare: { mark: 'cloudflare' },
