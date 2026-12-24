@@ -15,6 +15,16 @@
   --try-quiet: color-mix(in srgb, var(--color-paper) 65%, transparent);
 }
 
+/* The site's small label. The phone has one face only, so there it is set like its other quiet lines. */
+.try__label { margin-bottom: 1.25rem; color: var(--try-quiet); }
+.try--tap .try__label {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
 /* The line. Its size follows the width of the box, so it breaks at the same words on every screen. */
 .try__line {
   display: grid;
@@ -142,6 +152,7 @@
 .try__cap[aria-disabled="true"]:not([data-down="true"]) .try__key { opacity: 0.45; }
 
 .try__notes { color: var(--try-quiet); }
+.try__how { color: var(--color-paper); }
 .try__after { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .try__link {
   position: relative;

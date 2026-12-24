@@ -101,7 +101,7 @@ export default function AppDetail({ params }: { params: Params }) {
         <Sheet ground="ink" over="orange" aria-label={app.film ? 'Film and screenshots' : 'Screenshots'} className="px-5 py-14 md:px-12 md:py-[12vh]">
           {app.tryLines && (
             <div className="mb-16 md:mb-[12vh]">
-              <Suspense fallback={<div className="h-[calc(17.6vw+9.3rem)] min-[53.5rem]:h-[calc(17.6vw+4.875rem)]" />}>
+              <Suspense fallback={<div className="h-[calc(17.6vw+11.675rem)] min-[53.3rem]:h-[calc(17.6vw+7.25rem)]" />}>
                 <TryTabbit lines={app.tryLines} download={app.installUrl} />
               </Suspense>
             </div>

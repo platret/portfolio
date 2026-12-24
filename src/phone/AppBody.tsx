@@ -43,7 +43,7 @@ export function AppBody({ app, shots = true }: { app: App; shots?: boolean }) {
 
       {app.tryLines && (
         <div className="mt-10 px-5">
-          <Suspense fallback={<div className="h-[calc(35.9vw+9.45rem)]" />}>
+          <Suspense fallback={<div className="h-[calc(35.9vw+11.45rem)] min-[29rem]:h-[calc(35.9vw+10rem)]" />}>
             <TryTabbit lines={app.tryLines} tap />
           </Suspense>
         </div>

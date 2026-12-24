@@ -41,6 +41,7 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
   const [taken, setTaken] = useState<number | null>(null)
   const [dismissed, setDismissed] = useState(false)
   const [composing, setComposing] = useState(false)
+  const [focused, setFocused] = useState(false)
   const [caretAtEnd, setCaretAtEnd] = useState(true)
   const [down, setDown] = useState<Cap | null>(null)
   /** What a screen reader hears after each step. Empty until something was pressed. */
@@ -200,6 +201,7 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
 
   return (
     <div role="group" aria-label="Try Tabbit" className={`try ${tap ? 'try--tap' : ''} ${className}`}>
+      <p className="label try__label">Try it here</p>
       <div className="try__line" data-end={caretAtEnd || undefined}>
         {/* Every sentence, unseen, in the same place: the tallest one keeps the room, so nothing below moves. */}
         {lines.map((item) => (
@@ -246,11 +248,15 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
             onChange={(event) => type(event.target.value)}
             onKeyDown={onKeyDown}
             onKeyUp={release}
-            onBlur={release}
+            onBlur={() => {
+              setFocused(false)
+              release()
+            }}
             onCompositionStart={() => setComposing(true)}
             onCompositionEnd={(event) => onCompositionEnd(event.currentTarget.value)}
             onFocus={(event) => {
               entered.current = true
+              setFocused(true)
               event.currentTarget.setSelectionRange(text.length, text.length)
             }}
             onClick={(event) => {
@@ -293,7 +299,9 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
               )}
             </p>
           ) : (
-            <p>{tap ? 'Tap a key to take the grey words.' : 'Click the line, then press Tab. Escape frees the Tab key.'}</p>
+            <p className="try__how">
+              {tap ? 'Tap a key to take the grey words.' : focused ? 'Now press Tab. Escape frees the Tab key.' : 'Click the line, then press Tab.'}
+            </p>
           )}
           <p>Scripted for this page. The real app runs a model on your Mac.</p>
         </div>
