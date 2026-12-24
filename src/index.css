@@ -876,6 +876,18 @@ img[data-margin="true"] { scale: 1.26; }
 .press:active { scale: 0.96; opacity: 0.85; }
 .press--big:active { scale: 0.985; }
 .press--icon:active { scale: 0.9; opacity: 1; }
+/* The same from 768 px up, for a mouse as well: the pill gives while it is held. Its colours are in the one
+   transition, so an element with .tap takes no transition-* utility. Uses `scale`: Motion writes `transform`. */
+.tap {
+  transition-property: scale, color, background-color, border-color;
+  transition-duration: 160ms, 300ms, 300ms, 300ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.tap:active { scale: 0.97; }
+/* A whole card gives when its own link is held, not when a pill on it is. */
+.app-card,
+.history-card--link { transition: scale 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
+:is(.app-card, .history-card--link):has(.app-card__link:active) { scale: 0.992; }
 .phone-link { text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: #ff4a17; text-underline-offset: 0.2em; }
 
 /* First screen: the name, a sentence, every app, and the edge of the paper below. */
@@ -1164,5 +1176,6 @@ html:has(.app-sheet__backdrop) { overflow: visible !important; }
   .app-sheet[data-ending-style] { transform: none; opacity: 0; }
   .app-sheet { transition: transform 0.2s ease, opacity 0.2s ease; }
   .press, .bubble, .bubble-stack > span, .portrait__card, .portrait__stage img, .portrait__stage img[data-on="true"] { transition: none; }
-  .press:active, .bubble-word:active .bubble { scale: none; rotate: none; }
+  .press:active, .bubble-word:active .bubble, .bubble-word:hover .bubble { scale: none; rotate: none; }
+  .tap:active, :is(.app-card, .history-card--link):has(.app-card__link:active) { scale: none; opacity: 0.85; }
 }

@@ -6,7 +6,7 @@ import { AppIcon } from './AppIcon'
 import { AppStage } from './AppStage'
 
 const PILL =
-  'relative z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-current/25 px-4 text-[0.9rem] font-medium transition-[background-color,border-color] duration-300 hover:border-current/60 hover:bg-current/10'
+  'tap relative z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-current/25 px-4 text-[0.9rem] font-medium hover:border-current/60 hover:bg-current/10'
 
 /** One app as a big card in the app's own colour, with its real screens. The whole card opens the app's page;
  *  the pills go straight to the download or the website. */

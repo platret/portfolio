@@ -22,7 +22,7 @@ const app = appBySlug(hack.app)
 // Beat i lights up once the clock passes its share of the 24 hours.
 const beatAt = (i: number) => i / hack.beats.length
 
-const BUTTON = 'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium transition-colors duration-300'
+const BUTTON = 'tap inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium'
 
 /** ZentralHack: the clock runs through its 24 hours as the section scrolls by, the five things that
  *  happened light up under it, and below stand the event and what came out. */

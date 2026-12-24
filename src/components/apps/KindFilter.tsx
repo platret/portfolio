@@ -22,7 +22,7 @@ export function KindFilter({ current }: { current: ShelfDef | undefined }) {
                 replace
                 scroll={false}
                 aria-current={on ? 'true' : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[0.95rem] font-medium transition-colors duration-300 ${on ? 'bg-ink text-[#f2f0eb]' : 'bg-ink/[0.07] text-ink hover:bg-ink/[0.14]'}`}
+                className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[0.95rem] font-medium ${on ? 'bg-ink text-[#f2f0eb]' : 'bg-ink/[0.07] text-ink hover:bg-ink/[0.14]'}`}
               >
                 {item.label} <span className={`tabular-nums ${on ? 'opacity-70' : 'opacity-65'}`}>{item.count}</span>
               </Link>

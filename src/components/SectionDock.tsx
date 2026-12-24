@@ -43,7 +43,7 @@ export function SectionDock({ label, page, items, active, align = 'center' }: Pr
                   to={`${page}#${item.id}`}
                   replace
                   aria-current={on ? 'true' : undefined}
-                  className={`flex h-full min-w-11 items-center gap-2 whitespace-nowrap rounded-full px-4 font-sans transition-colors duration-300 md:px-5 ${on ? 'text-ink' : 'text-[#f2f0eb] hover:text-white'}`}
+                  className={`tap flex h-full min-w-11 items-center gap-2 whitespace-nowrap rounded-full px-4 font-sans md:px-5 ${on ? 'text-ink' : 'text-[#f2f0eb] hover:text-white'}`}
                 >
                   <span className="text-[1.05rem] font-bold tracking-[-0.03em] tabular-nums">{item.figure}</span>
                   {item.name && (

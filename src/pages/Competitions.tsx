@@ -17,7 +17,7 @@ const final = competitions.find((competition) => competition.upcoming)
 const sponsuno = appBySlug('sponsuno')
 
 const H2 = 'text-balance font-display text-[clamp(2.4rem,4.4vw,4.5rem)] leading-[0.92] tracking-[-0.05em]'
-const BUTTON = 'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium transition-colors duration-300'
+const BUTTON = 'tap inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1rem] font-medium'
 
 /** The ICT results in the order they happened, and one place that is still open. */
 const ROAD = [
