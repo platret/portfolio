@@ -3,6 +3,7 @@
 //
 //   npm run og               every card
 //   npm run og -- sponsuno   only the cards for these slugs (plus the site card)
+//   npm run og -- press      only the card of the press kit
 //
 // Needs a Playwright Chromium once: npx playwright install chromium.
 // The cards are committed. The build only points the meta tags at them (scripts/seo.ts),
@@ -11,10 +12,11 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
-import { apps, SHOT_DEFAULT_SIZE, type App, type AppShot } from '../src/content/apps.ts'
+import { apps, SHOT_DEFAULT_SIZE, SHOWCASE, type App, type AppShot } from '../src/content/apps.ts'
+import { pressPage } from '../src/content/nav.ts'
 import { site } from '../src/content/site.ts'
 
-import { OG_SIZE, ogAppPath, ogSitePath } from '../src/content/og.ts'
+import { OG_SIZE, ogAppPath, ogPressPath, ogSitePath } from '../src/content/og.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const pub = (path: string) => join(ROOT, 'public', path)
@@ -99,8 +101,28 @@ function appCard(app: App): string {
   )
 }
 
+/** The press kit: its name, and every app's icon in the row of the Apps page. */
+function pressCard(): string {
+  const icons = SHOWCASE.map((slug) => apps.find((app) => app.slug === slug)).filter((app) => app?.icon)
+  return page(
+    `
+    body { background: ${GROUND}; color: ${INK}; }
+    h1 { position: absolute; left: 42px; top: 38px; font-size: 226px; font-weight: 700; line-height: 0.9; letter-spacing: -0.045em; }
+    p { position: absolute; left: 52px; top: 286px; font-size: 40px; line-height: 1.2; letter-spacing: -0.025em; }
+    ul { position: absolute; left: 52px; right: 52px; bottom: 52px; display: flex; justify-content: space-between; padding: 26px 28px; border-radius: 48px; background: ${INK}; list-style: none; }
+    li { width: 128px; height: 128px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px rgb(242 240 235 / 0.14); }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .margin { scale: 1.26; }
+    `,
+    `<h1>${esc(pressPage.label)}</h1><p>Texts, icons and screenshots for ${apps.length} apps by ${esc(site.name)}</p>
+     <ul>${icons.map((app) => `<li><img class="${app!.iconMargin ? 'margin' : ''}" src="${dataUrl(app!.icon!)}" alt=""></li>`).join('')}</ul>`,
+  )
+}
+
 async function main() {
-  const only = process.argv.slice(2)
+  const asked = process.argv.slice(2)
+  const only = asked.filter((name) => name !== 'press')
+  const onlyPress = asked.length > 0 && only.length === 0
   const targets = only.length ? apps.filter((app) => only.includes(app.slug)) : apps
   const unknown = only.filter((slug) => !apps.some((app) => app.slug === slug))
   if (unknown.length) throw new Error(`No app with slug ${unknown.join(', ')} in apps.ts`)
@@ -117,10 +139,18 @@ async function main() {
     console.log(`  ${out}`)
   }
 
-  await draw(siteCard(), ogSitePath, drawSite)
-  for (const app of targets) await draw(appCard(app), ogAppPath(app.slug))
+  let drawn = 0
+  if (!onlyPress) {
+    await draw(siteCard(), ogSitePath, drawSite)
+    for (const app of targets) await draw(appCard(app), ogAppPath(app.slug))
+    drawn = targets.length + 1
+  }
+  if (asked.length === 0 || asked.includes('press')) {
+    await draw(pressCard(), ogPressPath)
+    drawn++
+  }
   await browser.close()
-  console.log(`Drew ${targets.length + 1} share cards.`)
+  console.log(`Drew ${drawn} share ${drawn === 1 ? 'card' : 'cards'}.`)
 }
 
 if (import.meta.main) await main()

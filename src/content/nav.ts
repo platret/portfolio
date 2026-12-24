@@ -56,6 +56,16 @@ export const nav: NavItem[] = [
   },
 ]
 
+/** The press kit. It is a page like the others but not in the header: the footer and every app page lead to it.
+ *  What stands on it is in content/press.ts. */
+export const pressPage = {
+  to: '/press',
+  label: 'Press kit',
+  title: pageTitle('Press kit'),
+  /** Meta description. '{n}' is replaced with the number of apps. */
+  description: 'Texts to copy, icons, screenshots and links for {n} apps by Alex, one zip per app.',
+}
+
 /** The home page keeps the title and description that index.html ships with. */
 export const home = {
   title: 'Alex — Frontend & Full-stack Developer',

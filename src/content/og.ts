@@ -5,6 +5,7 @@
 
 export const OG_SIZE = { width: 1200, height: 630 }
 export const ogSitePath = 'og/site.jpg'
+export const ogPressPath = 'og/press.jpg'
 export const ogAppPath = (slug: string) => `og/apps/${slug}.jpg`
 
 /** LinkedIn, Slack and others keep a picture by its address, for days. Change this whenever the cards
