@@ -3,6 +3,7 @@ import type { AppFilm } from '../../content/apps'
 import { posterCopy } from '../../content/pictures'
 import { useIsMobile } from '../../hooks/useIsTouch'
 import { asset } from '../../lib/paths'
+import { PlaySign } from './PlaySign'
 import './film.css'
 
 type Props = {
@@ -74,9 +75,7 @@ export function Film({ film, name, className = '' }: Props) {
           <span className="film-pill">
             <span aria-hidden="true" className="film-pill__disc">
               {/* Set a little to the right: a triangle's weight sits left of its box. */}
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-                <path d="M4 2.5v9l7.5-4.5z" />
-              </svg>
+              <PlaySign />
             </span>
             <span>
               Play the film<span className="sr-only"> about {name}, </span>

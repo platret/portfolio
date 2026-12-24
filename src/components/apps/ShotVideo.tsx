@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppShot } from '../../content/apps'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { asset } from '../../lib/paths'
+import { PlaySign } from './PlaySign'
 
 type Props = {
   shot: AppShot & { video: string }
@@ -17,8 +18,9 @@ type Props = {
   described?: boolean
 }
 
+// 36 px to look at and 44 px to press: the picture under it is a link of its own.
 const BUTTON =
-  'absolute z-10 inline-flex h-9 items-center gap-2 rounded-full border border-paper/20 bg-ink/70 px-3 text-[0.75rem] uppercase tracking-[0.08em] text-paper/80 backdrop-blur-sm transition-colors duration-300 hover:border-paper/50 hover:text-paper'
+  "absolute z-10 inline-flex h-9 items-center gap-2 rounded-full border border-paper/20 bg-ink/70 px-3 text-[0.75rem] uppercase tracking-[0.08em] text-paper/80 backdrop-blur-sm transition-colors duration-300 after:absolute after:-inset-1 after:rounded-full after:content-[''] hover:border-paper/50 hover:text-paper active:border-paper active:duration-0"
 const CORNER = { top: 'right-3 top-3', bottom: 'bottom-3 right-3 md:bottom-4 md:right-4' }
 
 /** A short muted loop in place of a screenshot. It loads nothing until it is near the screen,
@@ -64,8 +66,8 @@ export function ShotVideo({ shot, width, height, still, poster = shot.file, corn
         className="block h-auto w-full"
         style={{ aspectRatio: `${width} / ${height}` }}
       />
-      <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} data-cursor="hover" className={`${BUTTON} ${CORNER[corner]}`}>
-        <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
+      <button type="button" onClick={() => setPaused((p) => !p)} data-cursor="hover" className={`${BUTTON} ${CORNER[corner]}`}>
+        <PlaySign pause={!paused} />
         {paused ? 'Play' : 'Pause'}
       </button>
     </div>
