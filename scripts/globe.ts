@@ -15,7 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { geoArea, geoCentroid, geoPath, geoProjection } from 'd3-geo'
+import { geoArea, geoCentroid, geoContains, geoPath, geoProjection } from 'd3-geo'
 import type { GeoContext, GeoPermissibleObjects } from 'd3-geo'
 import earcut from 'earcut'
 import { feature, merge, mesh } from 'topojson-client'
@@ -81,6 +81,13 @@ const NEAR_DEG = 15
 const FAR_DEG = 30
 const TOL_FAR_DEG = 0.08
 const AREA_FAR_KM2 = 2500
+/**
+ * Thinned out, a river mouth or a long narrow bay is left as a line that leaves the coast and comes
+ * straight back: a hair on the map (the Gambia, the Congo, the St Lawrence). Where the two banks
+ * are nearer than this, far from every visited place, the inlet is closed at its mouth. The same
+ * goes for a spit of land that thin.
+ */
+const SPUR_FAR_DEG = 0.25
 
 /** Longest edge of a fill triangle, in degrees: longer ones would cut the limb as a visible chord. */
 const MAX_EDGE_DEG = 3
@@ -690,6 +697,10 @@ function simplify(ring: Ring, far: number[]): Ring | null {
   const unit = ring.slice(0, n).map((p) => toSphere(p[0], p[1]) as number[])
   const tol = far.slice(0, n).map((f) => f * TOL_FAR_DEG * RAD)
   const keep = tol.map((t) => t === 0)
+  // The two points next to a jump across the antimeridian stay (Antarctica's ring runs once around
+  // the pole): the line between them is the one place where the points are not neighbours on the map.
+  for (let i = 0; i < n; i++)
+    if (Math.abs(ring[(i + 1) % n][0] - ring[i][0]) > 180) keep[i] = keep[(i + 1) % n] = true
   if (!keep.includes(true)) {
     let farthest = 0
     let most = -1
@@ -735,7 +746,34 @@ function simplify(ring: Ring, far: number[]): Ring | null {
       stack.push([a, worst], [worst, b])
     }
   }
-  const out = ring.slice(0, n).filter((_, i) => keep[i])
+  const out: Ring = []
+  const width: number[] = [] // how narrow an inlet must be here to be closed, in degrees
+  for (let i = 0; i < n; i++)
+    if (keep[i]) {
+      out.push(ring[i])
+      width.push(far[i] * SPUR_FAR_DEG)
+    }
+  // Hairs (see SPUR_FAR_DEG): a point whose two neighbours nearly meet is the tip of one. Take the
+  // tip away and let the two neighbours become one point, and the next pair is looked at in turn,
+  // so a hair is taken up from its tip to where its banks part.
+  for (let i = 0; out.length > 3 && i < out.length; ) {
+    const before = (i + out.length - 1) % out.length
+    const after = (i + 1) % out.length
+    const a = out[before]
+    const b = out[after]
+    if (width[i] > 0 && Math.abs(a[0] - b[0]) < 180 && Math.abs(a[0] - out[i][0]) < 180 && flatDeg(a, b) < Math.min(width[i], width[before], width[after])) {
+      // The mouth closes at the bank that comes first; the tip and the other bank's point go.
+      const gone = new Set([out[i], b])
+      const at = out.indexOf(a)
+      const pairs = out.map((p, k) => [p, width[k]] as const).filter(([p]) => !gone.has(p))
+      out.length = width.length = 0
+      for (const [p, w] of pairs) {
+        out.push(p)
+        width.push(w)
+      }
+      i = Math.max(0, Math.min(at, out.indexOf(a)))
+    } else i++
+  }
   if (out.length < 3) return null
   out.push([out[0][0], out[0][1]])
   return out
@@ -818,8 +856,16 @@ function forCutting(ring: Ring): V[] {
   const turned = [...open.slice(jump + 1), ...open.slice(0, jump + 1)]
   if (turned.some((p, i) => i > 0 && Math.abs(p[0] - turned[i - 1][0]) > 180)) throw new Error('a polar ring with more than one jump is not handled')
   const pole = turned[0][1] < 0 ? -90 : 90
-  const out: V[] = turned.map((p, i) => [p[0], p[1], i === turned.length - 1 ? 0 : 1])
-  out.push([turned[turned.length - 1][0], pole, 0], [turned[0][0], pole, 0])
+  // The coast crosses the antimeridian between the last point and the first. Both ends of the walk
+  // get a point exactly on it, at the latitude where the coast crosses: without them everything
+  // between the last point and lon 180 would be cut out of the land, from the coast to the pole.
+  const first = turned[0]
+  const last = turned[turned.length - 1]
+  const startsAt = first[0] < 0 ? -180 : 180
+  const across = first[0] - startsAt + (-startsAt - last[0]) // degrees of longitude from the last point to the first
+  const seamLat = across === 0 ? last[1] : last[1] + ((first[1] - last[1]) * (-startsAt - last[0])) / across
+  const out: V[] = [[startsAt, seamLat, 1], ...turned.map((p): V => [p[0], p[1], 1])]
+  out.push([-startsAt, seamLat, 0], [-startsAt, pole, 0], [startsAt, pole, 0])
   return out
 }
 
@@ -1053,6 +1099,52 @@ const wound = (polys: Poly[]): Poly[] =>
 const multiPolygon = (polys: Poly[]): GeoPermissibleObjects => ({ type: 'MultiPolygon', coordinates: wound(polys) })
 const multiLine = (set: Pt[][]): GeoPermissibleObjects => ({ type: 'MultiLineString', coordinates: set })
 
+// ---------- is the baked land the land? ----------
+//
+// The pieces the engine fills are asked the same question as Natural Earth, at points all over the
+// globe: land or sea? Along a thinned coast the two may differ by a hair. Near the poles and along
+// the antimeridian they may not differ at all: that is where a ring is opened and closed by hand
+// (forCutting), and a slip there cuts a wedge out of Antarctica from the coast to the pole.
+const landCheck = (() => {
+  const source = multiPolygon(allLand)
+  const starts: number[] = []
+  for (let piece = 0, base = 0; piece < landCount.length; base += landCount[piece++]) starts.push(base)
+  const baked = (lon: number, lat: number) => {
+    const x = lon * QUANT
+    const y = lat * QUANT
+    let inside = false
+    for (let piece = 0; piece < landCount.length; piece++) {
+      const base = starts[piece]
+      const n = landCount[piece]
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = landXY[(base + i) * 2]
+        const yi = landXY[(base + i) * 2 + 1]
+        const xj = landXY[(base + j) * 2]
+        const yj = landXY[(base + j) * 2 + 1]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+      }
+    }
+    return inside
+  }
+  let points = 0
+  let differ = 0
+  const wrong: string[] = []
+  const ask = (lon: number, lat: number, strict: boolean) => {
+    points++
+    if (geoContains(source, [lon, lat]) === baked(lon, lat)) return
+    differ++
+    if (strict) wrong.push(`${lon.toFixed(1)}/${lat}`)
+  }
+  // Everywhere, off the lines the land is cut along (multiples of CELL).
+  for (let lat = -86.3; lat < 87; lat += 7.5) for (let lon = -178.7; lon < 180; lon += 7.5) ask(lon, lat, false)
+  // Around the poles and on both sides of the antimeridian, well inside the land or the sea.
+  for (const lat of [-89.6, -88, -86.5, -85.2, 85.2, 88, 89.6]) for (let lon = -179.9; lon <= 180; lon += 5.995) ask(lon, lat, true)
+  for (let lat = -84.1; lat < 85; lat += 4.6) for (const lon of [-179.9, -178.4, 178.4, 179.9]) ask(lon, lat, false)
+  if (wrong.length) throw new Error(`The baked land differs from Natural Earth near a pole, at lon/lat ${wrong.slice(0, 12).join(', ')}: look at forCutting.`)
+  if (differ > points * 0.01) throw new Error(`The baked land differs from Natural Earth at ${differ} of ${points} points: more than a thinned coast explains.`)
+  return { points, differ }
+})()
+
 /** The coast as lines: the land's rings without the edges along the antimeridian. */
 const coastLines: Pt[][] = []
 for (const poly of land)
@@ -1174,6 +1266,7 @@ for (const b of baked) {
 say()
 say(`A shape is drawn from ${SYMBOL_BELOW_PX2} px2 on a ${REFERENCE} px globe (${Math.round(SYMBOL_BELOW_PX2 / PX_PER_KM ** 2).toLocaleString('en-US')} km2); below that a place gets the symbol.`)
 say(`Land: ${landBefore.toLocaleString('en-US')} points at 1:50m, ${land.reduce((n, poly) => n + poly.reduce((m, ring) => m + ring.length, 0), 0).toLocaleString('en-US')} after thinning beyond ${NEAR_DEG} degrees; ${landCount.length.toLocaleString('en-US')} pieces (${fullCells.toLocaleString('en-US')} of them whole ${CELL} degree squares), ${(landXY.length / 2).toLocaleString('en-US')} points, ${landCoast.filter(Boolean).length.toLocaleString('en-US')} coast segments.`)
+say(`Checked against Natural Earth at ${landCheck.points.toLocaleString('en-US')} points: ${landCheck.differ} differ, all at a thinned coast.`)
 say(`Visited shapes: ${shapes.length}, ${(fillXY.length / 2).toLocaleString('en-US')} points, ${(fillIndex.length / 3).toLocaleString('en-US')} triangles. Inner borders: ${inner.length} lines, ${inner.reduce((n, line) => n + line.length - 1, 0).toLocaleString('en-US')} segments. Graticule: ${grid.reduce((n, line) => n + line.length - 1, 0).toLocaleString('en-US')} segments.`)
 say()
 say(`${'part'.padEnd(30)} ${'raw B'.padStart(10)} ${'gzip B'.padStart(10)}`)
