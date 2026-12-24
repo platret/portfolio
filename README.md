@@ -23,6 +23,7 @@ npm run dev
 | `/history` | The timeline: a dock of years, the year turning on the left, cards on the right | `src/pages/History.tsx` |
 | `/competitions` | A dock of results, then ICT Skills Battle, Regionals, ZentralHack, the national final and Youngpreneurs | `src/pages/Competitions.tsx` |
 | `/about` | About and Now | `src/pages/About.tsx` |
+| `/press` | Press kit: for each app two texts to copy, its icon, screenshots and links, and one zip with all of it. `/press#<slug>` jumps to an app. Not in the header: the footer and every app page link to it | `src/pages/Press.tsx` |
 | anything else | Not found, rendered in place, with a dot to catch (`src/components/DotChase.tsx`) | `src/pages/NotFound.tsx` |
 
 Contact is not a page. It is the footer, which closes every page (`#contact`).
@@ -38,6 +39,7 @@ Content is plain data in `src/content`:
 - `nav.ts`: the header items, their page titles and descriptions, the old anchors
 - `history.ts`: the timeline and one line per year (`chapters`). `kind` gives a card its colour; `figure`, `words` or `app` gives it its picture
 - `competitions.ts`: the results, the placements (`ranks`), the hackathon section and the Youngpreneurs block
+- `press.ts`: the press kit's two texts per app, its large icons and which screenshots it offers (see Press kit)
 - `travel.ts`: the places on the globe on the About page, the home town and the words of that section (see Add a country)
 
 Image paths are written relative to `public/` (`images/portrait.png`) and resolved in components with `asset()`.
@@ -49,7 +51,8 @@ Image paths are written relative to `public/` (`images/portrait.png`) and resolv
 3. Put the screenshots in the same folder. JPEG or PNG, any number, also none.
 4. Add one object to the `apps` array in `src/content/apps.ts`. The comments on the `App` type explain every field. Where you put it inside its group is where it appears on the index.
 5. Draw its share card: `npm run og -- <slug>` (see Share cards below), and the smaller copies of its screenshots: `npm run shots` (`brew install webp` once). Commit `copies/` and `scripts/shots.json` with it; run it again when a screenshot changes.
-6. Run `npm run check`. It names the app and the field when a file is missing, a tagline is longer than 80 characters, a screenshot is not the size its frame expects or the share card is missing, and it prints the `width` and `height` to add.
+6. Write its two texts for the press kit in `src/content/press.ts` (see Press kit).
+7. Run `npm run check`. It names the app and the field when a file is missing, a tagline is longer than 80 characters, a screenshot is not the size its frame expects or the share card is missing, and it prints the `width` and `height` to add.
 
 Rules the check cannot see:
 
@@ -60,6 +63,17 @@ Rules the check cannot see:
 - `card` is the look of the app's card: `tint` is its colour, `light: true` sets light text on a dark tint, `cover` picks the screenshot it shows. `SHOWCASE` is the order of the dock and the cards.
 - `featured` (a number from 1 to 8) keeps an app in the list beside the film on the home page. The Apps row further down shows every icon, in the order of `SHOWCASE`.
 - Do not point a path at a file named like `icon 2.png`. Those are iCloud copies.
+
+## Press kit
+
+`/press` is for someone who writes about an app. Name, line, status, platforms, links and captions come from `apps.ts`; `src/content/press.ts` adds, per app:
+
+- `short` (40 to 60 words) and `long` (105 to 135 words). Only facts the app's page states, written about Alex and not as him, so the text can be pasted. The check counts the words and fails when a text names a figure that the app's entry in `apps.ts` does not have, for example after a new version. It cannot see whether a sentence is still true: read both texts when an app's description changes.
+- `price`, only when `apps.ts` says something about it. "Free and open source" is read from the status.
+- `icons`: square PNG files, largest first, never scaled up. Without it the kit offers the small icon the site shows.
+- `shots`: three to five of the app's screenshots. Without it the kit offers its first five.
+
+The zips are not in the repository. The build makes `press/<slug>.zip` from these files (`scripts/press.ts`), as it makes the sitemap, so they are always as new as the page; `npm run dev` makes them when they are asked for. The sizes on the page are measured from the files as well.
 
 ## Add a country
 
@@ -77,7 +91,7 @@ The heading's number, the line above the list, the distances, the order (nearest
 
 LinkedIn, Slack, iMessage and search engines read a page's tags from the HTML and never run the app. So the build (`scripts/seo.ts`) writes, next to `index.html`, one HTML file per page (`apps/sponsuno.html`, `history.html`, ...) with that page's title, description, canonical URL and share card, plus `sitemap.xml`, `robots.txt` and JSON-LD for the home page (a `Person` with GitHub and LinkedIn as `sameAs`) and for each app page (the app, its public repository and its breadcrumb, all from `apps.ts`). Both hosts serve `/apps/sponsuno` from `apps/sponsuno.html` without a redirect.
 
-The share cards (1200 x 630) are images in `public/og/`, drawn from the content files by `npm run og` with Playwright and committed: `og/site.jpg` for the home and section pages, `og/apps/<slug>.jpg` for each app. Run `npm run og -- <slug>` after changing an app's name, tagline, icon or first screenshot (`npx playwright install chromium` once). The site card draws the mark in chrome with WebGL (`scripts/og-blade.js`); app cards take their colour from `card` in `apps.ts`. After a new look, change `OG_VERSION` in `src/content/og.ts`, because LinkedIn and others keep a picture by its address. To see a card the way LinkedIn does, paste the URL into the LinkedIn Post Inspector after deploying.
+The share cards (1200 x 630) are images in `public/og/`, drawn from the content files by `npm run og` with Playwright and committed: `og/site.jpg` for the home and section pages, `og/apps/<slug>.jpg` for each app, `og/press.jpg` for the press kit (`npm run og -- press`). Run `npm run og -- <slug>` after changing an app's name, tagline, icon or first screenshot (`npx playwright install chromium` once). The site card draws the mark in chrome with WebGL (`scripts/og-blade.js`); app cards take their colour from `card` in `apps.ts`. After a new look, change `OG_VERSION` in `src/content/og.ts`, because LinkedIn and others keep a picture by its address. To see a card the way LinkedIn does, paste the URL into the LinkedIn Post Inspector after deploying.
 
 ## Structure
 
@@ -92,6 +106,7 @@ The share cards (1200 x 630) are images in `public/og/`, drawn from the content 
 - `src/hooks`: Lenis, media queries, count-up, in-view, the easter eggs
 - `src/lib`: paths, head tags, scroll helpers, catalogue helpers (`apps.ts`), GSAP registration, motion constants, GLSL shaders
 - `scripts/og.ts`: draws the share cards. `scripts/seo.ts`: the per-page HTML, sitemap, robots.txt and JSON-LD
+- `scripts/press.ts`: the press kit's zips and the size of every download, for `src/components/press`
 - `scripts/shots.ts`: draws the WebP copies the strips and `AppStage` serve instead of the full screenshots (`npm run shots`). How wide they are is in `src/components/apps/stage.ts`
 - `scripts/globe.ts`: bakes the globe's files from `travel.ts` and world-atlas (`npm run globe`)
 - `scripts/check-content.ts`: the content check. Node runs it directly, without a build step (Node 22.18 or later). `.node-version` pins Node 24 for the Cloudflare build and the Pages workflow, and `engines` in `package.json` states the minimum
