@@ -1,0 +1,32 @@
+/* History: the dock and the big year stick on their own, 4rem apart, and have to let go together:
+   if the dock holds on longer, the year slides up under it. So both boxes they stick in end at the
+   same place, --year-room above the end of the cards, and that much is kept free for the last year. */
+.history {
+  --sheet-end: 4rem;
+  --year-size: clamp(8rem, 16vw, 18rem);
+  /* The last year with its line and its one step under it. */
+  --year-room: calc(var(--year-size) * 0.82 + 6.5rem);
+}
+@media (min-width: 48rem) { .history { --sheet-end: 14vh; } }
+.history__sheet { padding-bottom: var(--sheet-end); }
+
+.history__dock {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (min-width: 64rem) {
+  .history__dock { bottom: calc(var(--sheet-end) + var(--year-room) + 4rem); }
+  .history__years { padding-bottom: var(--year-room); }
+  /* No height of its own, so that a year with a long list lets go at the same point as a short one. */
+  .year-stop {
+    position: sticky;
+    top: calc(var(--header-h) + 6.5rem);
+    height: 0;
+  }
+  /* The last stop is as tall as the year beside it. Its card fills the height. */
+  .history__year:last-child,
+  .history__year:last-child > ol { min-height: calc(var(--year-room) + 1rem); }
+}

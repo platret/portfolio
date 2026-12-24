@@ -3,6 +3,7 @@ import { PageHead, Sheet } from '../components/PageHead'
 import { SectionDock } from '../components/SectionDock'
 import { chapters, history } from '../content/history'
 import { useActiveSection } from '../hooks/useActiveSection'
+import './history.css'
 
 const years = [...new Set(history.map((item) => item.year))]
 const dock = years.map((year) => ({ id: year, figure: year }))
@@ -14,7 +15,7 @@ function YearWheel({ year }: { year: string }) {
   const at = Math.max(0, years.indexOf(year))
   const count = stepsOf(year).length
   return (
-    <div aria-hidden="true" className="sticky top-[calc(var(--header-h)+6.5rem)]">
+    <div aria-hidden="true" className="year-stop">
       <p className="year-wheel font-display">
         {year.slice(0, 3)}
         <span className="year-wheel__slot">
@@ -51,18 +52,20 @@ export default function History() {
         }
       />
 
-      <div className="relative">
-        <SectionDock label="Years" page="/history" items={dock} active={active} align="start" />
-        <Sheet ground="paper" aria-label="Timeline" className="px-3 pb-16 pt-16 md:px-12 md:pb-[14vh] md:pt-28">
+      <div className="history relative">
+        <div className="history__dock">
+          <SectionDock label="Years" page="/history" items={dock} active={active} align="start" />
+        </div>
+        <Sheet ground="paper" aria-label="Timeline" className="history__sheet px-3 pt-16 md:px-12 md:pt-28">
           <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
-            <div className="hidden lg:col-span-5 lg:block">
+            <div className="history__years hidden lg:col-span-5 lg:block">
               <YearWheel year={active ?? years[0]} />
             </div>
             <div className="space-y-16 lg:col-span-7 lg:space-y-5">
               {years.map((year) => {
                 const steps = stepsOf(year)
                 return (
-                  <section key={year} id={year} aria-labelledby={`year-${year}`} className="scroll-mt-[calc(var(--header-h)+5.5rem)]">
+                  <section key={year} id={year} aria-labelledby={`year-${year}`} className="history__year scroll-mt-[calc(var(--header-h)+5.5rem)]">
                     <div className="mb-5 px-2 lg:sr-only">
                       <h2 id={`year-${year}`} className="font-display text-[clamp(5.5rem,30vw,12rem)] leading-[0.8] tracking-[-0.07em]">
                         {year}

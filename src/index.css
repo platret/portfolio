@@ -721,7 +721,7 @@ img[data-margin="true"] { scale: 1.26; }
 
 /* History: the sticky year. The last digit sits in a slot one line high and the reel behind it turns. */
 .year-wheel {
-  font-size: clamp(8rem, 16vw, 18rem);
+  font-size: var(--year-size);
   line-height: 0.82;
   letter-spacing: -0.065em;
   font-variant-numeric: tabular-nums;
