@@ -239,7 +239,8 @@ export function CommandPalette() {
                 placeholder="Jump to a page, find an app…"
                 spellCheck={false}
                 autoComplete="off"
-                className="h-14 w-full bg-transparent text-sm text-paper outline-none placeholder:text-paper/55"
+                // Under 16 px an iPhone zooms the whole page in when the field gets focus.
+                className={`h-14 w-full bg-transparent text-paper outline-none placeholder:text-paper/55 ${touch ? 'text-base placeholder:text-xs' : 'text-sm'}`}
               />
               {touch ? (
                 <button type="button" onClick={hide} className="-mr-2 inline-flex min-h-11 flex-none items-center px-2 text-[0.65rem] uppercase tracking-[0.08em] text-paper/70">
@@ -265,7 +266,7 @@ export function CommandPalette() {
                       data-index={i}
                       onPointerMove={() => setActive(i)}
                       onClick={() => run(c)}
-                      className={`mx-2 flex cursor-pointer items-center justify-between gap-4 rounded-[8px] px-3 py-2.5 text-xs ${on ? 'bg-paper/[0.07] text-paper' : 'text-paper/70'}`}
+                      className={`mx-2 flex cursor-pointer items-center justify-between gap-4 rounded-[8px] px-3 py-2.5 text-xs ${touch ? 'min-h-11' : ''} ${on ? 'bg-paper/[0.07] text-paper' : 'text-paper/70'}`}
                     >
                       <span className="flex items-center gap-3">
                         <span aria-hidden="true" className={`h-1 w-1 rounded-full ${on ? 'bg-accent' : 'bg-transparent'}`} />
