@@ -23,8 +23,8 @@ type Picture = { href: string } | { srcset: string; sizes: string }
 type Layout = { module: string; picture?: (url: Url) => Picture | undefined; below?: (url: Url) => Picture | undefined }
 type Page = { html: string; desktop: Layout; phone: Layout }
 
-/** The same line as PHONE in src/hooks/useIsTouch.ts. */
-const MEDIA = { desktop: '(min-width: 768px)', phone: '(max-width: 767px)' }
+/** The same lines as WIDE and PHONE in src/hooks/useIsTouch.ts. */
+const MEDIA = { desktop: '(min-width: 48rem)', phone: '(max-width: 47.99rem)' }
 
 const sizeOf = (shot: AppShot) => (shot.width && shot.height ? { width: shot.width, height: shot.height } : SHOT_DEFAULT_SIZE[shot.frame]!)
 const isPhone = (shot: AppShot) => shot.frame === 'phone'

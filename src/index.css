@@ -217,7 +217,7 @@ html.lenis, html.lenis body {
 }
 
 /* The phone pages have one face: without this, each of them would load the mono for a link nobody sees. */
-@media (max-width: 767px) {
+@media (max-width: 47.99rem) {
   .skip-link {
     font-family: var(--font-sans);
     font-size: 0.9375rem;

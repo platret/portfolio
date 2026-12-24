@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { m } from 'framer-motion'
 import { nav } from '../content/nav'
 import { site } from '../content/site'
-import { useIsTouch } from '../hooks/useIsTouch'
+import { useIsTouch, WIDE } from '../hooks/useIsTouch'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { EASE_OUT } from '../lib/motion'
 import { goToContact, lockScroll } from '../lib/scroll'
@@ -183,7 +183,7 @@ export function Header() {
     }
     // After a route change focus belongs to the new page's heading, not to the Menu button.
     const onRoute = () => close(false)
-    const wide = window.matchMedia('(min-width: 768px)')
+    const wide = window.matchMedia(WIDE)
     const onWide = () => wide.matches && close(false)
 
     window.addEventListener('keydown', onKey)

@@ -6,6 +6,7 @@ import { RichText } from '../components/RichText'
 import { apps } from '../content/apps'
 import { smaller } from '../content/pictures'
 import { roles, site } from '../content/site'
+import { WIDE } from '../hooks/useIsTouch'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { asset } from '../lib/paths'
 import { navigate } from '../router/router'
@@ -25,7 +26,7 @@ const jobs = roles.map((job) => ({
 }))
 
 export default function About() {
-  const row = useMediaQuery('(min-width: 768px)')
+  const row = useMediaQuery(WIDE)
 
   return (
     <>
