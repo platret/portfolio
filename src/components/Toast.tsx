@@ -31,7 +31,7 @@ export function Toaster() {
             exit={{ opacity: 0, transition: { duration: 0.16, ease: 'linear' } }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
             // Every toast in the one cell of the grid: a new one takes the old one's place, at its own height, instead of pushing it aside.
-            className="flex [grid-area:1/1] items-center gap-3 rounded-full border border-paper/15 bg-[#161616]/95 px-4 py-2 text-[0.7rem] text-paper shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+            className="flex [grid-area:1/1] items-center gap-3 rounded-full border border-paper/15 bg-[#161616]/95 px-4 py-2 text-[0.7rem] max-md:text-[0.9375rem] max-md:leading-[1.35] text-paper shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
             {message.text}
