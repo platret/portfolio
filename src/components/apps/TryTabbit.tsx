@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { TryLine } from '../../content/apps'
+import { useIsTouch } from '../../hooks/useIsTouch'
 import './try-tabbit.css'
 
 type Props = {
@@ -35,6 +36,8 @@ const nextWord = (ghost: string) => ghost.match(/^\s*\S+\s*/)?.[0] ?? ghost
  * the grey words and the caret, and both break their lines at the same places.
  */
 export default function TryTabbit({ lines, download, tap = false, className = '' }: Props): ReactNode {
+  // A tablet, or a phone on its side: the wide layout, but no Tab key to press.
+  const touch = useIsTouch()
   const [at, setAt] = useState(0)
   const [text, setText] = useState(lines[0].typed)
   /** Where the words that were just taken begin; they turn from grey to full. */
@@ -117,7 +120,7 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
     setDismissed(false)
     setSaid(`${lines[to].typed.trim()}. Suggestion: ${lines[to].ghost}`)
     // This button goes away with the click, so the focus goes to what it brought back.
-    if (tap) wordCap.current?.focus({ preventScroll: true })
+    if (tap || touch) wordCap.current?.focus({ preventScroll: true })
     else field.current?.focus({ preventScroll: true })
   }
 
@@ -300,7 +303,7 @@ export default function TryTabbit({ lines, download, tap = false, className = ''
             </p>
           ) : (
             <p className="try__how">
-              {tap ? 'Tap a key to take the grey words.' : focused ? 'Now press Tab. Escape frees the Tab key.' : 'Click the line, then press Tab.'}
+              {tap || touch ? 'Tap a key to take the grey words.' : focused ? 'Now press Tab. Escape frees the Tab key.' : 'Click the line, then press Tab.'}
             </p>
           )}
           <p>Scripted for this page. The real app runs a model on your Mac.</p>
