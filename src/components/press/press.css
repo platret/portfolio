@@ -156,7 +156,7 @@ span[data-on="true"] > .press-copy__check { scale: 1; opacity: 1; }
   text-wrap: pretty;
 }
 /* A phone with larger text: an address in a caption is wider than half the screen. */
-@media (max-width: 17rem) { .press-shot__caption { overflow-wrap: anywhere; } }
+@media (max-width: 19.9rem) { .press-shot__caption { overflow-wrap: anywhere; } }
 .press-shot {
   display: flex;
   align-items: flex-end;
