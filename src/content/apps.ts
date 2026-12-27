@@ -154,7 +154,7 @@ export const SPOTLIGHT: string = 'backstage'
 
 /** Order of the dock and the cards on the Apps page, best first. Cards alternate wide, narrow, narrow, wide:
  *  apps with a wide screenshot look best in places 1, 4 and 5. An app left out goes to the end. */
-export const SHOWCASE: readonly string[] = ['backstage', 'tabbit', 'lernspur', 'switchboard', 'sponsuno']
+export const SHOWCASE: readonly string[] = ['backstage', 'tabbit', 'lernspur', 'runespike', 'switchboard', 'sponsuno']
 
 /** Pixel size a screenshot is assumed to have when it declares none. */
 export const SHOT_DEFAULT_SIZE: Record<ShotFrame, { width: number; height: number } | null> = {
@@ -491,6 +491,85 @@ export const apps: App[] = [
         alt: 'The Tabbit website: “AI autocomplete for your whole Mac.” above a mail draft being typed. The next words stand in grey after the cursor, with the orange bunny in front of them',
         frame: 'browser',
         caption: 'The website. On tabbit.alexplatret.com you can click into the mail and press Tab yourself.',
+      },
+    ],
+  },
+  {
+    slug: 'runespike',
+    name: 'Runespike',
+    tagline: 'A free League of Legends overlay that tells you what to buy next, and why.',
+    description:
+      'In League of Legends you have a few seconds in the shop and ten builds to think about. Runespike reads the scoreboard and lists the next buys for the gold you have, each with a short reason such as “65% AP, Syndra is 7/1”. When an enemy gets ahead or buys something new, the list changes. It sits small in a corner of the game, and holding Tab opens the full view.\n\nRunespike is based on NexisOverlay, an open-source overlay by exodux-dev: the Windows app and its first item advice come from there. I built the part that reads the enemy team, the step by step buys, the counters in champ select, the cards for all ten players and the voice, and gave it a new look.\n\nIt never reads the game’s memory and never presses a key in game. League has to run in Borderless, the download is not code-signed, so Windows warns once, and Riot Games has not reviewed or endorsed it.',
+    year: '2026',
+    kind: 'desktop',
+    platforms: ['Windows 10 and 11'],
+    stack: ['Rust', 'Tauri', 'React', 'TypeScript', 'Vite'],
+    status: 'Out now, v2.3.1, free and open source',
+    highlights: [
+      'The next buys in order, matched to your gold, each with its reason',
+      'The list changes when an enemy gets fed or buys a new item',
+      'Three counters for every enemy pick while you are still in champ select',
+      'All ten players on one screen: rank, main champions, recent form and who queued together',
+      'Timers for dragons, Baron and inhibitors, and a voice that calls them out if you want it',
+    ],
+    repoUrl: 'https://github.com/platret/Runespike',
+    liveUrl: 'https://runespike.alexplatret.com',
+    installUrl: 'https://github.com/platret/Runespike/releases/latest',
+    installLabel: 'Download for Windows',
+    isPrivateRepo: false,
+    icon: 'images/apps/runespike/icon.png',
+    card: { tint: '#0aa6a3', cover: 'images/apps/runespike/01-match.jpg', small: 'images/apps/runespike/05-website.jpg' },
+    basedOn: { label: 'NexisOverlay by exodux-dev', url: 'https://github.com/exodux-dev/NexisOverlay' },
+    featured: 6,
+    story: {
+      built: 'The advice on top of NexisOverlay: scoring how dangerous each enemy is right now, turning that into a list of buys you can afford, the counters, the player cards and the voice. Also the new design, the icon and the website.',
+      choice: 'Every item says why. A list without reasons is one more thing to doubt in the middle of a fight, so an item that helps against someone names that enemy and their score.',
+      code: { label: 'How it reads the enemies', url: 'https://github.com/platret/Runespike/blob/main/src/engine/enemyRead.ts' },
+    },
+    screenshots: [
+      {
+        file: 'images/apps/runespike/01-match.jpg',
+        alt: 'Runespike’s match window for a sample game on Vayne. Buy next lists Hearthbound Axe, Dagger and Terminus, then Wit’s End because Syndra is 7/1. Beside it a table compares the player with Jinx, and a chart below shows the gold lead',
+        frame: 'none',
+        width: 1600,
+        height: 1110,
+        caption: 'What to buy next and why, beside how the lane is going. A sample game.',
+      },
+      {
+        file: 'images/apps/runespike/02-players.jpg',
+        alt: 'All ten players of the sample game as cards, five per team, with rank, recent wins, main champions and tags such as Dies a lot, Hot streak and Duo',
+        frame: 'none',
+        width: 1600,
+        height: 1170,
+        caption: 'All ten players with rank, form and habits. Names and numbers are made up.',
+      },
+      {
+        file: 'images/apps/runespike/03-champ-select.jpg',
+        alt: 'Champ select with the player’s team on top and four enemy picks below: Vi, Syndra, Jinx and Nautilus, each with the three champions that beat it most often and the win rates',
+        frame: 'none',
+        width: 1600,
+        height: 1110,
+        caption: 'Champ select: three counters for every enemy pick. The win rates are samples.',
+      },
+      {
+        file: 'images/apps/runespike/04-overlay.jpg',
+        alt: 'The Overlay page of the app: a drawn preview of the game with the small list of items at the bottom, and settings for size, corner and background',
+        frame: 'none',
+        width: 1600,
+        height: 1030,
+        caption: 'The overlay is small and goes in any corner, at any strength.',
+      },
+      {
+        file: 'images/apps/runespike/05-website.jpg',
+        alt: 'The top of the Runespike website: Know what to buy next, around a teal crystal in a gold frame that floats over a river at dusk, with a button to download the app for Windows',
+        frame: 'browser',
+        caption: 'The website. The lane is a 3D scene, modelled and rendered in Blender.',
+      },
+      {
+        file: 'images/apps/runespike/06-demo.jpg',
+        alt: 'Feed an enemy on the website: five enemy champions as columns, with Talon at 9/1/3 and Syndra at 7/1/4 raised in gold. The list beside them puts Guardian Angel first because it helps against Talon',
+        frame: 'browser',
+        caption: 'The app’s own item code runs on the website: feed an enemy, see the list change.',
       },
     ],
   },

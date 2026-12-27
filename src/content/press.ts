@@ -48,6 +48,22 @@ export const press: Record<string, PressKit> = {
     long: 'Tabbit is autocomplete for the whole Mac. While you write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, nearly anywhere you type. Tab takes one word, the backtick takes the whole suggestion, and if you keep typing it steps aside. It also fixes typos in place, rewrites or translates a selected sentence, and learns the phrases you write again and again. The apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is free and MIT open source, with no account and no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It launched on Product Hunt on 15 December 2026.',
     icons: ['images/apps/tabbit/icon-1024.png', 'images/apps/tabbit/icon-512.png'],
   },
+  runespike: {
+    short:
+      'Runespike is a free, open source overlay for League of Legends on Windows. It reads the scoreboard and lists the next buys for the gold you have, each with a short reason. When an enemy gets ahead, the list changes. Runespike is based on NexisOverlay by exodux-dev and is not endorsed by Riot Games.',
+    long: 'In League of Legends you have a few seconds in the shop and ten builds to think about. Runespike reads the scoreboard and lists the next buys for the gold you have, each with a short reason. When an enemy gets ahead or buys something new, the list changes. In champ select it shows three counters for every enemy pick, and one screen has the rank, main champions and recent form of all ten players. It never reads the game’s memory and never presses a key in game. Runespike is based on NexisOverlay, an open-source overlay by exodux-dev. Alex built the part that reads the enemy team, the step by step buys, the counters and the voice. Riot Games has not reviewed or endorsed it.',
+    icons: ['images/apps/runespike/icon-1024.png', 'images/apps/runespike/icon-512.png'],
+    shots: [
+      'images/apps/runespike/01-match.jpg',
+      'images/apps/runespike/02-players.jpg',
+      'images/apps/runespike/03-champ-select.jpg',
+      'images/apps/runespike/04-overlay.jpg',
+      'images/apps/runespike/06-demo.jpg',
+    ],
+    captions: {
+      'images/apps/runespike/06-demo.jpg': 'The website: the app’s own item code reacts when you feed an enemy.',
+    },
+  },
   lernspur: {
     short:
       'Lernspur is a learning journal for apprentices, a native iPhone app. Save a note, photo or voice memo first and sort it into modules and competences later. The entries become weekly goals, reviews and learning reports with PDF export. It is not on the App Store yet; a preview website shows the real screens.',

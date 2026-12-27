@@ -86,6 +86,7 @@ export const signs: Record<string, Sign> = {
   Zurich: { photo: 'zurich' },
   Switzerland: { mark: 'switzerland' },
   Backstage: { app: 'backstage' },
+  Runespike: { app: 'runespike' },
   Tabbit: { app: 'tabbit' },
   Lernspur: { app: 'lernspur' },
   Switchboard: { app: 'switchboard' },
