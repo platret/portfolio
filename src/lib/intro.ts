@@ -13,13 +13,12 @@ declare global {
 
 const PATIENCE = 1500
 
-/** Lets the intro open once the page behind it is painted with its real font and the name picture. */
+/** Lets the intro open once the page behind it is painted with its real font. */
 export async function introReady() {
   if (!window.intro) return
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-  const name = document.querySelector<HTMLImageElement>('.phone-hero__name')
   await Promise.race([
-    Promise.allSettled([document.fonts.load('700 100px "Inter Tight"'), name?.decode()]),
+    Promise.allSettled([document.fonts.load('700 100px "Inter Tight"')]),
     new Promise((done) => setTimeout(done, PATIENCE)),
   ])
   window.intro.ready()

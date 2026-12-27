@@ -69,7 +69,6 @@ function listPhone(url: Url): Picture | undefined {
 const PAGE_FILES: Record<string, string> = { '/': 'Home', '/apps': 'Apps', '/history': 'History', '/competitions': 'Competitions', '/about': 'About', '/press': 'Press' }
 
 const PICTURES: Record<string, { desktop?: Layout['picture']; phone?: Layout['picture'] }> = {
-  '/': { phone: (url) => ({ srcset: ownSet('images/name.webp', url), sizes: SIZES.name }) },
   '/apps': { phone: listPhone },
   '/about': {
     desktop: (url) => ({ href: url(smaller(site.portrait.src, 480)) }),
