@@ -146,6 +146,16 @@ export const history: HistoryItem[] = [
     to: '/apps/backstage',
   },
   {
+    year: '2026',
+    month: 'December',
+    stage: 'Released',
+    title: 'Runespike',
+    kind: 'built',
+    app: 'runespike',
+    detail: 'Built item advice that reacts to the enemy team into a League of Legends overlay for Windows, based on the open-source NexisOverlay. TypeScript, React and Rust.',
+    to: '/apps/runespike',
+  },
+  {
     year: '2027',
     title: 'National final',
     kind: 'competition',

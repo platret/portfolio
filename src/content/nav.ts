@@ -26,9 +26,9 @@ export const nav: NavItem[] = [
     id: 'apps',
     label: 'Apps',
     to: '/apps',
-    blurb: 'Mac apps, an iPhone app, a web app and a developer tool.',
+    blurb: 'Mac apps, an iPhone app, a Windows app, a web app and a developer tool.',
     title: pageTitle('Apps'),
-    description: '{n} apps by Alex: Mac apps, an iPhone app, a web app and a developer tool.',
+    description: '{n} apps by Alex: Mac apps, an iPhone app, a Windows app, a web app and a developer tool.',
   },
   {
     id: 'history',

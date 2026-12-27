@@ -54,7 +54,7 @@ function PhoneHero() {
           </span>
         </p>
         <p className="mt-4 max-w-[32ch] text-pretty text-[1.0625rem] font-medium leading-[1.4] tracking-[-0.015em]">
-          I build iPhone apps, Mac apps, web apps and developer tools. Apprentice at UBS by day.
+          I build apps for iPhone, Mac, Windows and the web, and developer tools. Apprentice at UBS by day.
         </p>
       </div>
 
