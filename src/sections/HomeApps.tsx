@@ -167,7 +167,7 @@ export function HomeApps() {
             {rows.map((app) => (
               <li
                 key={app.slug}
-                className="border-t border-paper/15 beside:flex-1"
+                className="border-t border-paper/15 md:last:odd:col-span-2 beside:flex-1"
                 onPointerEnter={() => (dismissed.current = false)}
                 onPointerMove={point(app.slug)}
                 onFocus={(event) => event.target.matches(':focus-visible') && show(app.slug)}

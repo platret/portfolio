@@ -4,7 +4,7 @@ import { Link } from '../router/router'
 import type { Params } from '../router/routes'
 import { AppBody, AppTop } from './AppBody'
 import { Shots } from './Shots'
-import { HEADING, PageButton } from './ui'
+import { HEADING } from './ui'
 import { usePageGround } from './usePageGround'
 
 /** An app at its own address: what the sheet shows, with the app's colour behind its name and first pictures. */
@@ -45,7 +45,7 @@ export default function AppPage({ params }: { params: Params }) {
 
       <nav aria-label="More apps" className="mt-16 px-5">
         <h2 className={HEADING}>More apps.</h2>
-        <ul className="mt-6 grid grid-cols-4 gap-x-3 gap-y-6">
+        <ul className="mt-6 grid grid-cols-3 gap-x-4 gap-y-6">
           {others.map((other) => (
             <li key={other.slug} className="min-w-0">
               <Link to={`/apps/${other.slug}`} className="press press--icon block text-center">
@@ -54,10 +54,13 @@ export default function AppPage({ params }: { params: Params }) {
               </Link>
             </li>
           ))}
+          <li className="min-w-0">
+            <Link to="/apps" className="press press--icon block text-center">
+              <span className="mx-auto grid aspect-square w-full place-items-center rounded-[22%] bg-ink text-[1.25rem] font-bold tracking-[-0.04em] text-[#f2f0eb]">All</span>
+              <span className="mt-2 block text-[min(clamp(0.6875rem,3.35vw,0.875rem),3.4375vw)] font-semibold tracking-[-0.02em]">{countWord(showcaseApps.length)} apps</span>
+            </Link>
+          </li>
         </ul>
-        <div className="mt-7">
-          <PageButton to="/apps">All {countWord(showcaseApps.length).toLowerCase()} apps</PageButton>
-        </div>
       </nav>
     </article>
   )

@@ -19,7 +19,7 @@ export default function Press() {
       </PhoneHead>
       <div className="px-5">
         <nav id="all-apps" tabIndex={-1} aria-label="Jump to an app" className="mt-8 scroll-mt-8 outline-none">
-          <ul className="grid grid-cols-4 gap-x-3 gap-y-5">
+          <ul className="grid grid-cols-3 gap-x-4 gap-y-5">
             {showcaseApps.map((app) => (
               <li key={app.slug}>
                 <Link to={`${pressPage.to}#${app.slug}`} className="press press--icon block text-center">
