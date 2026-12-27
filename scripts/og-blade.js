@@ -143,9 +143,7 @@ function drawChrome(canvas, page, points, turn, at) {
   gl.finish()
 }
 
-// With `clear` only the name itself is left on the canvas: no ground, so it can stand on the live page
-// (scripts/name.ts). The chrome still mirrors the orange it will stand on.
-window.drawSiteCard = async ({ path, ground, ink, name, width, height, clear = false }) => {
+window.drawSiteCard = async ({ path, ground, ink, name, width, height }) => {
   await document.fonts.load(`700 100px ${FACE}`)
   const canvas = (scale) => Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale })
   const page = canvas(SCALE) // ground, shadow and letters
@@ -177,9 +175,9 @@ window.drawSiteCard = async ({ path, ground, ink, name, width, height, clear = f
   c.fillText(name, width - MARGIN - letters.width + letters.left, FOOT)
 
   // The shadow, down and to the right: a tight one near the mark and a wide one further off.
-  const cast = (distance, blur, alpha, mode = 'multiply') => {
+  const cast = (distance, blur, alpha) => {
     c.save()
-    c.globalCompositeOperation = mode
+    c.globalCompositeOperation = 'multiply'
     c.filter = `blur(${blur * SCALE}px)`
     c.fillStyle = `rgba(70, 8, 0, ${alpha})`
     c.beginPath()
@@ -194,17 +192,6 @@ window.drawSiteCard = async ({ path, ground, ink, name, width, height, clear = f
   cast(0.24, 6, 0.55)
 
   drawChrome(chrome, page, points, turn, at)
-  if (clear) {
-    // On nothing there is no colour to multiply with, so the shadow is laid down in the shade it makes on the orange,
-    // and the letters, which stay black under it, go on top.
-    c.setTransform(1, 0, 0, 1, 0, 0)
-    c.clearRect(0, 0, page.width, page.height)
-    c.setTransform(SCALE, 0, 0, SCALE, 0, 0)
-    cast(0.5, 16, 0.5, 'source-over')
-    cast(0.24, 6, 0.55, 'source-over')
-    c.fillStyle = ink
-    c.fillText(name, width - MARGIN - letters.width + letters.left, FOOT)
-  }
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.drawImage(chrome, 0, 0)
 

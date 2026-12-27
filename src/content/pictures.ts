@@ -21,7 +21,6 @@ export const posterCopy = (poster: string, screen: keyof typeof POSTER_WIDTHS): 
 
 /** Pictures outside the app folders, with the widths of their copies. The original is the largest choice. */
 const OWN: { file: string; width: number; copies: number[] }[] = [
-  { file: 'images/name.webp', width: 1200, copies: [800] },
   { file: 'images/alex.webp', width: 830, copies: [480, 640] },
   { file: 'images/alex-portrait.webp', width: 800, copies: [480] },
 ]
@@ -43,7 +42,7 @@ export function ownSet(file: string, url: (path: string) => string): string {
 
 /** How wide the first picture of a page is drawn. The <img> and its preload (scripts/preload.ts) must say the same,
  *  or the browser fetches two files. */
-export const SIZES = { name: '97vw', portrait: '80vw', wideShot: '84vw', phoneShot: 'min(58vw, 15rem)' }
+export const SIZES = { portrait: '80vw', wideShot: '84vw', phoneShot: 'min(58vw, 15rem)' }
 
 /** The copies that belong to one app, for scripts/shots.ts and scripts/check-content.ts. */
 export function appCopies(app: App): SmallCopy[] {
