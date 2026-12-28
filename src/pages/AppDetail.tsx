@@ -24,9 +24,9 @@ import type { Params } from '../router/routes'
 const LABEL = 'label text-paper/60'
 const FACT = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-4 text-[0.75rem] md:text-sm'
 const FACT_LINK = 'hit inline-block border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper active:opacity-60'
-// What the app is and where it opens is there to read right after the name starts to rise.
 // The name is as large as the page allows: at this share of the line the longest one, Switchboard with its icon, fills it.
 const NAME_SIZE = 'text-[min(calc(100cqw/7.6),15rem)]'
+// What the app is and where it opens is there to read right after the name starts to rise.
 const AFTER_NAME = { duration: 0.4, ease: EASE_OUT, delay: 0.1 }
 
 // Only Tabbit's page has it. If it cannot be loaded, the page is as it was without it.
