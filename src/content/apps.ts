@@ -85,12 +85,12 @@ export type App = {
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
   film?: AppFilm
   /** Pages of the app's own site that answer a question of their own: how to start, what changed, a demo.
-   *  `label` is the link under the buttons, `value` says it in more words. Two at most, so the links stay on one line.
+   *  `label` is the link after 'Read', beside the buttons; `value` says it in more words. Two at most, so the links stay on one line.
    *  `demo` marks the app itself running in the browser: it is then a button and says its `value`, on a phone before the website. */
   pages?: { label: string; value: string; url: string; demo?: boolean }[]
-  /** Other places the app is listed, such as app directories. Named after the pages under the buttons. */
+  /** Other places the app is listed, such as app directories. Named after 'Listed on', beside the buttons. */
   listings?: { label: string; url: string }[]
-  /** The project this one started from as a fork. Always named under the buttons, so the credit is never missed. */
+  /** The project this one started from as a fork. Always named beside the buttons, so the credit is never missed. */
   basedOn?: { label: string; url: string }
   /** Tabbit only: the sentences of "Try Tabbit" on its page, two to four. A visitor finishes each one with
    *  Tab. Short ones: two lines of large type on a desktop. The last one closes the row. */
