@@ -407,7 +407,7 @@ export const apps: App[] = [
     name: 'Tabbit',
     tagline: 'Free AI autocomplete for every app on your Mac. Press Tab, it stays local.',
     description:
-      'Tabbit is autocomplete for the whole Mac. While I write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, anywhere with a text field. Tab takes one word, the backtick takes the whole suggestion, and if I keep typing it simply steps aside. It also fixes typos in place, rewrites or translates a selected sentence, and learns the phrases I write again and again.\n\nThe apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is the free alternative: MIT open source, no account, no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It is a native Swift and SwiftUI menu bar app, signed and notarized, and it updates itself.\n\nIt launched on Product Hunt on 15 December 2026. Since the first version it suggests in German, French, Italian and Spanish too, takes a writing style per app, and works with models from Ollama and LM Studio.',
+      'Tabbit is autocomplete for the whole Mac. While I write, the next words appear in grey right at the cursor: in Mail, Slack, Notes, Messages, the browser, anywhere with a text field. Tab takes one word, the backtick takes the whole suggestion, and if I keep typing it simply steps aside. It also fixes typos in place, rewrites or translates a selected sentence, and learns the phrases I write again and again.\n\nThe apps that do this mostly cost a monthly fee and send what you type to a cloud model. Tabbit is the free alternative: MIT open source, no account, no word limit, and the model runs on the Mac itself, so nothing typed ever leaves it. It is a native Swift and SwiftUI menu bar app, signed and notarized, and it updates itself.\n\nIt launched on Product Hunt on 15 December 2026. Since the first version it suggests in German, French, Italian and Spanish too, takes a writing style per app, works with models from Ollama and LM Studio, and keeps the rewrites I use most as my own presets.',
     year: '2026',
     kind: 'mac',
     platforms: ['macOS 14+', 'Apple silicon'],
@@ -415,7 +415,7 @@ export const apps: App[] = [
     status: 'Out now, v0.5.0, free and open source',
     highlights: [
       'Grey suggestions at the cursor in every app: Tab takes a word, backtick takes it all',
-      'Typo fixes in place, and Option-backtick rewrites a selection in another tone or translates it',
+      'Typo fixes in place, and Option-backtick rewrites a selection in another tone or with your own preset, or translates it',
       'Runs on the Mac: models through llama.cpp, Ollama, LM Studio or Apple Intelligence',
       'Free and MIT licensed: no subscription, no account, no telemetry, passwords always skipped',
       'Native Swift and SwiftUI with more than 700 unit tests',
