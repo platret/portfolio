@@ -9,7 +9,7 @@ import { Arrow } from '../components/Arrow'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { SignName } from '../components/Bubble'
 import { MaskedLines } from '../components/MaskedLines'
-import { HEAD_SIZE, HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
+import { HEAD_FACE, PageHead, Sheet } from '../components/PageHead'
 import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
@@ -25,6 +25,8 @@ const LABEL = 'label text-paper/60'
 const FACT = 'hairline grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-6 border-t py-4 text-[0.75rem] md:text-sm'
 const FACT_LINK = 'hit inline-block border-b border-paper/40 transition-[color,border-color] duration-[600ms] ease-out-expo hover:border-paper active:opacity-60'
 // What the app is and where it opens is there to read right after the name starts to rise.
+// The name is as large as the page allows: at this share of the line the longest one, Switchboard with its icon, fills it.
+const NAME_SIZE = 'text-[min(calc(100cqw/7.6),15rem)]'
 const AFTER_NAME = { duration: 0.4, ease: EASE_OUT, delay: 0.1 }
 
 // Only Tabbit's page has it. If it cannot be loaded, the page is as it was without it.
@@ -73,19 +75,19 @@ export default function AppDetail({ params }: { params: Params }) {
         }
         right={app.year}
       >
-        <div className="mt-[5vh] grid">
+        <div className="@container mt-[5vh]">
           {/* The icon stands as high as the capitals beside it, on their baseline: both are measured in the size of the name.
               The name takes the rest of the line, or its mask would cut into the last letter. */}
-          <div className={`flex items-end gap-[0.16em] ${HEAD_SIZE}`}>
+          <div className={`flex items-end gap-[0.16em] ${NAME_SIZE}`}>
             <m.div className="mb-[0.045em] w-[0.727em] flex-none" initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
               <AppIcon app={app} size={96} className="w-full shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" eager place="head" />
             </m.div>
-            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`min-w-0 flex-1 ${HEAD_TITLE}`} />
+            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`min-w-0 flex-1 ${NAME_SIZE} ${HEAD_FACE}`} />
           </div>
-          <m.p className="mt-[max(1.75rem,1.95vw)] text-balance font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink" {...fade}>
+          <m.p className="mt-[max(1.75rem,1.95vw)] text-balance font-display text-[clamp(1.375rem,2.2vw,2.75rem)] leading-[1.1] tracking-[-0.03em] text-ink" {...fade}>
             {app.tagline}
           </m.p>
-          <m.div className="mt-7" {...fade}>
+          <m.div className="mt-[max(1.75rem,1.95vw)]" {...fade}>
             <AppActions app={app} />
           </m.div>
         </div>
