@@ -23,7 +23,7 @@ const FACT = 'grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 border-t border-ink/15
 export function AppTop({ app, name, quiet = QUIET }: { app: App; name: ReactNode; quiet?: string }) {
   return (
     <div className="flex items-center gap-4">
-      <AppIcon app={app} size={96} className="w-[clamp(4.75rem,24vw,6rem)]" eager />
+      <AppIcon app={app} size={96} className="w-[clamp(4.75rem,24vw,6rem)]" large eager />
       <div className="min-w-0">
         <div className="font-display text-[min(8.8vw,2.35rem)] leading-[1] tracking-[-0.055em]">{name}</div>
         <p className={`mt-1.5 text-[1rem] ${quiet}`}>

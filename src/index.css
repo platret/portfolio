@@ -327,6 +327,15 @@ html.lenis, html.lenis body {
   object-fit: cover;
 }
 
+.app-icon__first {
+  position: absolute;
+  inset: 0;
+}
+
+.app-icon__first + img {
+  position: relative;
+}
+
 /* A Mac icon file keeps a clear margin: its shape is 206 px of 256. Drawn this much larger it fills the
    tile like the icons without one (256 / 206, and a little more so no corner of the ground shows). */
 img[data-margin="true"] { scale: 1.26; }

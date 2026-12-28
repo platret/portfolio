@@ -80,7 +80,7 @@ export default function AppDetail({ params }: { params: Params }) {
               The name takes the rest of the line, or its mask would cut into the last letter. */}
           <div className={`flex items-end gap-[0.16em] ${NAME_SIZE}`}>
             <m.div className="mb-[0.045em] w-[0.727em] flex-none" initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
-              <AppIcon app={app} size={96} className="w-full shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" eager place="head" />
+              <AppIcon app={app} size={96} className="w-full shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" large eager place="head" />
             </m.div>
             <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`min-w-0 flex-1 ${NAME_SIZE} ${HEAD_FACE}`} />
           </div>

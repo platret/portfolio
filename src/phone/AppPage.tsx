@@ -49,7 +49,7 @@ export default function AppPage({ params }: { params: Params }) {
           {others.map((other) => (
             <li key={other.slug} className="min-w-0">
               <Link to={`/apps/${other.slug}`} className="press press--icon block text-center">
-                <AppIcon app={other} size={96} className="mx-auto w-full" />
+                <AppIcon app={other} size={96} className="mx-auto w-full" large />
                 <span className="mt-2 block text-[min(clamp(0.6875rem,3.35vw,0.875rem),3.4375vw)] font-semibold tracking-[-0.02em]">{other.name}</span>
               </Link>
             </li>
