@@ -412,7 +412,7 @@ export const apps: App[] = [
     kind: 'mac',
     platforms: ['macOS 14+', 'Apple silicon'],
     stack: ['Swift', 'SwiftUI', 'AppKit', 'Accessibility API', 'llama.cpp', 'Foundation Models', 'App Intents', 'React', 'Vite'],
-    status: 'Out now, v0.4.2, free and open source',
+    status: 'Out now, v0.5.0, free and open source',
     highlights: [
       'Grey suggestions at the cursor in every app: Tab takes a word, backtick takes it all',
       'Typo fixes in place, and Option-backtick rewrites a selection in another tone or translates it',
