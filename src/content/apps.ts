@@ -62,6 +62,8 @@ export type App = {
   isPrivateRepo: boolean
   /** Path under public/, e.g. 'images/apps/afterdrop/icon.png'. Leave out for the lettered plate. */
   icon?: string
+  /** The same drawing 512 px wide, with the same margin as `icon`: for the places that draw it large. Never scaled up from the small one. */
+  iconLarge?: string
   /** True when the icon file has the clear margin of a Mac icon around its shape: the shape is 206 px of a
    *  256 px file, or the same share of a smaller one. The site then fills the tile with the shape. */
   iconMargin?: boolean
@@ -190,6 +192,7 @@ export const apps: App[] = [
     pages: [{ label: 'Try it', value: 'Demo in the browser, in German', url: 'https://lernspur.alexplatret.com/walkthrough', demo: true }],
     isPrivateRepo: false,
     icon: 'images/apps/lernspur/icon.png',
+    iconLarge: 'images/apps/lernspur/icon-512.png',
     card: { tint: '#2f5743', light: true },
     featured: 2,
     story: {
@@ -263,6 +266,7 @@ export const apps: App[] = [
     liveUrl: 'https://sponsuno.ch',
     isPrivateRepo: false,
     icon: 'images/apps/sponsuno/icon.png',
+    iconLarge: 'images/apps/sponsuno/icon-512.png',
     card: { tint: '#18161b', light: true },
     featured: 4,
     story: {
@@ -340,6 +344,7 @@ export const apps: App[] = [
     installCommand: 'brew trust platret/tap && brew install --cask platret/tap/backstage',
     isPrivateRepo: false,
     icon: 'images/apps/backstage/icon.png',
+    iconLarge: 'images/apps/backstage/icon-tile-512.png',
     card: { tint: '#3b0b16', light: true, cover: 'images/apps/backstage/02-stage.jpg', small: 'images/apps/backstage/01-hero.jpg' },
     film: {
       file: 'images/apps/backstage/launch.mp4',
@@ -426,6 +431,7 @@ export const apps: App[] = [
     installCommand: 'brew tap platret/tap && brew trust platret/tap && brew install --cask tabbit',
     isPrivateRepo: false,
     icon: 'images/apps/tabbit/icon.png',
+    iconLarge: 'images/apps/tabbit/icon-512.png',
     iconMargin: true,
     card: { tint: '#f7cba6', cover: 'images/apps/tabbit/02-demo.jpg' },
     film: {
@@ -518,6 +524,7 @@ export const apps: App[] = [
     installLabel: 'Download for Windows',
     isPrivateRepo: false,
     icon: 'images/apps/runespike/icon.png',
+    iconLarge: 'images/apps/runespike/icon-512.png',
     card: { tint: '#0aa6a3', cover: 'images/apps/runespike/01-match.jpg', small: 'images/apps/runespike/05-website.jpg' },
     basedOn: { label: 'NexisOverlay by exodux-dev', url: 'https://github.com/exodux-dev/NexisOverlay' },
     featured: 6,
@@ -598,6 +605,7 @@ export const apps: App[] = [
     installLabel: 'Download DMG',
     isPrivateRepo: false,
     icon: 'images/apps/switchboard/icon.png',
+    iconLarge: 'images/apps/switchboard/icon-512.png',
     card: { tint: '#98a6ff' },
     featured: 5,
     story: {

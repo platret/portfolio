@@ -13,6 +13,7 @@ const beside = (file: string, copy: string) => `${file.slice(0, file.lastIndexOf
 
 /** The icon for the site: the same pixels as `icon`, a fifth of the size. The PNG stays for the share card. */
 export const iconCopy = (app: App): string | undefined => app.icon && beside(app.icon, name(app.icon))
+export const iconLargeCopy = (app: App): string | undefined => app.iconLarge && beside(app.iconLarge, name(app.iconLarge))
 
 const POSTER_WIDTHS = { phone: 960, desktop: 1280 }
 
@@ -47,9 +48,11 @@ export const SIZES = { portrait: '80vw', wideShot: '84vw', phoneShot: 'min(58vw,
 /** The copies that belong to one app, for scripts/shots.ts and scripts/check-content.ts. */
 export function appCopies(app: App): SmallCopy[] {
   const icon = iconCopy(app)
+  const large = iconLargeCopy(app)
   const { film } = app
   return [
     ...(app.icon && icon ? [{ from: app.icon, file: icon, width: 0 }] : []),
+    ...(app.iconLarge && large ? [{ from: app.iconLarge, file: large, width: 0 }] : []),
     ...(film ? (['phone', 'desktop'] as const).map((screen) => ({ from: film.poster, file: posterCopy(film.poster, screen), width: POSTER_WIDTHS[screen] })) : []),
   ]
 }

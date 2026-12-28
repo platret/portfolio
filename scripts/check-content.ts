@@ -36,6 +36,7 @@ const MAX_TAGLINE = 80
 const MAX_FEATURED = 8
 const MAX_ICON_BYTES = 60 * 1024
 const MAX_ICON_WIDTH = 256
+const LARGE_ICON_WIDTH = 512
 const TOLERANCE = 2
 
 /** Fingerprints of the pictures the smaller copies were drawn from. Written by `npm run shots`. */
@@ -142,6 +143,11 @@ for (const app of apps) {
     const size = imageSize(pub(app.icon))
     if (bytes > MAX_ICON_BYTES) warnings.push(`${who}: icon is ${Math.round(bytes / 1024)} kB. Resize it: sips -Z 256 "public/${app.icon}"`)
     if (size && size.width > MAX_ICON_WIDTH) warnings.push(`${who}: icon is ${size.width} px wide. Resize it: sips -Z 256 "public/${app.icon}"`)
+  }
+
+  if (app.iconLarge && checkFile(who, 'iconLarge', app.iconLarge)) {
+    const size = imageSize(pub(app.iconLarge))
+    if (size && (size.width !== LARGE_ICON_WIDTH || size.height !== LARGE_ICON_WIDTH)) errors.push(`${who}: iconLarge is ${size.width} x ${size.height}, not ${LARGE_ICON_WIDTH} x ${LARGE_ICON_WIDTH}.`)
   }
 
   if (!/^#[0-9a-f]{6}$/.test(app.card.tint)) errors.push(`${who}: card.tint "${app.card.tint}" must be a six-digit hex colour.`)

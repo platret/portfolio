@@ -48,7 +48,7 @@ Image paths are written relative to `public/` (`images/portrait.png`) and resolv
 ## Add an app
 
 1. Make a folder `public/images/apps/<slug>/`. The slug is the last part of the address, `/apps/<slug>`: lowercase letters, digits and hyphens.
-2. Put `icon.png` in it, 256 px wide or smaller (`sips -Z 256 icon.png`). Leave it out if the app has no icon: the page then shows a plate with the first letter of the name.
+2. Put `icon.png` in it, 256 px wide or smaller (`sips -Z 256 icon.png`). Leave it out if the app has no icon: the page then shows a plate with the first letter of the name. Put the same drawing in 512 px beside it and name it in `iconLarge`, for the app's own page.
 3. Put the screenshots in the same folder. JPEG or PNG, any number, also none.
 4. Add one object to the `apps` array in `src/content/apps.ts`. The comments on the `App` type explain every field. Where you put it inside its group is where it appears on the index.
 5. Draw its share card: `npm run og -- <slug>` (see Share cards below), and the smaller copies of its screenshots, its icon and its film's poster: `npm run shots` (`brew install webp` once). Commit `copies/` and `scripts/shots.json` with it; run it again when one of them changes.
