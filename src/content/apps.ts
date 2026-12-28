@@ -561,9 +561,9 @@ export const apps: App[] = [
       },
       {
         file: 'images/apps/runespike/05-website.jpg',
-        alt: 'The top of the Runespike website on a pale grey ground: Know what to buy next, a button to download the app for Windows, and a large gold frame with a cut teal crystal that throws teal light on the floor',
+        alt: 'The top of the Runespike website on a pale grey ground: Know what to buy next, a button to download the app for Windows, and a large mark: a brushed gold square split in two around a cut teal crystal, throwing teal light on the floor',
         frame: 'browser',
-        caption: 'The website. The mark is a 3D model, rendered in Blender, and turns as you scroll.',
+        caption: 'The website. The mark is a 3D model, rendered in Blender. It turns as you scroll and spins when you click it.',
       },
       {
         file: 'images/apps/runespike/06-demo.jpg',
