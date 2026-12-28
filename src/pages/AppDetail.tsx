@@ -1,22 +1,21 @@
 import { lazy, Suspense, useState } from 'react'
 import { m } from 'framer-motion'
+import { AppActions } from '../components/apps/AppActions'
 import { AppIcon } from '../components/apps/AppIcon'
 import { AppPager } from '../components/apps/AppPager'
 import { Film } from '../components/apps/Film'
-import { LinkLedger } from '../components/apps/LinkLedger'
 import { ShotStrip } from '../components/apps/ShotStrip'
-import CopyField from '../components/design/CopyField'
 import { Arrow } from '../components/Arrow'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { SignName } from '../components/Bubble'
 import { MaskedLines } from '../components/MaskedLines'
-import { HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
+import { HEAD_SIZE, HEAD_TITLE, PageHead, Sheet } from '../components/PageHead'
 import { RichParagraphs, RichText } from '../components/RichText'
 import { KIND_LABEL, type AppShot } from '../content/apps'
 import { competitions } from '../content/competitions'
 import { pressPage } from '../content/nav'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { appBySlug, pagesInFacts, shelfOf } from '../lib/apps'
+import { appBySlug, shelfOf } from '../lib/apps'
 import { DUR, EASE_OUT } from '../lib/motion'
 import { iconIsLanding } from '../router/iconTravel'
 import { Link } from '../router/router'
@@ -57,9 +56,7 @@ export default function AppDetail({ params }: { params: Params }) {
   const shelf = shelfOf(app)
   const gallery = strips(app.screenshots)
   const competition = competitions.find((item) => item.id === app.competition)
-  // A long name in the usual size is wider than its column, and its mask would cut the end off.
-  const nameSize = app.name.length > 9 ? 'md:text-[min(8.4vw,12.5rem)]' : ''
-  // With the command the head is taller. It is set closer then, so the film or the line to try still shows on the first screen.
+  // With the command the head is taller. The sheet below starts closer then, so the film or the line to try still shows on the first screen.
   const close = app.installCommand !== undefined
   const fade = { initial: reduced ? false : { opacity: 0 }, animate: { opacity: 1 }, transition: AFTER_NAME } as const
 
@@ -76,30 +73,20 @@ export default function AppDetail({ params }: { params: Params }) {
         }
         right={app.year}
       >
-        <div className={`mt-10 grid grid-cols-1 gap-x-4 gap-y-10 md:mt-[7vh] md:grid-cols-12 md:items-end lg:gap-x-8 ${close ? 'xl:mt-[3vh]' : ''}`}>
-          <div className="md:col-span-8">
-            <m.div initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
-              <AppIcon app={app} size={96} className="w-[4.5rem] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)] md:w-24" eager place="head" />
+        <div className="mt-[5vh] grid">
+          {/* The icon stands as high as the capitals beside it, on their baseline: both are measured in the size of the name.
+              The name takes the rest of the line, or its mask would cut into the last letter. */}
+          <div className={`flex items-end gap-[0.16em] ${HEAD_SIZE}`}>
+            <m.div className="mb-[0.045em] w-[0.727em] flex-none" initial={landing || reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE_OUT }}>
+              <AppIcon app={app} size={96} className="w-full shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" eager place="head" />
             </m.div>
-            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`mt-8 text-balance md:mt-10 ${close ? 'xl:mt-6' : ''} ${HEAD_TITLE} ${nameSize}`} />
-            <m.p
-              className="mt-6 max-w-[30ch] text-pretty font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink/80"
-              {...fade}
-            >
-              {app.tagline}
-            </m.p>
-            {app.installCommand && (
-              // The field is as wide as its command, and a command is read before it is run: only where the whole of it fits.
-              <m.div
-                className="mt-6 hidden xl:block [&_.cpf]:max-w-full [&_.cpf-btn]:after:absolute [&_.cpf-btn]:after:-inset-0.5 [&_.cpf-btn]:after:content-[''] [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate"
-                {...fade}
-              >
-                <CopyField command={app.installCommand} tone="#ff4a17" label="Copy the Homebrew command" sound={false} autoplay={false} />
-              </m.div>
-            )}
+            <MaskedLines as="h1" id="app-name" tabIndex={-1} lines={[app.name]} className={`min-w-0 flex-1 ${HEAD_TITLE}`} />
           </div>
-          <m.div className="md:col-span-4" {...fade}>
-            <LinkLedger app={app} />
+          <m.p className="mt-[max(1.75rem,1.95vw)] text-balance font-display text-[clamp(1.375rem,2.2vw,2.1rem)] leading-[1.1] tracking-[-0.03em] text-ink" {...fade}>
+            {app.tagline}
+          </m.p>
+          <m.div className="mt-7" {...fade}>
+            <AppActions app={app} />
           </m.div>
         </div>
       </PageHead>
@@ -193,23 +180,6 @@ export default function AppDetail({ params }: { params: Params }) {
                 <dt className="text-paper/60">{app.platforms.length === 1 ? 'Platform' : 'Platforms'}</dt>
                 <dd className="text-balance text-right">{app.platforms.join(' / ')}</dd>
               </div>
-              {app.pages?.map((page) => (
-                <div key={page.url} className={`${FACT} ${pagesInFacts(app)}`}>
-                  <dt className="text-paper/60">{page.label}</dt>
-                  <dd className="text-right">
-                    <a
-                      href={page.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-cursor="hover"
-                      className={FACT_LINK}
-                    >
-                      {page.value}
-                      <span className="sr-only">, opens in a new tab</span>
-                    </a>
-                  </dd>
-                </div>
-              ))}
               {competition && (
                 <div className={FACT}>
                   <dt className="text-paper/60">Built for</dt>

@@ -53,7 +53,7 @@ export type App = {
   /** A download, a release with a build in it, or a store page. Needs installLabel.
    *  A release that only holds the source is not an install: link the repository instead. */
   installUrl?: string
-  /** The words shown in the Install row, few enough for one line: 'Download DMG'. What it needs to run stands in `platforms`. */
+  /** The words on its button, two or three: 'Download DMG'. What it needs to run stands in `platforms`. */
   installLabel?: string
   /** The Homebrew command that installs it, on one line and word for word as the app's public README gives it
    *  (several lines joined with ' && '). A copy field on the app page from 1280 px. Needs installUrl. */
@@ -85,12 +85,12 @@ export type App = {
    *  ffmpeg -i in.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 -c:a aac -b:a 96k -movflags +faststart out.mp4 */
   film?: AppFilm
   /** Pages of the app's own site that answer a question of their own: how to start, what changed, a demo.
-   *  Each is a row after the website and the download. Two at most, so the links still fit beside the name. `demo` marks the app
-   *  itself running in the browser: on a phone it is then a button too, before the website. */
+   *  `label` is the link under the buttons, `value` says it in more words. Two at most, so the links stay on one line.
+   *  `demo` marks the app itself running in the browser: it is then a button and says its `value`, on a phone before the website. */
   pages?: { label: string; value: string; url: string; demo?: boolean }[]
-  /** Other places the app is listed, such as app directories. Shown as rows under the links. */
+  /** Other places the app is listed, such as app directories. Named after the pages under the buttons. */
   listings?: { label: string; url: string }[]
-  /** The project this one started from as a fork. Shown as its own row, so the credit is never missed. */
+  /** The project this one started from as a fork. Always named under the buttons, so the credit is never missed. */
   basedOn?: { label: string; url: string }
   /** Tabbit only: the sentences of "Try Tabbit" on its page, two to four. A visitor finishes each one with
    *  Tab. Short ones: two lines of large type on a desktop. The last one closes the row. */

@@ -23,8 +23,10 @@ type Props = {
 
 const FOOT = { none: 'pb-14 md:pb-[9vh]', bar: 'pb-16 md:pb-24', icons: 'pb-20 md:pb-36' }
 
-/** The giant capitals of every inner page, the hero's face at a smaller size. */
-export const HEAD_TITLE = 'font-display text-[clamp(3.4rem,10.5vw,12.5rem)] uppercase leading-[0.82] tracking-[-0.055em] outline-none'
+/** The size of the name of every inner page. */
+export const HEAD_SIZE = 'text-[clamp(3.4rem,10.5vw,12.5rem)]'
+/** Its giant capitals, the hero's face at a smaller size. */
+export const HEAD_TITLE = `${HEAD_SIZE} font-display uppercase leading-[0.82] tracking-[-0.055em] outline-none`
 
 /** The opening scene of every inner page: the hero's orange, a label row, a hairline that draws
  *  from the left and the page name in giant ink capitals. The page below arrives on a Sheet. */
