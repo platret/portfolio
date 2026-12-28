@@ -28,10 +28,10 @@ const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').
 
 const GROUND = '#ff4a17'
 const INK = '#0b0b0b'
+const PAPER = '#f2f0eb'
 
-// The mark, from the browser tab's icon. The site card draws it in chrome (scripts/og-blade.js).
-const MARK_PATH = /<path[^>]* d="([^"]+)"/.exec(readFileSync(pub('favicon.svg'), 'utf8'))![1]
-const DRAW_SITE = readFileSync(join(import.meta.dirname, 'og-blade.js'), 'utf8')
+// The name as one drawn word, from the phone's first screen, so the two can never differ.
+const NAME_PATHS = [...readFileSync(join(ROOT, 'src/phone/NameLockup.tsx'), 'utf8').matchAll(/ d="([^"]+)"/g)].map((match) => match[1])
 
 const page = (css: string, body: string) => `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&display=block">
@@ -42,22 +42,23 @@ const page = (css: string, body: string) => `<!doctype html><html><head><meta ch
   ${css}
 </style></head><body>${body}</body></html>`
 
-/** The home page in one picture: its orange, its capitals, and the mark in chrome as the A of the name. */
+/** The name of the phone's first screen in paper on ink. The orange ends in the long leg of the A, carried on to the
+ *  top edge and down to the corner, and the line above is as wide as the L, E and X under it. */
 function siteCard(): string {
   return page(
     `
-    body { background: ${GROUND}; color: ${INK}; }
-    canvas { position: absolute; inset: 0; }
-    p { position: absolute; left: 46px; top: 48px; font-size: 50px; line-height: 1; letter-spacing: -0.03em; }
+    body { background: ${INK}; }
+    svg { display: block; }
     `,
-    `<canvas id="card"></canvas>
-     <p>${esc(site.role)}, ${esc(site.location.split(',')[0])}</p>
-     <script>${DRAW_SITE}</script>`,
+    `<svg width="${OG_SIZE.width}" height="${OG_SIZE.height}" viewBox="0 0 1200 630">
+       <path fill="${GROUND}" d="M0 0H363.758L0 630Z"/>
+       <!-- A little orange under the leg, or a dark hairline shows between the two edges. -->
+       <path fill="${GROUND}" d="M233.91 217.96h9L49 553.8h-9Z"/>
+       <g fill="${PAPER}" fill-rule="evenodd" transform="translate(2.914 157.227) scale(1.78635)">${NAME_PATHS.map((d) => `<path d="${d}"/>`).join('')}</g>
+       <text x="424.66" y="122.08" fill="${PAPER}" font-size="63.1" letter-spacing="-0.03em">${esc(site.role)}, ${esc(site.location.split(',')[0])}</text>
+     </svg>`,
   )
 }
-
-// A string, so the Node type check needs no DOM types.
-const drawSite = `drawSiteCard(${JSON.stringify({ path: MARK_PATH, ground: GROUND, ink: INK, name: site.name.slice(1).toUpperCase(), ...OG_SIZE })})`
 
 const shotSize = (shot: AppShot) =>
   shot.width && shot.height ? { width: shot.width, height: shot.height } : (SHOT_DEFAULT_SIZE[shot.frame] ?? { width: 1440, height: 900 })
@@ -131,18 +132,17 @@ async function main() {
   mkdirSync(pub('og/apps'), { recursive: true })
   const browser = await chromium.launch()
   const tab = await browser.newPage({ viewport: OG_SIZE, deviceScaleFactor: 1 })
-  const draw = async (html: string, out: string, script?: string) => {
+  const draw = async (html: string, out: string) => {
     await tab.setContent(html, { waitUntil: 'networkidle' })
     // Wait for the font before the shot.
     await tab.evaluate('document.fonts.ready.then(() => true)')
-    if (script) await tab.evaluate(script)
     await tab.screenshot({ path: pub(out), type: 'jpeg', quality: 92 })
     console.log(`  ${out}`)
   }
 
   let drawn = 0
   if (!onlyPress) {
-    await draw(siteCard(), ogSitePath, drawSite)
+    await draw(siteCard(), ogSitePath)
     for (const app of targets) await draw(appCard(app), ogAppPath(app.slug))
     drawn = targets.length + 1
   }
