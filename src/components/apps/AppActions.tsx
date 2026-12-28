@@ -51,7 +51,7 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
       target="_blank"
       rel="noreferrer"
       data-cursor="hover"
-      className="hit underline decoration-ink/45 decoration-[1.5px] underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-ink hover:decoration-[3px] active:opacity-60"
+      className="hit underline decoration-ink/75 decoration-[1.5px] underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-ink hover:decoration-[3px] active:opacity-60"
     >
       {children}
       <span className="sr-only">, opens in a new tab</span>
