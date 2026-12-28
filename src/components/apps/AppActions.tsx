@@ -17,9 +17,9 @@ const LOOK = {
 }
 const MARK = 'h-[1.05em] w-[1.05em] flex-none'
 
-// The copy field brings its sizes in px: a step smaller where the buttons are smaller than the command, a step larger on a large screen.
+// The copy field brings its sizes in px: a step larger on a large screen. On the narrowest one Tabbit's command needs the room of the $ before it.
 const FIELD =
-  "mt-5 hidden xl:block min-[108rem]:[zoom:1.3] [&_.cpf]:w-full [&_.cpf-btn]:after:absolute [&_.cpf-btn]:after:-inset-0.5 [&_.cpf-btn]:after:content-[''] [&_.cpf-btnwrap]:ml-auto [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate max-[86rem]:[&_.cpf-code]:!text-[0.8125rem]"
+  "mt-5 hidden xl:block min-[108rem]:[zoom:1.3] [&_.cpf]:w-full [&_.cpf-btn]:after:absolute [&_.cpf-btn]:after:-inset-0.5 [&_.cpf-btn]:after:content-[''] [&_.cpf-btnwrap]:ml-auto [&_.cpf-btnwrap]:flex-none [&_.cpf-cmd]:min-w-0 [&_.cpf-code]:truncate max-[82rem]:[&_.cpf-prompt]:hidden"
 
 type Action = { label: ReactNode; href: string; icon: ReactNode }
 
